@@ -34,6 +34,10 @@ export function isWithinBoard(size: number, rect: Rect): boolean {
   );
 }
 
+export function rectsEqual(a: Rect, b: Rect): boolean {
+  return a.row === b.row && a.col === b.col && a.width === b.width && a.height === b.height;
+}
+
 export function rectsOverlap(a: Rect, b: Rect): boolean {
   return (
     a.col < b.col + b.width &&

@@ -22,8 +22,8 @@ export function GameScreen() {
     <View style={styles.screen}>
       <Text style={styles.title}>Rectangle Puzzle</Text>
       <Text style={styles.subtitle}>
-        Fill the board with rectangles. Each rectangle holds exactly one clue and its area must equal
-        that clue.
+        Drag across the grid to draw a rectangle around one clue. Its area must equal that clue, and
+        rectangles cannot overlap. Tap a placed rectangle to remove it.
       </Text>
 
       <View style={styles.statusRow}>
@@ -36,20 +36,12 @@ export function GameScreen() {
       <Board
         puzzle={state.puzzle}
         placed={state.placed}
-        pending={state.pending}
         boardSize={boardSize}
-        onPressCell={(coord) => dispatch({ type: 'selectCell', coord })}
+        onPlaceRect={(rect) => dispatch({ type: 'placeRect', rect })}
+        onTapCell={(coord) => dispatch({ type: 'tapCell', coord })}
       />
 
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => dispatch({ type: 'cancel' })}
-          disabled={state.pending === null}
-          style={[styles.button, state.pending === null && styles.buttonDisabled]}
-        >
-          <Text style={styles.buttonText}>Cancel</Text>
-        </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={() => dispatch({ type: 'restart' })}
@@ -111,9 +103,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 12,
     borderRadius: 10,
-  },
-  buttonDisabled: {
-    backgroundColor: colors.buttonDisabled,
   },
   buttonText: {
     color: colors.buttonText,

@@ -1,4 +1,4 @@
-import { isWithinBoard, normalizeRect, rectArea, rectCells, rectsOverlap } from '../../src/domain/geometry';
+import { isWithinBoard, normalizeRect, rectArea, rectCells, rectsEqual, rectsOverlap } from '../../src/domain/geometry';
 import type { Rect } from '../../src/domain/types';
 
 describe('rectArea', () => {
@@ -56,6 +56,13 @@ describe('isWithinBoard', () => {
 
   it('rejects a rectangle with a non-positive dimension', () => {
     expect(isWithinBoard(4, { row: 0, col: 0, width: 0, height: 2 })).toBe(false);
+  });
+});
+
+describe('rectsEqual', () => {
+  it('compares rectangles by geometry', () => {
+    expect(rectsEqual({ row: 1, col: 2, width: 3, height: 1 }, { row: 1, col: 2, width: 3, height: 1 })).toBe(true);
+    expect(rectsEqual({ row: 1, col: 2, width: 3, height: 1 }, { row: 1, col: 2, width: 1, height: 3 })).toBe(false);
   });
 });
 
