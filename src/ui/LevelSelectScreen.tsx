@@ -7,6 +7,8 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type ScrollViewInstance,
   type ViewStyle,
 } from 'react-native';
@@ -315,6 +317,32 @@ export function levelGridScrollProps(
 }
 
 /**
+ * Only a window of rows around the viewport is mounted, so a catalog of
+ * hundreds of levels opens and scrolls as quickly as a short one. The window
+ * moves in whole chunks to keep re-renders rare while scrolling.
+ */
+export const LEVEL_GRID_WINDOW_ROWS = 30;
+export const LEVEL_GRID_WINDOW_CHUNK_ROWS = 10;
+
+/** First mounted row for a given top visible row. */
+export function levelGridWindowStartRow(topRow: number, rowCount: number): number {
+  const rows = Number.isFinite(rowCount) ? Math.max(0, Math.floor(rowCount)) : 0;
+  const top = Number.isFinite(topRow) ? Math.max(0, Math.floor(topRow)) : 0;
+  const chunkStart =
+    Math.floor(top / LEVEL_GRID_WINDOW_CHUNK_ROWS) * LEVEL_GRID_WINDOW_CHUNK_ROWS -
+    LEVEL_GRID_WINDOW_CHUNK_ROWS;
+  return Math.max(0, Math.min(chunkStart, rows - LEVEL_GRID_WINDOW_ROWS));
+}
+
+/** Top visible row for a vertical scroll offset. */
+export function levelGridTopRowAt(offset: number, tileSize: number = LEVEL_TILE_SIZE): number {
+  if (!Number.isFinite(offset) || offset <= 0) {
+    return 0;
+  }
+  return Math.floor(offset / levelGridRowStep(tileSize));
+}
+
+/**
  * react-native-web does not map `snapToInterval`. CSS scroll snap provides the
  * same row snapping there: every tile shares its row's top edge, so aligning a
  * tile to the start also aligns the row.
@@ -357,10 +385,45 @@ export function LevelSelectScreen({
   const effectiveOffset = frozenOffset ?? desiredOffset;
   const contentOffset = useMemo(() => ({ x: 0, y: effectiveOffset }), [effectiveOffset]);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const [scrolledOffset, setScrolledOffset] = useState<number | null>(null);
+  const windowStartRow = levelGridWindowStartRow(
+    levelGridTopRowAt(scrolledOffset ?? effectiveOffset, tileSize),
+    rowCount,
+  );
+  const windowStartIndex = windowStartRow * LEVEL_GRID_COLUMNS;
+  const windowEndIndex = Math.min(
+    levels.length,
+    (windowStartRow + LEVEL_GRID_WINDOW_ROWS) * LEVEL_GRID_COLUMNS,
+  );
+  const windowLevels = levels.slice(windowStartIndex, windowEndIndex);
+  // Empty space stands in for the rows that are not mounted, so the scroll
+  // range and row positions match the full grid.
+  const windowTopSpace = windowStartRow * levelGridRowStep(tileSize);
+  const windowBottomSpace = Math.max(
+    0,
+    levelGridContentHeight(rowCount, tileSize) -
+      windowTopSpace -
+      levelGridContentHeight(levelGridRowCount(windowLevels.length), tileSize),
+  );
 
   useEffect(() => {
     scrollLevelGridToOffset(scrollRef.current, effectiveOffset);
   }, [effectiveOffset]);
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offset = event.nativeEvent.contentOffset.y;
+      const nextStart = levelGridWindowStartRow(levelGridTopRowAt(offset, tileSize), rowCount);
+      setScrolledOffset((current) => {
+        const currentStart =
+          current === null
+            ? null
+            : levelGridWindowStartRow(levelGridTopRowAt(current, tileSize), rowCount);
+        return currentStart === nextStart ? current : offset;
+      });
+    },
+    [rowCount, tileSize],
+  );
 
   const handleScrollBeginDrag = useCallback(() => {
     // Once the player browses manually, freeze the current position so later
@@ -388,6 +451,8 @@ export function LevelSelectScreen({
         ref={scrollRef}
         contentOffset={contentOffset}
         onScrollBeginDrag={handleScrollBeginDrag}
+        onScroll={handleScroll}
+        scrollEventThrottle={32}
         testID="level-grid-scroller"
         style={[
           styles.scroller,
@@ -396,13 +461,15 @@ export function LevelSelectScreen({
         ]}
         contentContainerStyle={{ width: gridWidth }}
       >
+        <View style={{ height: windowTopSpace }} testID="level-grid-top-space" />
         <StaggerGroup
           style={[styles.grid, { width: gridWidth }]}
           staggerMs={LEVEL_TILE_STAGGER_MS}
           durationMs={LEVEL_TILE_FADE_MS}
           maxDelayMs={LEVEL_TILE_MAX_DELAY_MS}
         >
-          {levels.map((puzzle, index) => {
+          {windowLevels.map((puzzle, windowIndex) => {
+            const index = windowStartIndex + windowIndex;
             const state = levelTileState(index, unlockedCount, completed);
             const isCompleted = state === 'completed';
             const isUnlocked = state !== 'locked';
@@ -480,6 +547,7 @@ export function LevelSelectScreen({
             );
           })}
         </StaggerGroup>
+        <View style={{ height: windowBottomSpace }} testID="level-grid-bottom-space" />
       </ScrollView>
 
       <Button

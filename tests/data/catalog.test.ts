@@ -10,9 +10,9 @@ function codes(errors: readonly { code: string }[]): string[] {
 
 describe('puzzle catalog', () => {
   it('exposes the bundled puzzle', () => {
-    expect(PUZZLES).toHaveLength(100);
-    expect(PUZZLES[0]!.id).toBe('t-001');
-    expect(PUZZLES[99]!.id).toBe('t-100');
+    expect(PUZZLES).toHaveLength(999);
+    expect(PUZZLES[0]!.id).toBe('c-001');
+    expect(PUZZLES[998]!.id).toBe('c-999');
     expect(DEFAULT_PUZZLE).toBe(PUZZLES[0]);
     expect(PUZZLES.every((puzzle) => puzzle.width === puzzle.height)).toBe(true);
     expect(PUZZLES.every((puzzle) => !('size' in puzzle))).toBe(true);
@@ -23,7 +23,7 @@ describe('puzzle catalog', () => {
   });
 
   it('resolves puzzles by id', () => {
-    expect(getPuzzleById('t-001')).toBe(PUZZLES[0]);
+    expect(getPuzzleById('c-001')).toBe(PUZZLES[0]);
     expect(getPuzzleById('4x4-001')).toBeUndefined();
     expect(getPuzzleById('missing')).toBeUndefined();
   });

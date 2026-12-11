@@ -3,6 +3,8 @@ import { Animated } from 'react-native';
 
 import { PUZZLES } from '../../src/data';
 import {
+  LEVEL_GRID_COLUMNS,
+  LEVEL_GRID_WINDOW_ROWS,
   LEVEL_TILE_FADE_MS,
   LEVEL_TILE_MAX_DELAY_MS,
   LEVEL_TILE_STAGGER_MS,
@@ -169,7 +171,7 @@ describe('Mode Select entrance render', () => {
     expect(html).toContain('Rectangle Puzzle');
     expect(html).toContain('Classic');
     expect(html).toContain('Endless Series');
-    expect(html).toContain('100 Levels');
+    expect(html).toContain('999 Levels');
   });
 
   it('starts the cards and the three logo pieces hidden so their entrance can play', () => {
@@ -187,26 +189,31 @@ describe('Mode Select entrance render', () => {
   });
 });
 
+// Only a window of rows is mounted so 999 levels stay fast.
+const MOUNTED_TILES = Math.min(PUZZLES.length, LEVEL_GRID_WINDOW_ROWS * LEVEL_GRID_COLUMNS);
+
 describe('Level Select entrance render', () => {
-  it('renders the full grid immediately', () => {
+  it('renders the window of rows around the next level immediately', () => {
     const html = renderLevels();
 
     expect(html).toContain('Select a Level');
     expect(html).toContain(`0 / ${PUZZLES.length} solved`);
-    expect(html).toContain('Level 1, unlocked');
+    // Every level is unlocked here, so the window sits at the end of the grid.
     expect(html).toContain(`Level ${PUZZLES.length}, unlocked`);
+    expect(html).toContain(`Level ${PUZZLES.length - MOUNTED_TILES + 1}, unlocked`);
+    expect(html).not.toContain(`Level ${PUZZLES.length - MOUNTED_TILES}, unlocked`);
   });
 
   it('starts every tile hidden so the stagger can play', () => {
     const html = renderLevels();
 
-    expect(countOccurrences(html, 'opacity:0')).toBe(PUZZLES.length);
+    expect(countOccurrences(html, 'opacity:0')).toBe(MOUNTED_TILES);
   });
 
   it('keeps the tiles and back button touchable during the entrance', () => {
     const html = renderLevels();
 
-    expect(countOccurrences(html, 'accessibilityRole="button"')).toBe(PUZZLES.length + 1);
+    expect(countOccurrences(html, 'accessibilityRole="button"')).toBe(MOUNTED_TILES + 1);
     expect(html).not.toContain('pointer-events:none');
   });
 });
