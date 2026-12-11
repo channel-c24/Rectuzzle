@@ -19,7 +19,12 @@ export interface Clue {
 export interface Puzzle {
   readonly version: number;
   readonly id: string;
-  readonly size: number;
+  /** Number of columns. */
+  readonly width: number;
+  /** Number of rows. */
+  readonly height: number;
   readonly clues: readonly Clue[];
-  readonly solution?: readonly Rect[];
+  readonly solution: readonly Rect[];
 }
+
+export type PuzzleCatalog = readonly Puzzle[];

@@ -1,7 +1,19 @@
-import raw4x4 from './puzzles/4x4-001.json';
-import { parsePuzzle } from './schema';
-import type { Puzzle } from '../domain/types';
+import { RAW_PUZZLES } from './puzzles';
+import { PuzzleDefinitionError, parsePuzzleCatalog } from './schema';
+import type { Puzzle, PuzzleCatalog } from '../domain/types';
 
-export const DEFAULT_PUZZLE: Puzzle = parsePuzzle(raw4x4 as unknown);
+export const PUZZLES: PuzzleCatalog = parsePuzzleCatalog(RAW_PUZZLES);
 
-export const PUZZLES: readonly Puzzle[] = [DEFAULT_PUZZLE];
+function firstPuzzle(catalog: PuzzleCatalog): Puzzle {
+  const first = catalog[0];
+  if (first === undefined) {
+    throw new PuzzleDefinitionError('Catalog must contain at least one puzzle.');
+  }
+  return first;
+}
+
+export const DEFAULT_PUZZLE: Puzzle = firstPuzzle(PUZZLES);
+
+export function getPuzzleById(id: string): Puzzle | undefined {
+  return PUZZLES.find((puzzle) => puzzle.id === id);
+}

@@ -1,0 +1,53 @@
+Sound effects license and provenance
+====================================
+
+Pack:        Interface Sounds (1.0)
+Creator:     Kenney (www.kenney.nl)
+Pack date:   11-02-2020 (as stated in the pack's License.txt)
+Source:      https://kenney.nl/assets/interface-sounds
+License:     Creative Commons Zero (CC0 1.0 Universal)
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Retrieved:   2026-11-18
+
+Official license text included in the downloaded pack
+------------------------------------------------------
+
+    Interface Sounds (1.0)
+
+    Created/distributed by Kenney (www.kenney.nl)
+    Creation date: 11-02-2020
+
+    License: (Creative Commons Zero, CC0)
+    http://creativecommons.org/publicdomain/zero/1.0/
+
+    This content is free to use in personal, educational and commercial
+    projects.
+    Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+Attribution is optional under CC0. No attribution is required for use in this
+project, but credit to Kenney is appreciated.
+
+Source-to-project filename mapping
+----------------------------------
+
+    Audio/drop_001.ogg           -> assets/sounds/drop_001.wav
+    Audio/minimize_002.ogg       -> assets/sounds/minimize_002.wav
+    Audio/confirmation_001.ogg   -> assets/sounds/confirmation_001.wav
+    Audio/confirmation_003.ogg   -> assets/sounds/confirmation_003.wav
+
+Modifications
+-------------
+
+The official pack distributes these sounds as Ogg Vorbis (.ogg) files. The
+four files above were decoded from Ogg Vorbis to uncompressed 16-bit PCM WAV
+so the app can play them reliably on iOS. No normalization, trimming,
+remixing, fades, effects, or other audio-content changes were applied. The
+original sample rate (44.1 kHz) and channel count were preserved.
+
+These WAV files are not original WAV assets from the pack; they are decoded
+copies of the official Ogg Vorbis sources listed above. The Ogg Vorbis sources
+are themselves lossy, so decoding to PCM does not restore information lost
+during the original encoding.
+
+Only the four listed sound files are included in this repository. The rest of
+the official pack is not redistributed here.

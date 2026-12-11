@@ -2,36 +2,44 @@ import { cellFromPoint, resolveGesture } from '../../src/ui/gesture';
 
 describe('cellFromPoint', () => {
   const cellSize = 100;
-  const size = 4;
+  const width = 4;
+  const height = 4;
 
   it('maps a point inside the first cell', () => {
-    expect(cellFromPoint(0, 0, cellSize, size)).toEqual({ row: 0, col: 0 });
-    expect(cellFromPoint(99, 99, cellSize, size)).toEqual({ row: 0, col: 0 });
+    expect(cellFromPoint(0, 0, cellSize, width, height)).toEqual({ row: 0, col: 0 });
+    expect(cellFromPoint(99, 99, cellSize, width, height)).toEqual({ row: 0, col: 0 });
   });
 
   it('maps points to the correct row and column', () => {
-    expect(cellFromPoint(100, 0, cellSize, size)).toEqual({ row: 0, col: 1 });
-    expect(cellFromPoint(250, 250, cellSize, size)).toEqual({ row: 2, col: 2 });
-    expect(cellFromPoint(399, 399, cellSize, size)).toEqual({ row: 3, col: 3 });
+    expect(cellFromPoint(100, 0, cellSize, width, height)).toEqual({ row: 0, col: 1 });
+    expect(cellFromPoint(250, 250, cellSize, width, height)).toEqual({ row: 2, col: 2 });
+    expect(cellFromPoint(399, 399, cellSize, width, height)).toEqual({ row: 3, col: 3 });
   });
 
   it('clamps negative coordinates to the first cell', () => {
-    expect(cellFromPoint(-25, -25, cellSize, size)).toEqual({ row: 0, col: 0 });
+    expect(cellFromPoint(-25, -25, cellSize, width, height)).toEqual({ row: 0, col: 0 });
   });
 
   it('clamps coordinates beyond the board to the last cell', () => {
-    expect(cellFromPoint(400, 400, cellSize, size)).toEqual({ row: 3, col: 3 });
-    expect(cellFromPoint(5000, 5000, cellSize, size)).toEqual({ row: 3, col: 3 });
+    expect(cellFromPoint(400, 400, cellSize, width, height)).toEqual({ row: 3, col: 3 });
+    expect(cellFromPoint(5000, 5000, cellSize, width, height)).toEqual({ row: 3, col: 3 });
   });
 
   it('never returns a cell outside the board', () => {
     for (const value of [-1000, -1, 0, 399, 400, 1000]) {
-      const cell = cellFromPoint(value, value, cellSize, size);
+      const cell = cellFromPoint(value, value, cellSize, width, height);
       expect(cell.row).toBeGreaterThanOrEqual(0);
-      expect(cell.row).toBeLessThan(size);
+      expect(cell.row).toBeLessThan(height);
       expect(cell.col).toBeGreaterThanOrEqual(0);
-      expect(cell.col).toBeLessThan(size);
+      expect(cell.col).toBeLessThan(width);
     }
+  });
+
+  it('clamps columns against width and rows against height independently', () => {
+    expect(cellFromPoint(350, 550, cellSize, 4, 6)).toEqual({ row: 5, col: 3 });
+    expect(cellFromPoint(550, 350, cellSize, 6, 4)).toEqual({ row: 3, col: 5 });
+    expect(cellFromPoint(5000, 0, cellSize, 3, 2)).toEqual({ row: 0, col: 2 });
+    expect(cellFromPoint(0, 5000, cellSize, 3, 2)).toEqual({ row: 1, col: 0 });
   });
 });
 

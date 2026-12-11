@@ -1,0 +1,436 @@
+import { useState, type ReactNode } from 'react';
+import {
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
+
+import { APP_VERSION } from '../appInfo';
+import { useTranslation } from '../i18n';
+import { useSettings } from '../settings/SettingsProvider';
+import type { ClassicProgressLoadStatus } from '../state/useClassicProgress';
+import { Button } from './components/Button';
+import { ConfirmDialog } from './components/ConfirmDialog';
+import { LanguageSelector } from './components/LanguageSelector';
+import { SettingRow } from './components/SettingRow';
+import { EXTERNAL_LINKS } from './externalLinks';
+import { spacing, twilightColors, typography } from './theme';
+import { useReducedMotion } from './useReducedMotion';
+
+interface SettingsScreenProps {
+  readonly onBack: () => void;
+  readonly classicLoadStatus: ClassicProgressLoadStatus;
+  readonly onResetProgress: () => Promise<void>;
+}
+
+interface SettingsSectionProps {
+  readonly title: string;
+  readonly children: ReactNode;
+}
+
+type ResetStatus = 'idle' | 'resetting' | 'success' | 'error';
+
+function SettingsSection({ title, children }: SettingsSectionProps) {
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>
+        {title}
+      </Text>
+      <View style={styles.sectionRows}>{children}</View>
+    </View>
+  );
+}
+
+export function SettingsScreen({
+  onBack,
+  classicLoadStatus,
+  onResetProgress,
+}: SettingsScreenProps) {
+  const { t } = useTranslation();
+  const {
+    settings,
+    loadStatus,
+    saveStatus,
+    setHapticsEnabled,
+    setLanguage,
+    resetClassicTutorial,
+  } = useSettings();
+  const reduceMotion = useReducedMotion();
+  const [showTutorialConfirmation, setShowTutorialConfirmation] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
+  const [resetStatus, setResetStatus] = useState<ResetStatus>('idle');
+  // Store a status, not localized text, so a visible error re-renders in the
+  // active language when the preference changes.
+  const [hasLinkError, setHasLinkError] = useState(false);
+
+  const reducedMotionLabel = t(
+    reduceMotion ? 'settings.reducedMotion.on' : 'settings.reducedMotion.off',
+  );
+  const isResetting = resetStatus === 'resetting';
+  const resetReady = loadStatus === 'ready' && classicLoadStatus === 'ready';
+  const privacyPolicyUrl = EXTERNAL_LINKS.privacyPolicyUrl;
+  const feedbackUrl = EXTERNAL_LINKS.feedbackUrl;
+
+  function handleReplayTutorial(): void {
+    resetClassicTutorial();
+    setShowTutorialConfirmation(true);
+  }
+
+  function handleOpenResetDialog(): void {
+    if (!resetReady || isResetting) {
+      return;
+    }
+    setResetStatus('idle');
+    setShowResetDialog(true);
+  }
+
+  function handleCancelReset(): void {
+    if (isResetting) {
+      return;
+    }
+    setShowResetDialog(false);
+  }
+
+  async function handleConfirmReset(): Promise<void> {
+    if (!resetReady || isResetting) {
+      return;
+    }
+
+    setResetStatus('resetting');
+    try {
+      await onResetProgress();
+      setShowResetDialog(false);
+      setShowTutorialConfirmation(false);
+      setResetStatus('success');
+    } catch {
+      setShowResetDialog(false);
+      setResetStatus('error');
+    }
+  }
+
+  async function openExternalLink(url: string | null): Promise<void> {
+    if (url === null) {
+      return;
+    }
+    try {
+      await Linking.openURL(url);
+      setHasLinkError(false);
+    } catch {
+      setHasLinkError(true);
+    }
+  }
+
+  return (
+    <View style={styles.screen} testID="settings-screen">
+      <View style={styles.header}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {t('settings.title')}
+        </Text>
+      </View>
+
+      <ScrollView
+        style={styles.scroller}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {loadStatus === 'unavailable' ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={styles.storageWarning}
+            testID="settings-storage-warning"
+          >
+            {t('settings.storageUnavailable')}
+          </Text>
+        ) : saveStatus === 'error' ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={styles.storageWarning}
+            testID="settings-save-warning"
+          >
+            {t('settings.saveError')}
+          </Text>
+        ) : null}
+
+        <SettingsSection title={t('settings.section.gameplay')}>
+          <SettingRow
+            label={t('settings.haptics.label')}
+            description={t('settings.haptics.description')}
+            testID="settings-haptics-row"
+            control={
+              <Switch
+                accessibilityLabel={t('settings.haptics.label')}
+                disabled={isResetting}
+                hitSlop={8}
+                onValueChange={setHapticsEnabled}
+                testID="settings-haptics-switch"
+                trackColor={{
+                  false: twilightColors.borderStrong,
+                  true: twilightColors.primary,
+                }}
+                thumbColor={twilightColors.text}
+                ios_backgroundColor={twilightColors.borderStrong}
+                value={settings.hapticsEnabled}
+              />
+            }
+          />
+          <SettingRow
+            label={t('settings.reducedMotion.label')}
+            description={t('settings.reducedMotion.description')}
+            testID="settings-reduced-motion-row"
+            control={
+              <Text
+                accessibilityLabel={t('settings.reducedMotion.a11y', {
+                  value: reducedMotionLabel,
+                })}
+                style={styles.valueText}
+                testID="settings-reduced-motion-value"
+              >
+                {reducedMotionLabel}
+              </Text>
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t('settings.section.language')}>
+          <SettingRow
+            label={t('settings.language.label')}
+            description={t('settings.language.description')}
+            testID="settings-language-row"
+            control={
+              <LanguageSelector
+                value={settings.language}
+                onChange={setLanguage}
+                disabled={isResetting}
+              />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t('settings.section.tutorial')}>
+          <Button
+            label={t('settings.replayTutorial')}
+            onPress={handleReplayTutorial}
+            disabled={isResetting}
+            variant="secondary"
+            style={styles.tutorialButton}
+            testID="settings-replay-tutorial-button"
+          />
+          {showTutorialConfirmation ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.confirmation}
+              testID="settings-tutorial-confirmation"
+            >
+              {t('settings.tutorialConfirmation')}
+            </Text>
+          ) : null}
+        </SettingsSection>
+
+        <SettingsSection title={t('settings.section.app')}>
+          {privacyPolicyUrl === null ? null : (
+            <SettingRow
+              label={t('settings.privacy')}
+              description={t('settings.privacy.description')}
+              testID="settings-privacy-row"
+              onPress={() => {
+                void openExternalLink(privacyPolicyUrl);
+              }}
+              accessibilityHint={t('settings.privacy.hint')}
+              control={<Text style={styles.linkChevron}>›</Text>}
+            />
+          )}
+          {feedbackUrl === null ? null : (
+            <SettingRow
+              label={t('settings.feedback')}
+              description={t('settings.feedback.description')}
+              testID="settings-feedback-row"
+              onPress={() => {
+                void openExternalLink(feedbackUrl);
+              }}
+              accessibilityHint={t('settings.feedback.hint')}
+              control={<Text style={styles.linkChevron}>›</Text>}
+            />
+          )}
+          <SettingRow
+            label={t('settings.version')}
+            description={t('settings.version.description')}
+            testID="settings-version-row"
+            control={
+              <Text style={styles.valueText} testID="settings-version-value">
+                {APP_VERSION}
+              </Text>
+            }
+          />
+          {hasLinkError ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.statusError}
+              testID="settings-link-error"
+            >
+              {t('settings.linkError')}
+            </Text>
+          ) : null}
+        </SettingsSection>
+
+        <SettingsSection title={t('settings.section.data')}>
+          <Button
+            label={t('settings.reset.button')}
+            onPress={handleOpenResetDialog}
+            disabled={!resetReady || isResetting}
+            variant="destructive"
+            style={styles.resetButton}
+            accessibilityHint={t('settings.reset.hint')}
+            testID="settings-reset-button"
+          />
+          <Text style={styles.resetDescription}>{t('settings.reset.description')}</Text>
+          {!resetReady ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.resetUnavailable}
+              testID="settings-reset-unavailable"
+            >
+              {t('settings.reset.unavailable')}
+            </Text>
+          ) : null}
+          {resetStatus === 'success' ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.statusSuccess}
+              testID="settings-reset-success"
+            >
+              {t('settings.reset.success')}
+            </Text>
+          ) : null}
+          {resetStatus === 'error' ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.statusError}
+              testID="settings-reset-error"
+            >
+              {t('settings.reset.error')}
+            </Text>
+          ) : null}
+        </SettingsSection>
+      </ScrollView>
+
+      <Button
+        label={t('common.back')}
+        onPress={onBack}
+        variant="secondary"
+        style={styles.backButton}
+        testID="settings-back-button"
+      />
+
+      <ConfirmDialog
+        visible={showResetDialog}
+        title={t('settings.reset.dialogTitle')}
+        message={t('settings.reset.dialogMessage')}
+        cancelLabel={t('common.cancel')}
+        confirmLabel={t('settings.reset.button')}
+        busyLabel={t('settings.reset.busy')}
+        busy={isResetting}
+        destructive
+        onCancel={handleCancelReset}
+        onConfirm={() => {
+          void handleConfirmReset();
+        }}
+        testID="settings-reset-dialog"
+        cancelTestID="settings-reset-cancel-button"
+        confirmTestID="settings-reset-confirm-button"
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: twilightColors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xxl + spacing.lg + spacing.xxxl,
+    paddingBottom: spacing.xxxl + spacing.lg,
+    gap: spacing.lg,
+  },
+  header: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  title: {
+    ...typography.title,
+    color: twilightColors.text,
+    textAlign: 'center',
+  },
+  scroller: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 460,
+  },
+  content: {
+    gap: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+  },
+  storageWarning: {
+    ...typography.caption,
+    color: twilightColors.error,
+    textAlign: 'center',
+  },
+  section: {
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    ...typography.label,
+    color: twilightColors.primary,
+  },
+  sectionRows: {
+    gap: spacing.sm,
+  },
+  valueText: {
+    ...typography.body,
+    color: twilightColors.textSecondary,
+    fontWeight: '700',
+  },
+  linkChevron: {
+    ...typography.heading,
+    color: twilightColors.textTertiary,
+  },
+  tutorialButton: {
+    alignSelf: 'stretch',
+  },
+  confirmation: {
+    ...typography.caption,
+    color: twilightColors.success,
+    textAlign: 'center',
+  },
+  resetButton: {
+    alignSelf: 'stretch',
+  },
+  resetDescription: {
+    ...typography.caption,
+    color: twilightColors.textTertiary,
+    textAlign: 'center',
+  },
+  resetUnavailable: {
+    ...typography.caption,
+    color: twilightColors.warning,
+    textAlign: 'center',
+  },
+  statusSuccess: {
+    ...typography.caption,
+    color: twilightColors.success,
+    textAlign: 'center',
+  },
+  statusError: {
+    ...typography.caption,
+    color: twilightColors.error,
+    textAlign: 'center',
+  },
+  backButton: {
+    minWidth: 160,
+  },
+});

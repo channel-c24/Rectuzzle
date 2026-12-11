@@ -1,0 +1,202 @@
+/**
+ * English dictionary: the source of truth for the translation key contract.
+ *
+ * Every other language dictionary must implement exactly these keys, which the
+ * `TranslationDictionary` type enforces at compile time.
+ */
+export const en = {
+  'common.loading': 'Loading…',
+  'common.back': 'Back',
+  'common.modes': 'Modes',
+  'common.levels': 'Levels',
+  'common.next': 'Next',
+  'common.home': 'Home',
+  'common.cancel': 'Cancel',
+  'common.restart': 'Restart',
+  'common.stars': '{stars} / 3 stars',
+  'common.placed': '{count} placed',
+  'common.progress': '{current} of {total}',
+
+  'app.name': 'Rectuzzle',
+  'app.loadingClassic': 'Loading Classic…',
+  'brand.subtitle': 'Rectangle Puzzle',
+
+  'mode.title': 'Choose a mode',
+  'mode.settings.a11yLabel': 'Settings',
+  'mode.settings.a11yHint': 'Opens feedback, accessibility and tutorial settings.',
+  'mode.classic.title': 'Classic',
+  'mode.classic.badge': 'No timer',
+  'mode.classic.description': '30 Levels · No Timer',
+  'mode.classic.meta': 'Take your time',
+  'mode.classic.cta': 'Play →',
+  'mode.classic.a11yLabel': 'Classic. 30 levels, no timer.',
+  'mode.classic.a11yHint': 'Starts the untimed Classic mode.',
+  'mode.endless.title': 'Endless Series',
+  'mode.endless.badge': 'Timed',
+  'mode.endless.description': 'Solve puzzles before time runs out.',
+  'mode.endless.meta': 'Beat the clock',
+  'mode.endless.cta': 'Play →',
+  'mode.endless.a11yLabel':
+    'Endless Series. Solve as many puzzles as you can before time runs out.',
+  'mode.endless.a11yHint': 'Starts a timed Endless run.',
+  'mode.endless.comingSoon': 'Endless Series is coming soon.',
+
+  'levelSelect.title': 'Select a Level',
+  'levelSelect.progress': '{solved} / {total} solved',
+  'levelSelect.status.completed': 'completed',
+  'levelSelect.status.unlocked': 'unlocked',
+  'levelSelect.status.locked': 'locked',
+  'levelSelect.a11yLabel': 'Level {number}, {status}',
+  'levelSelect.a11yLabelBest': 'Level {number}, {status}, best rating {stars} of 3 stars',
+
+  'classic.solved': 'Solved! Every cell is covered.',
+
+  'endless.unavailable': 'Endless mode is unavailable.',
+  'endless.puzzleMeta': 'Puzzle {number} · {id} · {width}×{height}',
+  'endless.bestLabel': 'Best:',
+  'endless.stat.time': 'Time',
+  'endless.stat.score': 'Score',
+  'endless.stat.solved': 'Solved',
+  'endless.quit': 'Quit Run',
+  'endless.solved': 'Solved!',
+  'endless.result.timeUp': "Time's Up!",
+  'endless.result.runEnded': 'Run Ended',
+  'endless.result.newBest': 'New Personal Best',
+  'endless.result.finalScore': 'Final score',
+  'endless.result.puzzlesSolved': 'Puzzles solved',
+  'endless.result.personalBest': 'Personal best',
+  'endless.result.saving': 'Saving best…',
+  'endless.result.saveError': 'Best score could not be saved',
+  'endless.result.playAgain': 'Play Again',
+  'endless.best.unavailable': 'Unavailable',
+
+  'endless.popup.title': 'Puzzle {number} Complete!',
+  'endless.popup.basePoints': 'Base points',
+  'endless.popup.speedBonus': 'Speed bonus',
+  'endless.popup.removals': 'Removals',
+  'endless.popup.removalPenalty': 'Removal penalty',
+  'endless.popup.capNote': 'Maximum removal penalty applied',
+  'endless.popup.puzzleScore': 'Puzzle Score',
+  'endless.popup.totalRunScore': 'Total Run Score',
+  'endless.popup.homeSaveError': 'Run could not be saved. Try Home again.',
+  'endless.popup.puzzlesSolved': 'Puzzles Solved',
+  'endless.popup.personalBest': 'Personal Best',
+
+  'tutorial.welcome.title': 'Welcome to Classic',
+  'tutorial.welcome.body':
+    "Draw a rectangle around one clue. Its area must equal the clue, and rectangles cannot overlap. Let's try a 4×4 warm-up.",
+  'tutorial.start': 'Start',
+  'tutorial.startHint': 'Starts the five-step Classic tutorial.',
+  'tutorial.skip': 'Skip tutorial',
+  'tutorial.skipHint': 'Marks the tutorial complete and goes to Level Select.',
+  'tutorial.complete.title': 'Warm-up complete',
+  'tutorial.complete.body': 'You placed all five rectangles. Classic levels are ready.',
+  'tutorial.goToLevels': 'Go to levels',
+  'tutorial.goToLevelsHint': 'Leaves the tutorial and opens Level Select.',
+  'tutorial.playing.title': 'Classic tutorial',
+  'tutorial.step': 'Step {number} of {total}',
+  'tutorial.exit': 'Exit',
+  'tutorial.exitHint':
+    'Leaves without completing. The tutorial will start again next time you enter Classic.',
+  'tutorial.restartHint': 'Clears the tutorial board and starts this warm-up again.',
+  'tutorial.skipPlayingHint':
+    'Marks the tutorial complete so it will not start automatically again.',
+  'tutorial.instruction.done': 'Every rectangle is placed.',
+  'tutorial.instruction.1':
+    'Drag around the highlighted {shape}. Its {area} is the area to cover.',
+  'tutorial.instruction.2': 'Nice. Now cover the highlighted {shape}.',
+  'tutorial.instruction.3': 'This {area} is a {shape}. Fit it without catching another clue.',
+  'tutorial.instruction.4': 'Cover the remaining {area}.',
+  'tutorial.instruction.5': 'Last one: cover the remaining {area}.',
+  'tutorial.shape.square': '{width}×{height} square',
+  'tutorial.shape.row': '{width}×1 row',
+  'tutorial.shape.strip': '1×{height} strip',
+  'tutorial.shape.rectangle': '{width}×{height} rectangle',
+
+  'completion.title': 'Level Complete!',
+  'completion.nextLevel': 'Next Level',
+  'completion.nextMessage': 'You can move on to the next level.',
+  'completion.allMessage': 'All levels complete!',
+
+  'settings.title': 'Settings',
+  'settings.section.gameplay': 'Game Experience',
+  'settings.section.language': 'Language',
+  'settings.section.tutorial': 'Tutorial',
+  'settings.section.app': 'App',
+  'settings.section.data': 'Data Management',
+  'language.label': 'Language',
+  'language.system': 'System',
+  'language.english': 'English',
+  'language.turkish': 'Türkçe',
+  'settings.language.label': 'App Language',
+  'settings.language.description': 'Chooses the app language.',
+  'settings.haptics.label': 'Haptics',
+  'settings.haptics.description': 'Turns touch feedback on or off.',
+  'settings.reducedMotion.label': 'Reduce Motion',
+  'settings.reducedMotion.description': 'Follows the device accessibility setting.',
+  'settings.reducedMotion.on': 'On',
+  'settings.reducedMotion.off': 'Off',
+  'settings.reducedMotion.a11y': 'Reduce Motion, {value}',
+  'settings.replayTutorial': 'Replay Tutorial',
+  'settings.tutorialConfirmation':
+    'The Classic tutorial will show on your next Classic entry.',
+  'settings.privacy': 'Privacy Policy',
+  'settings.privacy.description': 'Opens the privacy policy in your browser.',
+  'settings.privacy.hint': 'Opens the privacy policy in an external browser.',
+  'settings.feedback': 'Send Feedback',
+  'settings.feedback.description': 'Opens the support channel for feedback.',
+  'settings.feedback.hint': 'Opens the external support channel for feedback.',
+  'settings.version': 'Version',
+  'settings.version.description': 'App version',
+  'settings.linkError': 'Could not open the link.',
+  'settings.storageUnavailable':
+    'Settings could not be verified; changes apply only to this session.',
+  'settings.saveError': 'Changes could not be saved; they apply only to this session.',
+  'settings.reset.button': 'Reset Progress',
+  'settings.reset.hint':
+    'Resets Classic progress, stars, the Endless Series best score, and tutorial status.',
+  'settings.reset.description':
+    'Classic progress, stars, the Endless Series best score, and tutorial status are deleted. Haptics and other settings are preserved.',
+  'settings.reset.unavailable': 'Progress reset is currently unavailable.',
+  'settings.reset.success': 'Progress reset.',
+  'settings.reset.error': 'Progress could not be reset. Please try again.',
+  'settings.reset.dialogTitle': 'Reset progress?',
+  'settings.reset.dialogMessage':
+    'Your Classic progress, all stars, Endless Series best score, and tutorial completion will be deleted. Haptics and other settings will be preserved. This cannot be undone.',
+  'settings.reset.busy': 'Resetting…',
+
+  'feedback.dragHint': 'Drag to draw a rectangle around a single clue.',
+  'feedback.placed': 'Placed.',
+  'feedback.removed': 'Rectangle removed.',
+  'feedback.solved': 'Solved! Every cell is covered.',
+  'validation.emptyRect': 'Rectangle must cover at least one cell.',
+  'validation.outOfBounds': 'Rectangle is outside the board.',
+  'validation.noClue': 'Rectangle must contain exactly one clue.',
+  'validation.multipleClues': 'Rectangle must contain exactly one clue (found {count}).',
+  'validation.areaMismatch': 'Rectangle area must equal its clue value ({value}).',
+  'validation.overlap': 'Rectangle overlaps an existing one.',
+  'validation.invalidPlacement': 'That rectangle cannot be placed.',
+} as const;
+
+/** Every translatable key, derived from the English dictionary. */
+export type TranslationKey = keyof typeof en;
+
+/**
+ * The exact key contract every language dictionary must satisfy. A missing or
+ * misspelled key fails type checking instead of reaching the UI.
+ */
+export type TranslationDictionary = {
+  readonly [Key in TranslationKey]: string;
+};
+
+/**
+ * Registers a dictionary behind the strict key contract.
+ *
+ * Every language must be registered through this helper (rather than being
+ * placed directly into `DICTIONARIES`, whose values allow partial records for
+ * English fallback). That keeps missing or misspelled keys a compile error when
+ * new dictionaries such as Turkish are added.
+ */
+export function defineDictionary(dictionary: TranslationDictionary): TranslationDictionary {
+  return dictionary;
+}

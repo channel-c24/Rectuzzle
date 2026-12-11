@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "7x7-022",
+  "size": 7,
+  "clues": [
+    { "row": 0, "col": 5, "value": 3 },
+    { "row": 1, "col": 0, "value": 3 },
+    { "row": 1, "col": 1, "value": 3 },
+    { "row": 1, "col": 2, "value": 3 },
+    { "row": 1, "col": 3, "value": 3 },
+    { "row": 1, "col": 5, "value": 3 },
+    { "row": 2, "col": 5, "value": 3 },
+    { "row": 3, "col": 0, "value": 4 },
+    { "row": 3, "col": 2, "value": 4 },
+    { "row": 3, "col": 5, "value": 6 },
+    { "row": 5, "col": 3, "value": 14 }
+  ],
+  "solution": [
+    { "row": 0, "col": 0, "width": 1, "height": 3 },
+    { "row": 0, "col": 1, "width": 1, "height": 3 },
+    { "row": 0, "col": 2, "width": 1, "height": 3 },
+    { "row": 0, "col": 3, "width": 1, "height": 3 },
+    { "row": 0, "col": 4, "width": 3, "height": 1 },
+    { "row": 1, "col": 4, "width": 3, "height": 1 },
+    { "row": 2, "col": 4, "width": 3, "height": 1 },
+    { "row": 3, "col": 0, "width": 2, "height": 2 },
+    { "row": 3, "col": 2, "width": 2, "height": 2 },
+    { "row": 3, "col": 4, "width": 3, "height": 2 },
+    { "row": 5, "col": 0, "width": 7, "height": 2 }
+  ]
+}

@@ -1,10 +1,11 @@
-import type { Clue, Coord, Puzzle, Rect } from './types';
+import type { Clue, Coord, Puzzle, PuzzleCatalog, Rect } from './types';
 import { isWithinBoard, rectArea, rectsOverlap } from './geometry';
 
 export type ValidationErrorCode =
   | 'INVALID_VERSION'
   | 'INVALID_ID'
-  | 'INVALID_SIZE'
+  | 'INVALID_DIMENSIONS'
+  | 'INVALID_COORDINATE'
   | 'NO_CLUES'
   | 'OUT_OF_BOUNDS'
   | 'INVALID_CLUE_VALUE'
@@ -15,11 +16,21 @@ export type ValidationErrorCode =
   | 'AREA_MISMATCH'
   | 'OVERLAP'
   | 'INCOMPLETE_COVERAGE'
-  | 'INVALID_SOLUTION';
+  | 'UNIT_RECT'
+  | 'MISSING_SOLUTION'
+  | 'INVALID_SOLUTION'
+  | 'EMPTY_CATALOG'
+  | 'DUPLICATE_PUZZLE_ID';
 
 export interface ValidationError {
   readonly code: ValidationErrorCode;
   readonly message: string;
+  /**
+   * Optional structured values for UI translation. The domain layer never
+   * imports the i18n layer; it only exposes the raw values a translation
+   * template may interpolate.
+   */
+  readonly params?: Readonly<Record<string, string | number>>;
 }
 
 export interface ValidationResult {
@@ -27,8 +38,19 @@ export interface ValidationResult {
   readonly errors: readonly ValidationError[];
 }
 
+export const MIN_RECT_AREA = 2;
+
 function toResult(errors: ValidationError[]): ValidationResult {
   return { valid: errors.length === 0, errors };
+}
+
+function isIntegerRect(rect: Rect): boolean {
+  return (
+    Number.isInteger(rect.row) &&
+    Number.isInteger(rect.col) &&
+    Number.isInteger(rect.width) &&
+    Number.isInteger(rect.height)
+  );
 }
 
 export function containsCell(rect: Rect, cell: Coord): boolean {
@@ -49,7 +71,7 @@ function checkRect(puzzle: Puzzle, rect: Rect, label: string, errors: Validation
     errors.push({ code: 'EMPTY_RECT', message: `${label} must cover at least one cell.` });
     return;
   }
-  if (!isWithinBoard(puzzle.size, rect)) {
+  if (!isWithinBoard(puzzle.width, puzzle.height, rect)) {
     errors.push({ code: 'OUT_OF_BOUNDS', message: `${label} is outside the board.` });
   }
   const clues = cluesInRect(puzzle.clues, rect);
@@ -59,11 +81,13 @@ function checkRect(puzzle: Puzzle, rect: Rect, label: string, errors: Validation
     errors.push({
       code: 'MULTIPLE_CLUES',
       message: `${label} must contain exactly one clue (found ${clues.length}).`,
+      params: { count: clues.length },
     });
   } else if (rectArea(rect) !== clues[0]!.value) {
     errors.push({
       code: 'AREA_MISMATCH',
       message: `${label} area must equal its clue value (${clues[0]!.value}).`,
+      params: { value: clues[0]!.value },
     });
   }
 }
@@ -96,14 +120,21 @@ export function validatePartition(puzzle: Puzzle, rects: readonly Rect[]): Valid
     }
   }
 
-  let uncovered = 0;
-  for (let row = 0; row < puzzle.size; row++) {
-    for (let col = 0; col < puzzle.size; col++) {
-      if (!rects.some((rect) => containsCell(rect, { row, col }))) {
-        uncovered++;
+  const coverage = new Array<boolean>(puzzle.width * puzzle.height).fill(false);
+  for (const rect of rects) {
+    for (let row = rect.row; row < rect.row + rect.height; row++) {
+      if (row < 0 || row >= puzzle.height) {
+        continue;
+      }
+      for (let col = rect.col; col < rect.col + rect.width; col++) {
+        if (col < 0 || col >= puzzle.width) {
+          continue;
+        }
+        coverage[row * puzzle.width + col] = true;
       }
     }
   }
+  const uncovered = coverage.reduce((total, covered) => total + (covered ? 0 : 1), 0);
   if (uncovered > 0) {
     errors.push({
       code: 'INCOMPLETE_COVERAGE',
@@ -127,12 +158,20 @@ export function validatePuzzleDefinition(puzzle: Puzzle): ValidationResult {
   if (typeof puzzle.id !== 'string' || puzzle.id.length === 0) {
     errors.push({ code: 'INVALID_ID', message: 'Puzzle id must be a non-empty string.' });
   }
-  if (!Number.isInteger(puzzle.size) || puzzle.size < 1) {
-    errors.push({ code: 'INVALID_SIZE', message: 'Board size must be a positive integer.' });
+  if (
+    !Number.isInteger(puzzle.width) ||
+    puzzle.width < 1 ||
+    !Number.isInteger(puzzle.height) ||
+    puzzle.height < 1
+  ) {
+    errors.push({
+      code: 'INVALID_DIMENSIONS',
+      message: 'Board width and height must be positive integers.',
+    });
     return toResult(errors);
   }
 
-  const maxArea = puzzle.size * puzzle.size;
+  const maxArea = puzzle.width * puzzle.height;
 
   if (puzzle.clues.length === 0) {
     errors.push({ code: 'NO_CLUES', message: 'Puzzle must contain at least one clue.' });
@@ -140,13 +179,24 @@ export function validatePuzzleDefinition(puzzle: Puzzle): ValidationResult {
 
   const seen = new Set<string>();
   for (const clue of puzzle.clues) {
-    if (!Number.isInteger(clue.value) || clue.value < 1 || clue.value > maxArea) {
+    if (!Number.isInteger(clue.row) || !Number.isInteger(clue.col)) {
       errors.push({
-        code: 'INVALID_CLUE_VALUE',
-        message: `Clue value must be between 1 and ${maxArea}.`,
+        code: 'INVALID_COORDINATE',
+        message: `Clue at (${clue.row}, ${clue.col}) must use integer row and column.`,
       });
     }
-    if (clue.row < 0 || clue.col < 0 || clue.row >= puzzle.size || clue.col >= puzzle.size) {
+    if (!Number.isInteger(clue.value) || clue.value < MIN_RECT_AREA || clue.value > maxArea) {
+      errors.push({
+        code: 'INVALID_CLUE_VALUE',
+        message: `Clue value must be between ${MIN_RECT_AREA} and ${maxArea}.`,
+      });
+    }
+    if (
+      clue.row < 0 ||
+      clue.col < 0 ||
+      clue.row >= puzzle.height ||
+      clue.col >= puzzle.width
+    ) {
       errors.push({
         code: 'OUT_OF_BOUNDS',
         message: `Clue at (${clue.row}, ${clue.col}) is outside the board.`,
@@ -162,12 +212,55 @@ export function validatePuzzleDefinition(puzzle: Puzzle): ValidationResult {
     seen.add(key);
   }
 
-  if (puzzle.solution) {
-    const solutionResult = validatePartition(puzzle, puzzle.solution);
+  const solution = puzzle.solution as readonly Rect[] | undefined;
+  if (!Array.isArray(solution) || solution.length === 0) {
+    errors.push({ code: 'MISSING_SOLUTION', message: 'Puzzle must include a non-empty solution.' });
+  } else {
+    solution.forEach((rect, index) => {
+      if (!isIntegerRect(rect)) {
+        errors.push({
+          code: 'INVALID_COORDINATE',
+          message: `Solution rectangle ${index + 1} must use integer row, column, width and height.`,
+        });
+      }
+      if (rectArea(rect) < MIN_RECT_AREA) {
+        errors.push({
+          code: 'UNIT_RECT',
+          message: `Solution rectangle ${index + 1} must cover at least ${MIN_RECT_AREA} cells.`,
+        });
+      }
+    });
+    const solutionResult = validatePartition(puzzle, solution);
     for (const error of solutionResult.errors) {
       errors.push({ code: 'INVALID_SOLUTION', message: `Solution is invalid: ${error.message}` });
     }
   }
+
+  return toResult(errors);
+}
+
+export function validatePuzzleCatalog(puzzles: PuzzleCatalog): ValidationResult {
+  const errors: ValidationError[] = [];
+
+  if (puzzles.length === 0) {
+    errors.push({ code: 'EMPTY_CATALOG', message: 'Catalog must contain at least one puzzle.' });
+  }
+
+  const seenIds = new Set<string>();
+  puzzles.forEach((puzzle, index) => {
+    const label = `Puzzle ${index + 1}`;
+    const definition = validatePuzzleDefinition(puzzle);
+    for (const error of definition.errors) {
+      errors.push({ code: error.code, message: `${label}: ${error.message}` });
+    }
+    if (seenIds.has(puzzle.id)) {
+      errors.push({
+        code: 'DUPLICATE_PUZZLE_ID',
+        message: `${label}: duplicate puzzle id "${puzzle.id}".`,
+      });
+    }
+    seenIds.add(puzzle.id);
+  });
 
   return toResult(errors);
 }

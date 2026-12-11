@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "7x7-028",
+  "size": 7,
+  "clues": [
+    { "row": 1, "col": 0, "value": 3 },
+    { "row": 1, "col": 1, "value": 3 },
+    { "row": 2, "col": 3, "value": 20 },
+    { "row": 2, "col": 6, "value": 5 },
+    { "row": 3, "col": 0, "value": 4 },
+    { "row": 5, "col": 3, "value": 7 },
+    { "row": 6, "col": 1, "value": 3 },
+    { "row": 6, "col": 4, "value": 4 }
+  ],
+  "solution": [
+    { "row": 0, "col": 0, "width": 1, "height": 3 },
+    { "row": 0, "col": 1, "width": 1, "height": 3 },
+    { "row": 0, "col": 2, "width": 4, "height": 5 },
+    { "row": 0, "col": 6, "width": 1, "height": 5 },
+    { "row": 3, "col": 0, "width": 2, "height": 2 },
+    { "row": 5, "col": 0, "width": 7, "height": 1 },
+    { "row": 6, "col": 0, "width": 3, "height": 1 },
+    { "row": 6, "col": 3, "width": 4, "height": 1 }
+  ]
+}

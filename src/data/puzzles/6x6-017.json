@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "6x6-017",
+  "size": 6,
+  "clues": [
+    { "row": 1, "col": 0, "value": 3 },
+    { "row": 1, "col": 1, "value": 3 },
+    { "row": 2, "col": 2, "value": 10 },
+    { "row": 2, "col": 4, "value": 12 },
+    { "row": 3, "col": 0, "value": 4 },
+    { "row": 5, "col": 1, "value": 4 }
+  ],
+  "solution": [
+    { "row": 0, "col": 0, "width": 1, "height": 3 },
+    { "row": 0, "col": 1, "width": 1, "height": 3 },
+    { "row": 0, "col": 2, "width": 2, "height": 5 },
+    { "row": 0, "col": 4, "width": 2, "height": 6 },
+    { "row": 3, "col": 0, "width": 2, "height": 2 },
+    { "row": 5, "col": 0, "width": 4, "height": 1 }
+  ]
+}

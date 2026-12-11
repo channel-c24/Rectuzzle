@@ -1,3 +1,14 @@
+import type { TextStyle, ViewStyle } from 'react-native';
+
+export { rectPalette } from '../palette';
+
+/**
+ * Live palette for the current screens.
+ *
+ * Kept byte-for-byte compatible during the incremental Twilight migration.
+ * New designs should read from `twilightColors` instead of changing these
+ * values, so existing screens keep rendering exactly as they do today.
+ */
 export const colors = {
   background: '#0f172a',
   boardBackground: '#020617',
@@ -15,13 +26,136 @@ export const colors = {
   buttonText: '#e2e8f0',
 };
 
-export const rectPalette = [
-  '#0ea5e9',
-  '#8b5cf6',
-  '#f97316',
-  '#10b981',
-  '#ec4899',
-  '#eab308',
-  '#3b82f6',
-  '#ef4444',
-];
+/**
+ * Twilight Tabletop palette.
+ *
+ * Additive namespace for the approved visual direction. It deliberately lives
+ * beside `colors` rather than replacing overlapping names, so this foundation
+ * phase does not change any current screen.
+ */
+export const twilightColors = {
+  background: '#141024',
+  backgroundTop: '#1B1533',
+  surface: '#241E3B',
+  surfaceRaised: '#2E2749',
+  surfaceSunken: '#1A1530',
+  borderSubtle: '#3A3157',
+  borderStrong: '#4B4070',
+  text: '#F4F1FA',
+  textSecondary: '#B9B2CE',
+  textTertiary: '#8C84A6',
+  textOnAccent: '#1A1024',
+  primary: '#FFB26B',
+  primaryPressed: '#F09A52',
+  success: '#58DFA6',
+  error: '#F2707E',
+  warning: '#F2C94C',
+  info: '#8FB8FF',
+  boardFrame: '#2B2347',
+  boardBackground: '#0E0A1C',
+  emptyCell: '#1E1836',
+  clueCell: '#4A3D6E',
+  cellBorder: '#3B3159',
+  clueTextOnCell: '#FFF7E8',
+  clueTextOnFill: '#1A1024',
+  previewBorder: '#FFE3A3',
+  previewFill: 'rgba(255, 209, 102, 0.20)',
+  successFill: 'rgba(88, 223, 166, 0.16)',
+  errorFill: 'rgba(242, 112, 126, 0.16)',
+  modalBackdrop: 'rgba(11, 8, 20, 0.78)',
+} as const;
+
+/**
+ * Approved rectangle colors for the Twilight direction.
+ *
+ * These values are promoted into the live `rectPalette` in `src/palette.ts`
+ * with the same order and indices, so color assignment remains stable.
+ */
+export const twilightRectPalette = [
+  '#5BC0FF',
+  '#A78BFA',
+  '#FF9E5E',
+  '#58DFA6',
+  '#F7A6D8',
+  '#F2C94C',
+  '#4C8DFF',
+  '#F2707E',
+  '#3FD6C4',
+  '#C4E76A',
+  '#E57BFF',
+  '#D9C7AE',
+] as const;
+
+/** Approved spacing scale, in React Native logical pixels. */
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+} as const;
+
+/** Approved corner-radius scale. */
+export const radii = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  pill: 999,
+} as const;
+
+/** Reusable typography roles that can be spread into React Native Text styles. */
+export const typography = {
+  display: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.3 },
+  title: { fontSize: 26, lineHeight: 32, fontWeight: '800' },
+  heading: { fontSize: 20, lineHeight: 26, fontWeight: '800' },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
+  label: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  button: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  stat: {
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  hero: {
+    fontSize: 44,
+    lineHeight: 48,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+} satisfies Record<string, TextStyle>;
+
+/** Reusable elevation presets. They are not applied in this phase. */
+export const shadows = {
+  card: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  modal: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.32,
+    shadowRadius: 24,
+    elevation: 10,
+  },
+  board: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+} satisfies Record<string, ViewStyle>;

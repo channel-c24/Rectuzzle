@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "4x4-004",
+  "size": 4,
+  "clues": [
+    { "row": 0, "col": 0, "value": 2 },
+    { "row": 0, "col": 2, "value": 3 },
+    { "row": 1, "col": 2, "value": 3 },
+    { "row": 2, "col": 1, "value": 8 }
+  ],
+  "solution": [
+    { "row": 0, "col": 0, "width": 1, "height": 2 },
+    { "row": 0, "col": 1, "width": 3, "height": 1 },
+    { "row": 1, "col": 1, "width": 3, "height": 1 },
+    { "row": 2, "col": 0, "width": 4, "height": 2 }
+  ]
+}

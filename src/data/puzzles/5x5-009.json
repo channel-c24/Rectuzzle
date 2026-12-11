@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "5x5-009",
+  "size": 5,
+  "clues": [
+    { "row": 0, "col": 0, "value": 2 },
+    { "row": 1, "col": 1, "value": 4 },
+    { "row": 1, "col": 3, "value": 12 },
+    { "row": 3, "col": 0, "value": 3 },
+    { "row": 4, "col": 2, "value": 4 }
+  ],
+  "solution": [
+    { "row": 0, "col": 0, "width": 1, "height": 2 },
+    { "row": 0, "col": 1, "width": 1, "height": 4 },
+    { "row": 0, "col": 2, "width": 3, "height": 4 },
+    { "row": 2, "col": 0, "width": 1, "height": 3 },
+    { "row": 4, "col": 1, "width": 4, "height": 1 }
+  ]
+}

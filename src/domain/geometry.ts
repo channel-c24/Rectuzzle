@@ -23,14 +23,14 @@ export function rectCells(rect: Rect): Coord[] {
   return cells;
 }
 
-export function isWithinBoard(size: number, rect: Rect): boolean {
+export function isWithinBoard(boardWidth: number, boardHeight: number, rect: Rect): boolean {
   return (
     rect.width > 0 &&
     rect.height > 0 &&
     rect.row >= 0 &&
     rect.col >= 0 &&
-    rect.row + rect.height <= size &&
-    rect.col + rect.width <= size
+    rect.row + rect.height <= boardHeight &&
+    rect.col + rect.width <= boardWidth
   );
 }
 
@@ -45,4 +45,19 @@ export function rectsOverlap(a: Rect, b: Rect): boolean {
     a.row < b.row + b.height &&
     b.row < a.row + a.height
   );
+}
+
+// Two rectangles share an edge when they touch along a horizontal or vertical
+// border with a positive overlap on the other axis. Diagonal contact (corner to
+// corner) does not count, and neither do separated rectangles.
+export function rectsShareEdge(a: Rect, b: Rect): boolean {
+  const touchesHorizontally =
+    (a.row + a.height === b.row || b.row + b.height === a.row) &&
+    a.col < b.col + b.width &&
+    b.col < a.col + a.width;
+  const touchesVertically =
+    (a.col + a.width === b.col || b.col + b.width === a.col) &&
+    a.row < b.row + b.height &&
+    b.row < a.row + a.height;
+  return touchesHorizontally || touchesVertically;
 }

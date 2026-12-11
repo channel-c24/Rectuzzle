@@ -1,23 +1,29 @@
 import type { Coord, Rect } from '../domain/types';
 import { normalizeRect } from '../domain/geometry';
 
-function clampIndex(value: number, size: number): number {
+function clampIndex(value: number, limit: number): number {
   if (!Number.isFinite(value)) {
     return 0;
   }
   if (value < 0) {
     return 0;
   }
-  if (value > size - 1) {
-    return size - 1;
+  if (value > limit - 1) {
+    return limit - 1;
   }
   return value;
 }
 
-export function cellFromPoint(x: number, y: number, cellSize: number, size: number): Coord {
+export function cellFromPoint(
+  x: number,
+  y: number,
+  cellSize: number,
+  width: number,
+  height: number,
+): Coord {
   return {
-    row: clampIndex(Math.floor(y / cellSize), size),
-    col: clampIndex(Math.floor(x / cellSize), size),
+    row: clampIndex(Math.floor(y / cellSize), height),
+    col: clampIndex(Math.floor(x / cellSize), width),
   };
 }
 

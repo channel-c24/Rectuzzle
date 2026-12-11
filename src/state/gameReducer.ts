@@ -1,13 +1,33 @@
 import type { Coord, Puzzle, Rect } from '../domain/types';
-import { rectsEqual } from '../domain/geometry';
-import { containsCell, validateMove, validatePartition } from '../domain/rules';
+import { rectsEqual, rectsShareEdge } from '../domain/geometry';
+import {
+  containsCell,
+  validateMove,
+  validatePartition,
+  type ValidationErrorCode,
+} from '../domain/rules';
+import type { TranslationKey, TranslationParams } from '../i18n';
+import { PALETTE_SIZE } from '../palette';
+import { pickColorIndex } from './colorAssignment';
 
 export type FeedbackKind = 'info' | 'error' | 'success';
 
-export interface Feedback {
-  readonly kind: FeedbackKind;
-  readonly message: string;
-}
+/**
+ * Reducer feedback is stored as a typed descriptor, never as localized display
+ * text. The UI translates it at render time so a language switch updates
+ * already-visible feedback immediately.
+ */
+export type Feedback =
+  | {
+      readonly kind: 'info' | 'success';
+      readonly key: TranslationKey;
+      readonly params?: TranslationParams;
+    }
+  | {
+      readonly kind: 'error';
+      readonly code: ValidationErrorCode;
+      readonly params?: TranslationParams;
+    };
 
 export interface PlacedRect {
   readonly rect: Rect;
@@ -17,30 +37,58 @@ export interface PlacedRect {
 export interface GameState {
   readonly puzzle: Puzzle;
   readonly placed: readonly PlacedRect[];
-  readonly nextColorIndex: number;
   readonly feedback: Feedback | null;
   readonly won: boolean;
+  readonly removalCount: number;
+  /**
+   * Committed removals that are eligible for removal sound feedback.
+   *
+   * Ordinary committed removals increment both counters. A Classic restart
+   * penalty increments only `removalCount`, so it still counts toward the star
+   * rating and the single removal haptic while staying silent.
+   */
+  readonly audibleRemovalCount: number;
 }
 
 export type GameAction =
   | { readonly type: 'placeRect'; readonly rect: Rect }
   | { readonly type: 'tapCell'; readonly coord: Coord }
-  | { readonly type: 'restart' };
+  | { readonly type: 'restart' }
+  | { readonly type: 'restartWithRemovalPenalty' };
 
 export function createInitialState(puzzle: Puzzle): GameState {
   return {
     puzzle,
     placed: [],
-    nextColorIndex: 0,
-    feedback: { kind: 'info', message: 'Drag to draw a rectangle around a single clue.' },
+    feedback: { kind: 'info', key: 'feedback.dragHint' },
     won: false,
+    removalCount: 0,
+    audibleRemovalCount: 0,
   };
+}
+
+function chooseColorIndex(placed: readonly PlacedRect[], rect: Rect): number {
+  const allColorIndices = placed.map((entry) => entry.colorIndex);
+  const adjacentColorIndices = placed
+    .filter((entry) => rectsShareEdge(entry.rect, rect))
+    .map((entry) => entry.colorIndex);
+  return pickColorIndex(allColorIndices, adjacentColorIndices, PALETTE_SIZE);
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'restart':
       return createInitialState(state.puzzle);
+
+    case 'restartWithRemovalPenalty':
+      // Classic restart: every rectangle on the board at this instant is a
+      // committed removal. Computed atomically from the reducer's own state so
+      // the penalty can never be applied twice or from stale UI data. The
+      // reset keeps `audibleRemovalCount` at zero, so a restart stays silent.
+      return {
+        ...createInitialState(state.puzzle),
+        removalCount: state.removalCount + state.placed.length,
+      };
 
     case 'placeRect': {
       if (state.won) {
@@ -50,22 +98,25 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const existing = state.placed.map((entry) => entry.rect);
       const move = validateMove(state.puzzle, existing, action.rect);
       if (!move.valid) {
+        const error = move.errors[0]!;
         return {
           ...state,
-          feedback: { kind: 'error', message: move.errors[0]!.message },
+          feedback: { kind: 'error', code: error.code, params: error.params },
         };
       }
 
-      const placed = [...state.placed, { rect: action.rect, colorIndex: state.nextColorIndex }];
+      const placed = [
+        ...state.placed,
+        { rect: action.rect, colorIndex: chooseColorIndex(state.placed, action.rect) },
+      ];
       const won = validatePartition(state.puzzle, [...existing, action.rect]).valid;
       return {
         ...state,
         placed,
-        nextColorIndex: state.nextColorIndex + 1,
         won,
         feedback: won
-          ? { kind: 'success', message: 'Solved! Every cell is covered.' }
-          : { kind: 'success', message: 'Placed.' },
+          ? { kind: 'success', key: 'feedback.solved' }
+          : { kind: 'success', key: 'feedback.placed' },
       };
     }
 
@@ -84,7 +135,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         placed,
         won,
-        feedback: { kind: 'info', message: 'Rectangle removed.' },
+        removalCount: state.removalCount + 1,
+        audibleRemovalCount: state.audibleRemovalCount + 1,
+        feedback: { kind: 'info', key: 'feedback.removed' },
       };
     }
   }
