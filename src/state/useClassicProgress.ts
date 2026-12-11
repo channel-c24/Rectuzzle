@@ -40,11 +40,21 @@ export interface ClassicProgressApi {
  * progress session-only. An unusable record is backed up first; if that backup
  * fails, persistence stays disabled for the rest of the session.
  */
+export interface ClassicProgressOptions {
+  /** Test builds only: start with every level open. Saved progress merges in. */
+  readonly unlockAll?: boolean;
+}
+
 export function useClassicProgress(
   levels: readonly Puzzle[],
   storage: KeyValueStorage,
+  options: ClassicProgressOptions = {},
 ): ClassicProgressApi {
-  const [progress, dispatch] = useReducer(progressReducer, undefined, createInitialProgress);
+  const unlockAll = options.unlockAll === true;
+  const [progress, dispatch] = useReducer(progressReducer, undefined, () => {
+    const initial = createInitialProgress();
+    return unlockAll ? { ...initial, unlockedCount: Math.max(1, levels.length) } : initial;
+  });
   const [loadStatus, setLoadStatus] = useState<ClassicProgressLoadStatus>('loading');
 
   const levelsRef = useRef(levels);
