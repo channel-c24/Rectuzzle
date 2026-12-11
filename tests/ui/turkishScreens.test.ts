@@ -47,7 +47,7 @@ describe('Turkish screen rendering', () => {
           'Süreli',
           'Oyna →',
           'Acele etme',
-          'Saate karşı yarış',
+          'Süreye karşı yarış',
         ]),
       );
 
