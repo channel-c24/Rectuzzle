@@ -1,4 +1,4 @@
-/* global __dirname, process, require */
+/* global __dirname */
 // Captures raw store screenshots from the web build (npx expo export -p web,
 // served on :8088). Usage: OUT=dir node capture.js <tr|en> 430 800
 // Seeds progress to level 264, drags real solutions, and plays Endless.
