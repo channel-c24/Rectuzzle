@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation, type AppLanguage, type TranslationKey } from '../../i18n';
 import { radii, spacing, twilightColors, typography } from '../theme';
+import { scaled } from '../tabletScale';
 
 export interface LanguageSelectorProps {
   readonly value: AppLanguage | null;
@@ -88,8 +89,8 @@ const styles = StyleSheet.create({
   option: {
     flexGrow: 1,
     flexShrink: 1,
-    minHeight: 34,
-    minWidth: 56,
+    minHeight: scaled(34),
+    minWidth: scaled(56),
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: radii.pill,

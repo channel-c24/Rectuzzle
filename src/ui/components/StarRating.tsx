@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from '../../i18n';
 import type { StarRating as StarRatingValue } from '../../state/starRating';
 import { twilightColors } from '../theme';
+import { scaled } from '../tabletScale';
 
 export interface StarRatingProps {
   readonly stars: StarRatingValue | null;
@@ -16,7 +17,7 @@ const STAR_SLOTS = [1, 2, 3] as const;
  * Static 1-3 star display. A `null` rating renders nothing so callers can hide
  * the indicator instead of showing a fabricated rating.
  */
-export function StarRating({ stars, size = 18, testID }: StarRatingProps) {
+export function StarRating({ stars, size = scaled(18), testID }: StarRatingProps) {
   const { t } = useTranslation();
 
   if (stars === null) {

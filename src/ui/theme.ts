@@ -1,5 +1,7 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
+import { scaled } from './tabletScale';
+
 export { rectPalette } from '../palette';
 
 /**
@@ -88,48 +90,48 @@ export const twilightRectPalette = [
 
 /** Approved spacing scale, in React Native logical pixels. */
 export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  xxxl: 32,
+  xs: scaled(4),
+  sm: scaled(8),
+  md: scaled(12),
+  lg: scaled(16),
+  xl: scaled(20),
+  xxl: scaled(24),
+  xxxl: scaled(32),
 } as const;
 
 /** Approved corner-radius scale. */
 export const radii = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
+  sm: scaled(8),
+  md: scaled(12),
+  lg: scaled(16),
+  xl: scaled(20),
   pill: 999,
 } as const;
 
 /** Reusable typography roles that can be spread into React Native Text styles. */
 export const typography = {
-  display: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.3 },
-  title: { fontSize: 26, lineHeight: 32, fontWeight: '800' },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '800' },
-  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
+  display: { fontSize: scaled(30), lineHeight: scaled(36), fontWeight: '800', letterSpacing: scaled(-0.3) },
+  title: { fontSize: scaled(26), lineHeight: scaled(32), fontWeight: '800' },
+  heading: { fontSize: scaled(20), lineHeight: scaled(26), fontWeight: '800' },
+  body: { fontSize: scaled(15), lineHeight: scaled(22), fontWeight: '400' },
   label: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: scaled(12),
+    lineHeight: scaled(16),
     fontWeight: '700',
-    letterSpacing: 1.2,
+    letterSpacing: scaled(1.2),
     textTransform: 'uppercase',
   },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
-  button: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  caption: { fontSize: scaled(12), lineHeight: scaled(16), fontWeight: '500' },
+  button: { fontSize: scaled(16), lineHeight: scaled(20), fontWeight: '700' },
   stat: {
-    fontSize: 24,
-    lineHeight: 28,
+    fontSize: scaled(24),
+    lineHeight: scaled(28),
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
   hero: {
-    fontSize: 44,
-    lineHeight: 48,
+    fontSize: scaled(44),
+    lineHeight: scaled(48),
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },

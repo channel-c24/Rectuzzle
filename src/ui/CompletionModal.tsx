@@ -8,6 +8,7 @@ import { StarRating } from './components/StarRating';
 import { Surface } from './components/Surface';
 import { radii, shadows, spacing, twilightColors, typography } from './theme';
 import { useReducedMotion } from './useReducedMotion';
+import { scaled } from './tabletScale';
 
 interface CompletionModalProps {
   readonly visible: boolean;
@@ -44,7 +45,7 @@ export function CompletionModal({
         >
           <Text style={styles.title}>{content.title}</Text>
           <Text style={styles.message}>{content.message}</Text>
-          <StarRating stars={stars} size={30} testID="completion-stars" />
+          <StarRating stars={stars} size={scaled(30)} testID="completion-stars" />
           <View style={styles.actions}>
             {content.showNextLevel ? (
               <Button
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: scaled(380),
     alignItems: 'center',
     gap: spacing.md,
   },

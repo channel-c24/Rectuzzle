@@ -17,6 +17,7 @@ import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
 import { usePlacementFeedback } from './placementFeedback';
 import { spacing, twilightColors, typography } from './theme';
 import type { RemovalEffect } from './endlessRemoval';
+import { scaled } from './tabletScale';
 
 interface GameScreenProps {
   readonly puzzle: Puzzle;
@@ -29,10 +30,10 @@ interface GameScreenProps {
   readonly levelNumber?: number;
 }
 
-const SCREEN_HORIZONTAL_PADDING = 32;
-const CHROME_HEIGHT = 300;
+const SCREEN_HORIZONTAL_PADDING = scaled(32);
+const CHROME_HEIGHT = scaled(300);
 const MIN_BOARD_SIZE = 160;
-const MAX_BOARD_SIZE = 460;
+const MAX_BOARD_SIZE = scaled(460);
 
 // Classic swaps the winning placement's ordinary Light feedback for the
 // completion notification. Endless uses the hook default so its winning
@@ -160,7 +161,7 @@ export function GameScreen({
       <GameStatusRow
         placedCount={state.placed.length}
         width="100%"
-        maxWidth={460}
+        maxWidth={MAX_BOARD_SIZE}
         accessory={
           isEndless ? undefined : <StarRatingView stars={stars} testID="classic-stars" />
         }
@@ -238,16 +239,16 @@ const styles = StyleSheet.create({
   level: {
     ...typography.caption,
     color: twilightColors.primary,
-    fontSize: 13,
+    fontSize: scaled(13),
     fontWeight: '700',
-    letterSpacing: 1,
+    letterSpacing: scaled(1),
   },
   actions: {
     flexDirection: 'row',
     gap: spacing.md,
   },
   actionButton: {
-    minHeight: 44,
+    minHeight: scaled(44),
     paddingHorizontal: spacing.xxl,
   },
 });

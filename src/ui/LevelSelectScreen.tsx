@@ -20,6 +20,7 @@ import { Button } from './components/Button';
 import { StarRating as StarRatingView } from './components/StarRating';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, twilightColors, typography } from './theme';
+import { scaled } from './tabletScale';
 
 interface LevelSelectScreenProps {
   readonly levels: readonly Puzzle[];
@@ -42,17 +43,17 @@ export const LEVEL_TILE_MAX_DELAY_MS = 120;
 export const LEVEL_GRID_COLUMNS = 3;
 export const LEVEL_GRID_VISIBLE_ROWS = 3;
 /** Full tile size on typical phone screens, about 11% larger than 64. */
-export const LEVEL_TILE_SIZE = 71;
-export const LEVEL_TILE_GAP = 12;
+export const LEVEL_TILE_SIZE = scaled(71);
+export const LEVEL_TILE_GAP = scaled(12);
 
-const SCREEN_HORIZONTAL_PADDING = 16;
-const SCREEN_VERTICAL_PADDING = 24;
+const SCREEN_HORIZONTAL_PADDING = scaled(16);
+const SCREEN_VERTICAL_PADDING = scaled(24);
 /**
  * Vertical space reserved for the fixed header, progress bar, Modes button,
  * the two 20px gaps and the screen padding. It only decides whether a tile can
  * reach its full size on very short windows.
  */
-const LEVEL_GRID_CHROME_HEIGHT = 208;
+const LEVEL_GRID_CHROME_HEIGHT = scaled(208);
 
 /** Visual state of one Classic level tile. */
 export type LevelTileState = 'completed' | 'current' | 'available' | 'locked';
@@ -129,7 +130,7 @@ export function normalizeBestStars(value: unknown): StarRating | null {
  * Below this the visual row is suppressed; the tile's accessibility label
  * keeps announcing the saved rating.
  */
-export const LEVEL_STAR_ROW_MIN_TILE_SIZE = 45;
+export const LEVEL_STAR_ROW_MIN_TILE_SIZE = scaled(45);
 
 export function shouldShowBestStarRow(
   state: LevelTileState,
@@ -539,7 +540,7 @@ export function LevelSelectScreen({
                       accessibilityElementsHidden
                       importantForAccessibility="no-hide-descendants"
                     >
-                      <StarRatingView stars={bestStars} size={10} />
+                      <StarRatingView stars={bestStars} size={scaled(10)} />
                     </View>
                   ) : null}
                 </View>
@@ -585,15 +586,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   progressTrack: {
-    width: 160,
-    height: 4,
+    width: scaled(160),
+    height: scaled(4),
     marginTop: spacing.xs,
     borderRadius: radii.pill,
     backgroundColor: twilightColors.surfaceSunken,
     overflow: 'hidden',
   },
   progressFill: {
-    height: 4,
+    height: scaled(4),
     borderRadius: radii.pill,
     backgroundColor: twilightColors.success,
   },
@@ -637,17 +638,17 @@ const styles = StyleSheet.create({
   },
   tileContent: {
     alignItems: 'center',
-    gap: 1,
+    gap: scaled(1),
   },
   tileStars: {
     alignItems: 'center',
   },
   currentAccent: {
     position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 8,
-    height: 3,
+    left: scaled(12),
+    right: scaled(12),
+    bottom: scaled(8),
+    height: scaled(3),
     borderRadius: radii.pill,
     backgroundColor: twilightColors.primary,
   },
