@@ -26,21 +26,19 @@ SIZES = {
     'android-phone': (1080, 1920),
 }
 
-SHOTS = ['3-play', '4-solved', '2-levels', '5-endless', '1-mode']
+SHOTS = ['3-play', '4-solved', '2-levels', '5-endless']
 CAPTIONS = {
     'tr': [
         ('Her sayı bir', 'dikdörtgenin alanı'),
         ('Bölümü bitir,', 'yıldızları topla'),
         ('999 bölüm', "5×5'ten 12×12'ye"),
         ('Endless:', 'süreye karşı yarış'),
-        ('Reklam yok,', 'internet gerekmez'),
     ],
     'en': [
         ('Every number is', "a rectangle's area"),
         ('Clear levels,', 'earn three stars'),
         ('999 levels', 'from 5×5 to 12×12'),
         ('Endless:', 'race the clock'),
-        ('No ads,', 'no internet needed'),
     ],
 }
 
