@@ -38,7 +38,7 @@ export const tr = defineDictionary({
   'mode.endless.title': 'Endless Series',
   'mode.endless.badge': 'Süreli',
   'mode.endless.description': 'Süre dolmadan bulmacaları çöz.',
-  'mode.endless.meta': 'Saate karşı yarış',
+  'mode.endless.meta': 'Süreye karşı yarış',
   'mode.endless.cta': 'Oyna →',
   'mode.endless.a11yLabel':
     'Endless Series. Süre dolmadan olabildiğince çok bulmaca çöz.',
