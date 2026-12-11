@@ -69,6 +69,13 @@ export const en = {
   'endless.result.saving': 'Saving best…',
   'endless.result.saveError': 'Best score could not be saved',
   'endless.result.playAgain': 'Play Again',
+  'endless.result.continue': 'Continue',
+  'endless.result.continueA11y': 'Continue by watching an ad',
+  'endless.result.continueHint': 'Watch a short ad to keep this run going with the next puzzle.',
+  'endless.result.continuesLeft': 'Continues left: {count}',
+  'endless.result.adLoading': 'Loading ad…',
+  'endless.result.adUnavailable': 'Ad isn\u2019t ready right now. Try again.',
+  'endless.result.adDismissed': 'Watch the whole ad to continue.',
   'endless.best.unavailable': 'Unavailable',
 
   'endless.popup.title': 'Puzzle {number} Complete!',
@@ -141,6 +148,8 @@ export const en = {
   'settings.replayTutorial': 'Replay Tutorial',
   'settings.tutorialConfirmation':
     'The Classic tutorial will show on your next Classic entry.',
+  'settings.adPrivacy': 'Ad privacy options',
+  'settings.adPrivacy.description': 'Change your ad personalization choices.',
   'settings.privacy': 'Privacy Policy',
   'settings.privacy.description': 'Opens the privacy policy in your browser.',
   'settings.privacy.hint': 'Opens the privacy policy in an external browser.',

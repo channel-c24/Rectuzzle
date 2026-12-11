@@ -1,0 +1,113 @@
+import { Platform } from 'react-native';
+import mobileAds, {
+  AdEventType,
+  AdsConsent,
+  MaxAdContentRating,
+  RewardedAd,
+  RewardedAdEventType,
+  TestIds,
+} from 'react-native-google-mobile-ads';
+import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+
+import { PRODUCTION_REWARDED_AD_UNIT_IDS } from './adConfig';
+import type { RewardedAdEvent, RewardedAdFactory, RewardedAdHandle } from './rewardedController';
+
+export const ADS_SUPPORTED = true;
+
+function rewardedAdUnitId(): string {
+  const production =
+    Platform.OS === 'ios'
+      ? PRODUCTION_REWARDED_AD_UNIT_IDS.ios
+      : PRODUCTION_REWARDED_AD_UNIT_IDS.android;
+  return __DEV__ || production === null ? TestIds.REWARDED : production;
+}
+
+let initialization: Promise<boolean> | null = null;
+
+/**
+ * Asks for consent and starts the Google Mobile Ads SDK once per app launch.
+ *
+ * Order matters: Google's UMP consent form (shown only where the law requires
+ * it, e.g. EU/UK) runs first, then the iOS App Tracking Transparency prompt,
+ * and only then is the SDK initialized. Resolves to whether ads may be
+ * requested. Any failure resolves `false`, so the game itself never breaks.
+ */
+export function initializeAds(): Promise<boolean> {
+  initialization ??= (async () => {
+    let canRequestAds = true;
+    try {
+      const consent = await AdsConsent.gatherConsent();
+      canRequestAds = consent.canRequestAds;
+    } catch {
+      // Without a consent answer, fall back to the stored consent state.
+      try {
+        canRequestAds = (await AdsConsent.getConsentInfo()).canRequestAds;
+      } catch {
+        canRequestAds = false;
+      }
+    }
+
+    if (Platform.OS === 'ios') {
+      try {
+        await requestTrackingPermissionsAsync();
+      } catch {
+        // A refused or unavailable prompt simply means no tracking.
+      }
+    }
+
+    if (!canRequestAds) {
+      return false;
+    }
+
+    try {
+      await mobileAds().setRequestConfiguration({
+        // The game is rated for everyone, so only family-safe ads are allowed.
+        maxAdContentRating: MaxAdContentRating.G,
+      });
+      await mobileAds().initialize();
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+  return initialization;
+}
+
+/**
+ * True where the law requires a way to change ad consent later (EU/UK etc.).
+ * The Settings screen shows its "Ad privacy options" row only then.
+ */
+export async function isAdPrivacyOptionsRequired(): Promise<boolean> {
+  try {
+    await initializeAds();
+    const info = await AdsConsent.getConsentInfo();
+    return String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
+  } catch {
+    return false;
+  }
+}
+
+/** Re-opens Google's consent form so the player can change their choice. */
+export async function showAdPrivacyOptions(): Promise<void> {
+  await AdsConsent.showPrivacyOptionsForm();
+}
+
+const EVENT_TYPES: Record<RewardedAdEvent, RewardedAdEventType | AdEventType> = {
+  loaded: RewardedAdEventType.LOADED,
+  earned: RewardedAdEventType.EARNED_REWARD,
+  closed: AdEventType.CLOSED,
+  error: AdEventType.ERROR,
+};
+
+export const createRewardedAd: RewardedAdFactory = () => {
+  const ad = RewardedAd.createForAdRequest(rewardedAdUnitId());
+  const handle: RewardedAdHandle = {
+    load: () => ad.load(),
+    show: () => ad.show(),
+    on: (event, listener) =>
+      // The listener ignores the payload, so the cast is only about typing.
+      ad.addAdEventListener(EVENT_TYPES[event] as never, listener as never),
+    destroy: () => ad.destroy(),
+  };
+  return handle;
+};

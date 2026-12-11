@@ -73,6 +73,13 @@ export const tr = defineDictionary({
   'endless.result.saving': 'En iyi skor kaydediliyor…',
   'endless.result.saveError': 'En iyi skor kaydedilemedi',
   'endless.result.playAgain': 'Tekrar Oyna',
+  'endless.result.continue': 'Devam Et',
+  'endless.result.continueA11y': 'Reklam izleyerek devam et',
+  'endless.result.continueHint': 'Kısa bir reklam izle, tur sonraki bulmacayla devam etsin.',
+  'endless.result.continuesLeft': 'Kalan devam hakkı: {count}',
+  'endless.result.adLoading': 'Reklam yükleniyor…',
+  'endless.result.adUnavailable': 'Reklam şu an hazır değil. Tekrar dene.',
+  'endless.result.adDismissed': 'Devam etmek için reklamı sonuna kadar izle.',
   'endless.best.unavailable': 'Kullanılamıyor',
 
   'endless.popup.title': 'Bulmaca {number} Tamamlandı!',
@@ -146,6 +153,8 @@ export const tr = defineDictionary({
   'settings.replayTutorial': 'Öğreticiyi Tekrar Oynat',
   'settings.tutorialConfirmation':
     'Classic öğreticisi bir sonraki Classic girişinde gösterilecek.',
+  'settings.adPrivacy': 'Reklam gizlilik seçenekleri',
+  'settings.adPrivacy.description': 'Reklam kişiselleştirme tercihini değiştir.',
   'settings.privacy': 'Gizlilik Politikası',
   'settings.privacy.description': 'Gizlilik politikasını tarayıcıda açar.',
   'settings.privacy.hint': 'Gizlilik politikasını harici tarayıcıda açar.',

@@ -115,6 +115,12 @@ export function parseSuspendedEndlessRun(raw: string | null): EndlessRunState | 
     return null;
   }
 
+  // Records written before rewarded continues existed have no counter.
+  const adContinuesUsed = run.adContinuesUsed ?? 0;
+  if (!isNonNegativeInteger(adContinuesUsed)) {
+    return null;
+  }
+
   const lastScore = parseScoreBreakdown(run.lastScore);
   if (lastScore === null) {
     return null;
@@ -162,6 +168,7 @@ export function parseSuspendedEndlessRun(raw: string | null): EndlessRunState | 
     endReason: null,
     pausedAtMs,
     awardedOrdinal,
+    adContinuesUsed,
   };
 }
 
@@ -182,6 +189,7 @@ export function serializeSuspendedEndlessRun(run: EndlessRunState): string {
       deadlineMs: run.deadlineMs,
       pausedAtMs: run.pausedAtMs,
       awardedOrdinal: run.awardedOrdinal,
+      adContinuesUsed: run.adContinuesUsed,
       lastScore: run.lastScore,
       puzzle: run.puzzle,
     },
