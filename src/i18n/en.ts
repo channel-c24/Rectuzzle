@@ -70,7 +70,6 @@ export const en = {
   'endless.result.saveError': 'Best score could not be saved',
   'endless.result.playAgain': 'Play Again',
   'endless.result.continue': 'Continue',
-  'endless.result.adBadge': 'AD',
   'endless.result.continueA11y': 'Continue by watching an ad',
   'endless.result.continueHint': 'Watch a short ad to keep this run going with the next puzzle.',
   'endless.result.continuesLeft': 'Continues left: {count}',

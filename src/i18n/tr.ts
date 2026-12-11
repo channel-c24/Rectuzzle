@@ -74,7 +74,6 @@ export const tr = defineDictionary({
   'endless.result.saveError': 'En iyi skor kaydedilemedi',
   'endless.result.playAgain': 'Tekrar Oyna',
   'endless.result.continue': 'Devam Et',
-  'endless.result.adBadge': 'REKLAM',
   'endless.result.continueA11y': 'Reklam izleyerek devam et',
   'endless.result.continueHint': 'Kısa bir reklam izle, tur sonraki bulmacayla devam etsin.',
   'endless.result.continuesLeft': 'Kalan devam hakkı: {count}',

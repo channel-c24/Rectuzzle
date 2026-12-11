@@ -151,7 +151,7 @@ export function EndlessResultScreen({
               variant="primary"
               accessibilityLabel={t('endless.result.continueA11y')}
               accessibilityHint={t('endless.result.continueHint')}
-              leadingIcon={<AdBadge label={t('endless.result.adBadge')} />}
+              leadingIcon={<AdBadge />}
               style={styles.actionButton}
               testID="endless-result-continue"
             />
@@ -192,12 +192,20 @@ export function EndlessResultScreen({
   );
 }
 
-/** Small "AD" pill that marks the Continue button as ad-supported. */
-function AdBadge({ label }: { readonly label: string }) {
+/**
+ * Small video-ad emblem (a play mark in a dark pill) that marks the Continue
+ * button as ad-supported without any wording. Screen readers get the
+ * button's own "Continue by watching an ad" label instead.
+ */
+function AdBadge() {
   return (
-    <View style={styles.adBadge} testID="endless-result-ad-badge">
+    <View
+      style={styles.adBadge}
+      testID="endless-result-ad-badge"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
       <Text style={styles.adBadgeIcon}>▶</Text>
-      <Text style={styles.adBadgeLabel}>{label}</Text>
     </View>
   );
 }
@@ -312,24 +320,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   adBadge: {
-    flexDirection: 'row',
+    width: scaled(26),
+    height: scaled(20),
     alignItems: 'center',
-    gap: scaled(3),
-    paddingHorizontal: scaled(6),
-    paddingVertical: scaled(2),
+    justifyContent: 'center',
     borderRadius: scaled(6),
     backgroundColor: '#141024',
   },
   adBadgeIcon: {
     color: '#FFC53D',
-    fontSize: scaled(9),
-    lineHeight: scaled(12),
-  },
-  adBadgeLabel: {
-    color: '#FFC53D',
     fontSize: scaled(11),
     lineHeight: scaled(14),
-    fontWeight: '800',
-    letterSpacing: scaled(0.6),
   },
 });
