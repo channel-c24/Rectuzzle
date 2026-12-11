@@ -2,8 +2,8 @@
 
 Usage: python3 scripts/store-assets/compose_screenshots.py RAW_DIR OUT_DIR
 
-RAW_DIR holds {lang}-430-{n}-{name}.png captures made by capture.js
-(430x800 viewport at 3x). OUT_DIR gets one folder per store size and
+RAW_DIR holds {lang}-{viewport}-{n}-{name}.png captures made by capture.js:
+430x800 at 3x for phones, 1032x1376 at 2x for the 13-inch iPad. OUT_DIR gets one folder per store size and
 language, e.g. iphone-6.9/tr/01.png.
 """
 
@@ -20,10 +20,12 @@ TEXT = (0xF4, 0xF1, 0xFA)
 ACCENTS = [(0x5B, 0xC0, 0xFF), (0xFF, 0x9E, 0x5E), (0x58, 0xDF, 0xA6), (0xA7, 0x8B, 0xFA),
            (0xF7, 0xA6, 0xD8)]
 
+# store size -> (canvas size, viewport width of the raw capture it uses)
 SIZES = {
-    'iphone-6.9': (1320, 2868),
-    'iphone-6.5': (1284, 2778),
-    'android-phone': (1080, 1920),
+    'iphone-6.9': ((1320, 2868), 430),
+    'iphone-6.5': ((1284, 2778), 430),
+    'android-phone': ((1080, 1920), 430),
+    'ipad-13': ((2064, 2752), 1032),
 }
 
 SHOTS = ['3-play', '4-solved', '2-levels', '5-endless']
@@ -88,8 +90,11 @@ def main():
     raw_dir, out_dir = sys.argv[1], sys.argv[2]
     for lang, captions in CAPTIONS.items():
         for i, (shot, lines) in enumerate(zip(SHOTS, captions)):
-            raw = Image.open(os.path.join(raw_dir, f'{lang}-430-{shot}.png')).convert('RGB')
-            for name, size in SIZES.items():
+            for name, (size, viewport) in SIZES.items():
+                path = os.path.join(raw_dir, f'{lang}-{viewport}-{shot}.png')
+                if not os.path.exists(path):
+                    continue
+                raw = Image.open(path).convert('RGB')
                 folder = os.path.join(out_dir, name, lang)
                 os.makedirs(folder, exist_ok=True)
                 compose(raw, lines, ACCENTS[i % len(ACCENTS)], size).save(
