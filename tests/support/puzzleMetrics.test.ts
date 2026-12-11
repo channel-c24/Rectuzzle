@@ -1,4 +1,4 @@
-import { PUZZLES, getPuzzleById } from '../../src/data';
+import { LEGACY_PUZZLES as PUZZLES, getLegacyPuzzleById as getPuzzleById } from '../fixtures/legacyPuzzles';
 import type { Puzzle, Rect } from '../../src/domain/types';
 import { DEFAULT_NODE_BUDGET } from './puzzleSolver';
 import {

@@ -15,7 +15,7 @@ describe('timeLimitForPuzzle', () => {
   });
 
   it('increases with the rectangle count', () => {
-    for (const size of [4, 5, 6, 7]) {
+    for (const size of [4, 5, 6, 7, 8, 9, 10, 11, 12]) {
       let previous = 0;
       for (let rectCount = 1; rectCount <= 40; rectCount += 1) {
         const limit = timeLimitForPuzzle(size, rectCount)!;
@@ -34,11 +34,11 @@ describe('timeLimitForPuzzle', () => {
   });
 
   it('returns null for unsupported board sizes', () => {
-    for (const size of [3, 8, 0, -1, 4.5, NaN, Infinity]) {
+    for (const size of [3, 13, 0, -1, 4.5, NaN, Infinity]) {
       expect(timeLimitForPuzzle(size, 6)).toBeNull();
       expect(isSupportedBoardSize(size)).toBe(false);
     }
-    for (const size of [4, 5, 6, 7]) {
+    for (const size of [4, 5, 6, 7, 8, 9, 10, 11, 12]) {
       expect(isSupportedBoardSize(size)).toBe(true);
     }
   });
@@ -58,8 +58,8 @@ describe('clampTimeLimitMs', () => {
   });
 
   it('clamps above the maximum', () => {
-    expect(MAX_TIME_LIMIT_MS).toBe(120_000);
-    expect(clampTimeLimitMs(120_001)).toBe(MAX_TIME_LIMIT_MS);
+    expect(MAX_TIME_LIMIT_MS).toBe(240_000);
+    expect(clampTimeLimitMs(240_001)).toBe(MAX_TIME_LIMIT_MS);
   });
 
   it('keeps in-range values unchanged', () => {

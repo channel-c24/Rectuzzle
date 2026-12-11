@@ -56,7 +56,7 @@ describe('Turkish screen rendering', () => {
       ).toBe('Ayarlar');
       expect(
         findByTestID(mounted.container, 'mode-classic-card').props.accessibilityLabel,
-      ).toBe('Classic. 30 bölüm, süresiz.');
+      ).toBe('Classic. 100 bölüm, süresiz.');
       expect(
         findByTestID(mounted.container, 'mode-endless-card').props.accessibilityLabel,
       ).toBe('Endless Series. Süre dolmadan olabildiğince çok bulmaca çöz.');

@@ -28,7 +28,7 @@ Run lint, typecheck and tests before declaring any task done.
 Rectuzzle is a rectangle-splitting puzzle game with Classic and Endless modes and English/Turkish UI.
 
 - The app does **not** use Expo Router. `App.tsx` keeps the current screen in a `useState` value (`Screen` type) and renders the matching screen component. Add a screen by extending that type and switch.
-- `src/domain` holds the puzzle rules, `src/state` the game, progress and Endless logic, `src/storage` AsyncStorage persistence, `src/i18n` translations (keep `en.ts` and `tr.ts` in sync), `src/ui` screens and components, and `src/data/puzzles` the hand-made puzzles.
+- `src/domain` holds the puzzle rules, `src/state` the game, progress and Endless logic, `src/storage` AsyncStorage persistence, `src/i18n` translations (keep `en.ts` and `tr.ts` in sync), `src/ui` screens and components, and `src/data/puzzles/classic.json` the generated puzzle catalog (re-create it with `npm run generate:puzzles -- --count N --seed S --prefix P`, never edit it by hand; the generator lives in `scripts/`).
 - Tests live in `tests/` and run with `npx jest`.
 
 ## Building with EAS

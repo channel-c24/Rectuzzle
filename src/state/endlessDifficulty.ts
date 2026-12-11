@@ -1,5 +1,5 @@
 export const MIN_TIME_LIMIT_MS = 15_000;
-export const MAX_TIME_LIMIT_MS = 120_000;
+export const MAX_TIME_LIMIT_MS = 240_000;
 
 // Provisional starting values, centralized for later gameplay tuning. These are
 // not playtested yet.
@@ -8,6 +8,11 @@ const BASE_MS_BY_SIZE: Readonly<Record<number, number>> = {
   5: 20_000,
   6: 28_000,
   7: 35_000,
+  8: 45_000,
+  9: 55_000,
+  10: 65_000,
+  11: 75_000,
+  12: 85_000,
 };
 
 const PER_RECT_MS_BY_SIZE: Readonly<Record<number, number>> = {
@@ -15,6 +20,11 @@ const PER_RECT_MS_BY_SIZE: Readonly<Record<number, number>> = {
   5: 2_200,
   6: 2_400,
   7: 2_000,
+  8: 2_000,
+  9: 2_000,
+  10: 2_000,
+  11: 2_000,
+  12: 2_000,
 };
 
 export function clampTimeLimitMs(value: number): number {

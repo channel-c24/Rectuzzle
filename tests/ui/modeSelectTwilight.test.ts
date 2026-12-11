@@ -14,7 +14,7 @@ import {
   type RendererNode,
 } from '../support/testRenderer';
 
-const CLASSIC_LABEL = 'Classic. 30 levels, no timer.';
+const CLASSIC_LABEL = 'Classic. 100 levels, no timer.';
 const ENDLESS_LABEL =
   'Endless Series. Solve as many puzzles as you can before time runs out.';
 
@@ -55,7 +55,7 @@ describe('ModeSelectScreen Twilight layout', () => {
       'Choose a mode',
       'Classic',
       'Endless Series',
-      '30 Levels · No Timer',
+      '100 Levels · No Timer',
       'Solve puzzles before time runs out.',
       'No timer',
       'Timed',
@@ -162,7 +162,7 @@ describe('ModeSelectScreen Twilight layout', () => {
     }
     expect(styleOf(textNode(mounted.container, 'Rectangle Puzzle')).color).toBe('#8C84A6');
     expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B9B2CE');
-    expect(styleOf(textNode(mounted.container, '30 Levels · No Timer')).color).toBe('#B9B2CE');
+    expect(styleOf(textNode(mounted.container, '100 Levels · No Timer')).color).toBe('#B9B2CE');
     expect(styleOf(textNode(mounted.container, 'Take your time')).color).toBe('#8C84A6');
     expect(styleOf(textNode(mounted.container, 'Play →')).color).toBe('#FFB26B');
 

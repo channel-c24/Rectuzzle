@@ -14,12 +14,6 @@ function countClassification(
 }
 
 describe('catalog uniqueness audit', () => {
-  it('audits the repaired working-tree catalog', () => {
-    expect(PUZZLES).toHaveLength(30);
-    expect(PUZZLES[0]!.id).toBe('4x4-001');
-    expect(PUZZLES[29]!.id).toBe('7x7-030');
-  });
-
   it('proves the exact solution count for every puzzle', () => {
     const classifications = new Map<string, SolverClassification>();
     const solutionCounts = new Map<string, number>();
@@ -45,7 +39,7 @@ describe('catalog uniqueness audit', () => {
       expect(result.solutions).toContainEqual(normalizeSolution(puzzle.solution));
     }
 
-    expect(countClassification(classifications, 'unique')).toBe(30);
+    expect(countClassification(classifications, 'unique')).toBe(PUZZLES.length);
     expect(countClassification(classifications, 'multiple')).toBe(0);
     expect(countClassification(classifications, 'none')).toBe(0);
     expect(countClassification(classifications, 'unknown')).toBe(0);
@@ -72,21 +66,5 @@ describe('catalog uniqueness audit', () => {
       expect(validatePartition(puzzle, puzzle.solution).valid).toBe(true);
       expect(validatePartition(puzzle, normalizeSolution(puzzle.solution)).valid).toBe(true);
     }
-  });
-
-  it('proves the repaired 7x7-025 is unique and still discoverable', () => {
-    const puzzle = PUZZLES.find((entry) => entry.id === '7x7-025');
-    expect(puzzle).toBeDefined();
-    if (puzzle === undefined) {
-      return;
-    }
-
-    const result = solvePuzzle(puzzle, { countAll: true });
-    expect(result.classification).toBe('unique');
-    expect(result.solutionCount).toBe(1);
-    expect(result.exhaustive).toBe(true);
-    expect(result.proven).toBe(true);
-    expect(result.budgetExhausted).toBe(false);
-    expect(result.solutions).toContainEqual(normalizeSolution(puzzle.solution));
   });
 });

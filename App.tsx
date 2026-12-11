@@ -205,6 +205,7 @@ export function AppNavigator({
         <GameScreen
           key={selectedPuzzle.id}
           puzzle={selectedPuzzle}
+          levelNumber={PUZZLES.indexOf(selectedPuzzle) + 1}
           onExit={handleExit}
           onSolved={handleSolved}
           hasNextLevel={hasNextLevel}

@@ -25,6 +25,8 @@ interface GameScreenProps {
   readonly hasNextLevel: boolean;
   readonly onNextLevel: () => void;
   readonly isEndless?: boolean;
+  /** 1-based Classic level number shown above the board. */
+  readonly levelNumber?: number;
 }
 
 const SCREEN_HORIZONTAL_PADDING = 32;
@@ -44,6 +46,7 @@ export function GameScreen({
   hasNextLevel,
   onNextLevel,
   isEndless = false,
+  levelNumber,
 }: GameScreenProps) {
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, puzzle, createInitialState);
@@ -150,7 +153,9 @@ export function GameScreen({
         <Text style={styles.title}>{t('app.name')}</Text>
         <Text style={styles.brandSubtitle}>{t('brand.subtitle')}</Text>
       </View>
-      <Text style={styles.level}>{puzzle.id}</Text>
+      <Text style={styles.level}>
+        {levelNumber === undefined ? puzzle.id : t('game.levelTitle', { number: levelNumber })}
+      </Text>
 
       <GameStatusRow
         placedCount={state.placed.length}

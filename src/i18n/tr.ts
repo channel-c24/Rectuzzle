@@ -23,6 +23,7 @@ export const tr = defineDictionary({
 
   'app.name': 'Rectuzzle',
   'app.loadingClassic': 'Classic yükleniyor…',
+  'game.levelTitle': 'Bölüm {number}',
   'brand.subtitle': 'Rectangle Puzzle',
 
   'mode.title': 'Bir mod seç',
@@ -30,10 +31,10 @@ export const tr = defineDictionary({
   'mode.settings.a11yHint': 'Geri bildirim, erişilebilirlik ve öğretici ayarlarını açar.',
   'mode.classic.title': 'Classic',
   'mode.classic.badge': 'Süresiz',
-  'mode.classic.description': '30 Bölüm · Süresiz',
+  'mode.classic.description': '{count} Bölüm · Süresiz',
   'mode.classic.meta': 'Acele etme',
   'mode.classic.cta': 'Oyna →',
-  'mode.classic.a11yLabel': 'Classic. 30 bölüm, süresiz.',
+  'mode.classic.a11yLabel': 'Classic. {count} bölüm, süresiz.',
   'mode.classic.a11yHint': 'Süresiz Classic modunu başlatır.',
   'mode.endless.title': 'Endless Series',
   'mode.endless.badge': 'Süreli',

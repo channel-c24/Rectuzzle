@@ -19,6 +19,7 @@ export const en = {
 
   'app.name': 'Rectuzzle',
   'app.loadingClassic': 'Loading Classic…',
+  'game.levelTitle': 'Level {number}',
   'brand.subtitle': 'Rectangle Puzzle',
 
   'mode.title': 'Choose a mode',
@@ -26,10 +27,10 @@ export const en = {
   'mode.settings.a11yHint': 'Opens feedback, accessibility and tutorial settings.',
   'mode.classic.title': 'Classic',
   'mode.classic.badge': 'No timer',
-  'mode.classic.description': '30 Levels · No Timer',
+  'mode.classic.description': '{count} Levels · No Timer',
   'mode.classic.meta': 'Take your time',
   'mode.classic.cta': 'Play →',
-  'mode.classic.a11yLabel': 'Classic. 30 levels, no timer.',
+  'mode.classic.a11yLabel': 'Classic. {count} levels, no timer.',
   'mode.classic.a11yHint': 'Starts the untimed Classic mode.',
   'mode.endless.title': 'Endless Series',
   'mode.endless.badge': 'Timed',

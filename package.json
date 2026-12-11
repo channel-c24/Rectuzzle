@@ -32,7 +32,8 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "generate:puzzles": "node scripts/generate-puzzles.mjs"
   },
   "jest": {
     "preset": "jest-expo",

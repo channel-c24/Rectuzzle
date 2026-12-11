@@ -26,17 +26,6 @@ function createRng(seed: number): () => number {
   };
 }
 
-function shuffled<T>(values: readonly T[], rng: () => number): T[] {
-  const result = [...values];
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(rng() * (index + 1));
-    const temporary = result[index]!;
-    result[index] = result[swapIndex]!;
-    result[swapIndex] = temporary;
-  }
-  return result;
-}
-
 export function squareTier(puzzle: Puzzle): number {
   if (puzzle.width !== puzzle.height) {
     throw new RangeError('Rectangular boards are not supported in Endless yet.');
@@ -44,62 +33,61 @@ export function squareTier(puzzle: Puzzle): number {
   return puzzle.width;
 }
 
-function boardSizes(): number[] {
-  return [...new Set(PUZZLES.map(squareTier))].sort((a, b) => a - b);
-}
+// Endless walks up the difficulty-ordered catalog: every puzzle in a run is
+// drawn at random (from the run seed) near a target position that rises with
+// each solved puzzle, so runs differ but always get harder. After the ramp it
+// keeps drawing from the hardest part of the catalog.
+export const ENDLESS_RAMP_LENGTH = 60;
+const WINDOW_FRACTION = 0.04;
+const TAIL_FRACTION = 0.15;
+const MAX_ORDINAL = 20_000;
 
-function minSizeForCycle(cycleIndex: number, sizes: readonly number[]): number {
-  const clamped = Math.min(Math.max(cycleIndex, 0), sizes.length - 1);
-  return sizes[clamped]!;
-}
-
-// Cycle 0 replays the bundled easy-to-hard order. Each later cycle drops the
-// smallest board size, so difficulty never drops back to the easiest tier; the
-// catalog repeats explicitly, reshuffled within a tier by the run seed.
-function puzzlesForCycle(cycleIndex: number, seed: number, sizes: readonly number[]): Puzzle[] {
-  const minSize = minSizeForCycle(cycleIndex, sizes);
-
-  if (cycleIndex === 0) {
-    return PUZZLES.filter((puzzle) => squareTier(puzzle) >= minSize);
+function pickIndex(ordinal: number, seed: number, length: number, previous: number): number {
+  const progress = Math.min(1, ordinal / ENDLESS_RAMP_LENGTH);
+  const center = Math.round(progress * (length - 1));
+  const halfWindow = Math.max(
+    1,
+    Math.round(length * (progress < 1 ? WINDOW_FRACTION : TAIL_FRACTION)),
+  );
+  const low = Math.max(0, center - halfWindow);
+  const high = Math.min(length - 1, progress < 1 ? center + halfWindow : length - 1);
+  const rng = createRng((seed + Math.imul(ordinal + 1, CYCLE_SEED_STEP)) >>> 0);
+  const span = high - low + 1;
+  if (span === 1 || previous < low || previous > high) {
+    return low + Math.floor(rng() * span);
   }
-
-  const cycleSeed = (seed + Math.imul(cycleIndex, CYCLE_SEED_STEP)) >>> 0;
-  const rng = createRng(cycleSeed);
-  const result: Puzzle[] = [];
-  for (const size of sizes) {
-    if (size < minSize) {
-      continue;
-    }
-    result.push(...shuffled(PUZZLES.filter((puzzle) => squareTier(puzzle) === size), rng));
-  }
-  return result;
+  // Skip the previous puzzle so the same board never shows twice in a row.
+  const index = low + Math.floor(rng() * (span - 1));
+  return index >= previous ? index + 1 : index;
 }
 
-function cycleLength(cycleIndex: number, sizes: readonly number[]): number {
-  const minSize = minSizeForCycle(cycleIndex, sizes);
-  return PUZZLES.reduce((total, puzzle) => total + (squareTier(puzzle) >= minSize ? 1 : 0), 0);
+// The order of a run depends on the board before it, so remember the run's
+// sequence instead of recomputing it from the start for every puzzle.
+let cachedSeed = -1;
+let cachedLength = -1;
+let cachedSequence: number[] = [];
+
+function sequenceIndex(ordinal: number, seed: number, length: number): number {
+  if (seed !== cachedSeed || length !== cachedLength) {
+    cachedSeed = seed;
+    cachedLength = length;
+    cachedSequence = [];
+  }
+  while (cachedSequence.length <= ordinal) {
+    const position = cachedSequence.length;
+    const previous = position === 0 ? -1 : cachedSequence[position - 1]!;
+    cachedSequence.push(length === 1 ? 0 : pickIndex(position, seed, length, previous));
+  }
+  return cachedSequence[ordinal]!;
 }
 
 export function endlessPuzzleAt(ordinal: number, seed: number): Puzzle {
-  const sizes = boardSizes();
-  if (sizes.length === 0 || PUZZLES.length === 0) {
+  if (PUZZLES.length === 0) {
     throw new Error('Endless ladder requires at least one bundled puzzle.');
   }
-
-  const normalizedSeed = normalizeEndlessSeed(seed);
-  let remaining = normalizeOrdinal(ordinal);
-  const lastCycleIndex = sizes.length - 1;
-
-  for (let cycleIndex = 0; cycleIndex < lastCycleIndex; cycleIndex += 1) {
-    const length = cycleLength(cycleIndex, sizes);
-    if (remaining < length) {
-      return puzzlesForCycle(cycleIndex, normalizedSeed, sizes)[remaining]!;
-    }
-    remaining -= length;
-  }
-
-  const tailLength = cycleLength(lastCycleIndex, sizes);
-  const cycleIndex = lastCycleIndex + Math.floor(remaining / tailLength);
-  const position = remaining % tailLength;
-  return puzzlesForCycle(cycleIndex, normalizedSeed, sizes)[position]!;
+  // No real run gets near this; the cap keeps a corrupt saved ordinal cheap.
+  const capped = Math.min(normalizeOrdinal(ordinal), MAX_ORDINAL);
+  const puzzle = PUZZLES[sequenceIndex(capped, normalizeEndlessSeed(seed), PUZZLES.length)]!;
+  squareTier(puzzle);
+  return puzzle;
 }

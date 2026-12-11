@@ -9,6 +9,12 @@ import {
   validatePuzzleDefinition,
 } from '../../src/domain/rules';
 
+// These tests check behaviour against the old hand-made puzzles, which stay
+// as fixtures now that the app ships the generated catalog.
+jest.mock('../../src/data/puzzles', () => ({
+  RAW_PUZZLES: jest.requireActual('../fixtures/legacyPuzzles').LEGACY_RAW_PUZZLES,
+}));
+
 const puzzle = DEFAULT_PUZZLE;
 const solution: readonly Rect[] = puzzle.solution;
 const firstClue = puzzle.clues[0]!;
