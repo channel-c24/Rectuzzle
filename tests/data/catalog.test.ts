@@ -1,4 +1,4 @@
-import rawPuzzle from '../../src/data/puzzles/4x4-001.json';
+import rawPuzzle from '../fixtures/legacyPuzzles/4x4-001.json';
 import { DEFAULT_PUZZLE, PUZZLES, getPuzzleById } from '../../src/data';
 import { PuzzleDefinitionError, parsePuzzleCatalog } from '../../src/data/schema';
 import { validatePartition, validatePuzzleCatalog } from '../../src/domain/rules';
@@ -10,9 +10,9 @@ function codes(errors: readonly { code: string }[]): string[] {
 
 describe('puzzle catalog', () => {
   it('exposes the bundled puzzle', () => {
-    expect(PUZZLES).toHaveLength(30);
-    expect(PUZZLES[0]!.id).toBe('4x4-001');
-    expect(PUZZLES[29]!.id).toBe('7x7-030');
+    expect(PUZZLES).toHaveLength(100);
+    expect(PUZZLES[0]!.id).toBe('t-001');
+    expect(PUZZLES[99]!.id).toBe('t-100');
     expect(DEFAULT_PUZZLE).toBe(PUZZLES[0]);
     expect(PUZZLES.every((puzzle) => puzzle.width === puzzle.height)).toBe(true);
     expect(PUZZLES.every((puzzle) => !('size' in puzzle))).toBe(true);
@@ -23,7 +23,8 @@ describe('puzzle catalog', () => {
   });
 
   it('resolves puzzles by id', () => {
-    expect(getPuzzleById('4x4-001')).toBe(PUZZLES[0]);
+    expect(getPuzzleById('t-001')).toBe(PUZZLES[0]);
+    expect(getPuzzleById('4x4-001')).toBeUndefined();
     expect(getPuzzleById('missing')).toBeUndefined();
   });
 

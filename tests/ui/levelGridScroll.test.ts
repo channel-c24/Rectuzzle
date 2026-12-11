@@ -19,6 +19,12 @@ import {
 } from '../../src/ui/LevelSelectScreen';
 import { findByTestID, renderTree } from '../support/testRenderer';
 
+// These tests check behaviour against the old hand-made puzzles, which stay
+// as fixtures now that the app ships the generated catalog.
+jest.mock('../../src/data/puzzles', () => ({
+  RAW_PUZZLES: jest.requireActual('../fixtures/legacyPuzzles').LEGACY_RAW_PUZZLES,
+}));
+
 const { renderToStaticMarkup } = require('react-dom/server') as {
   renderToStaticMarkup: (element: React.ReactElement) => string;
 };

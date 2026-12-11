@@ -1,5 +1,6 @@
 import { Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 
+import { PUZZLES } from '../data';
 import { useTranslation } from '../i18n';
 import { BrandLogo } from './BrandLogo';
 import { Badge } from './components/Badge';
@@ -134,7 +135,7 @@ export function ModeSelectScreen({
         >
           <Surface
             elevated
-            accessibilityLabel={t('mode.classic.a11yLabel')}
+            accessibilityLabel={t('mode.classic.a11yLabel', { count: PUZZLES.length })}
             accessibilityHint={t('mode.classic.a11yHint')}
             onPress={onSelectClassic}
             pressedStyle={styles.cardPressed}
@@ -148,7 +149,7 @@ export function ModeSelectScreen({
 
             <View style={styles.cardBody}>
               <Text style={styles.optionTitle}>{t('mode.classic.title')}</Text>
-              <Text style={styles.optionDescription}>{t('mode.classic.description')}</Text>
+              <Text style={styles.optionDescription}>{t('mode.classic.description', { count: PUZZLES.length })}</Text>
             </View>
 
             <View style={styles.cardFooter}>

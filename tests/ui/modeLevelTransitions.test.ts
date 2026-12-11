@@ -169,7 +169,7 @@ describe('Mode Select entrance render', () => {
     expect(html).toContain('Rectangle Puzzle');
     expect(html).toContain('Classic');
     expect(html).toContain('Endless Series');
-    expect(html).toContain('30 Levels');
+    expect(html).toContain('100 Levels');
   });
 
   it('starts the cards and the three logo pieces hidden so their entrance can play', () => {

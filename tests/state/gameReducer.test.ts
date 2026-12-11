@@ -4,6 +4,12 @@ import type { Rect } from '../../src/domain/types';
 import { createInitialState, gameReducer, type GameState } from '../../src/state/gameReducer';
 import { starsForRemovals } from '../../src/state/starRating';
 
+// These tests check behaviour against the old hand-made puzzles, which stay
+// as fixtures now that the app ships the generated catalog.
+jest.mock('../../src/data/puzzles', () => ({
+  RAW_PUZZLES: jest.requireActual('../fixtures/legacyPuzzles').LEGACY_RAW_PUZZLES,
+}));
+
 const SOLUTION: readonly Rect[] = DEFAULT_PUZZLE.solution;
 
 function rectsOf(state: GameState): readonly Rect[] {

@@ -1,4 +1,4 @@
-import { getPuzzleById } from '../../src/data';
+import { getLegacyPuzzleById as getPuzzleById } from '../fixtures/legacyPuzzles';
 import { validatePartition } from '../../src/domain/rules';
 import type { Puzzle, Rect } from '../../src/domain/types';
 import {

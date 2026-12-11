@@ -22,6 +22,12 @@ import {
   type RendererNode,
 } from '../support/testRenderer';
 
+// These tests check behaviour against the old hand-made puzzles, which stay
+// as fixtures now that the app ships the generated catalog.
+jest.mock('../../src/data/puzzles', () => ({
+  RAW_PUZZLES: jest.requireActual('../fixtures/legacyPuzzles').LEGACY_RAW_PUZZLES,
+}));
+
 const BOARD_SIZE = 320;
 const CELL_SIZE = (BOARD_SIZE - 4) / DEFAULT_PUZZLE.width;
 const VERTICAL_RECT = { row: 0, col: 0, width: 1, height: 2 } as const;

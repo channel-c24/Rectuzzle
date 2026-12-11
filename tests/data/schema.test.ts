@@ -1,4 +1,4 @@
-import rawPuzzle from '../../src/data/puzzles/4x4-001.json';
+import rawPuzzle from '../fixtures/legacyPuzzles/4x4-001.json';
 import { DEFAULT_PUZZLE } from '../../src/data';
 import { PuzzleDefinitionError, parsePuzzle, parsePuzzleCatalog } from '../../src/data/schema';
 import { validatePartition } from '../../src/domain/rules';

@@ -24,6 +24,12 @@ import {
   type RendererNode,
 } from '../support/testRenderer';
 
+// These tests check behaviour against the old hand-made puzzles, which stay
+// as fixtures now that the app ships the generated catalog.
+jest.mock('../../src/data/puzzles', () => ({
+  RAW_PUZZLES: jest.requireActual('../fixtures/legacyPuzzles').LEGACY_RAW_PUZZLES,
+}));
+
 const FULL_LEVEL_COUNT = PUZZLES.length;
 const ROW_STEP = levelGridRowStep();
 const MAX_OFFSET = levelGridMaxScrollOffset(levelGridRowCount(FULL_LEVEL_COUNT));
