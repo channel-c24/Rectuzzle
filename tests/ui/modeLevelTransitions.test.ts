@@ -172,10 +172,11 @@ describe('Mode Select entrance render', () => {
     expect(html).toContain('30 Levels');
   });
 
-  it('starts the cards hidden so their stagger can play', () => {
+  it('starts the cards and the three logo pieces hidden so their entrance can play', () => {
     const html = renderModes();
 
-    expect(countOccurrences(html, 'opacity:0')).toBe(2);
+    // 2 mode cards + REC · TUZ · ZLE logo pieces.
+    expect(countOccurrences(html, 'opacity:0')).toBe(5);
   });
 
   it('keeps both cards touchable during the entrance', () => {
