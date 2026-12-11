@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { radii, spacing, twilightColors, typography } from '../theme';
+import { scaled } from '../tabletScale';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
@@ -120,7 +121,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 48,
+    minHeight: scaled(48),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

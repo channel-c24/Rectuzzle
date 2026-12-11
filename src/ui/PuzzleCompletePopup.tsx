@@ -9,6 +9,7 @@ import { formatPersonalBestValue } from './endlessPresentation';
 import type { BestLoadStatus } from './endlessResultState';
 import { radii, shadows, spacing, twilightColors, typography } from './theme';
 import { useReducedMotion } from './useReducedMotion';
+import { scaled } from './tabletScale';
 
 interface PuzzleCompletePopupProps {
   readonly puzzleNumber: number;
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
   },
   popup: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: scaled(380),
     gap: spacing.lg,
   },
   title: {
@@ -261,7 +262,7 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: twilightColors.borderSubtle,
-    marginVertical: 2,
+    marginVertical: scaled(2),
   },
   totalLabel: {
     ...typography.label,
@@ -306,9 +307,9 @@ const styles = StyleSheet.create({
   statLabel: {
     ...typography.label,
     color: twilightColors.textTertiary,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 1,
+    fontSize: scaled(11),
+    lineHeight: scaled(14),
+    letterSpacing: scaled(1),
   },
   statValue: {
     ...typography.heading,

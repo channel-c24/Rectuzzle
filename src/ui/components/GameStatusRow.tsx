@@ -4,6 +4,7 @@ import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { useTranslation } from '../../i18n';
 import { spacing, twilightColors, typography } from '../theme';
 import { HudPanel } from './HudPanel';
+import { scaled } from '../tabletScale';
 
 export type HudTone = 'info' | 'success' | 'error';
 
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   },
   penaltyNotice: {
     color: twilightColors.error,
-    fontSize: 16,
+    fontSize: scaled(16),
     fontWeight: '800',
   },
 });

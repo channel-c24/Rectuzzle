@@ -53,6 +53,7 @@ import {
 import { quitResultIntroTiming } from './endlessQuitTransition';
 import { ScreenIntro } from './ScreenIntro';
 import { spacing, twilightColors, typography } from './theme';
+import { scaled } from './tabletScale';
 
 interface EndlessScreenProps {
   readonly onExitToModes: () => void;
@@ -63,10 +64,10 @@ interface EndlessScreenProps {
   readonly storage?: KeyValueStorage;
 }
 
-const SCREEN_HORIZONTAL_PADDING = 32;
-const CHROME_HEIGHT = 360;
+const SCREEN_HORIZONTAL_PADDING = scaled(32);
+const CHROME_HEIGHT = scaled(360);
 const MIN_BOARD_SIZE = 160;
-const MAX_BOARD_SIZE = 460;
+const MAX_BOARD_SIZE = scaled(460);
 const TICK_INTERVAL_MS = 250;
 
 function createRunAt(nowMs: number): EndlessRunState | null {
@@ -840,9 +841,9 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.caption,
     color: twilightColors.textTertiary,
-    fontSize: 13,
+    fontSize: scaled(13),
     fontWeight: '700',
-    letterSpacing: 1,
+    letterSpacing: scaled(1),
     textAlign: 'center',
   },
   personalBest: {
@@ -862,29 +863,29 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     width: '100%',
-    maxWidth: 460,
+    maxWidth: scaled(460),
     flexDirection: 'row',
     justifyContent: 'space-around',
     gap: spacing.md,
   },
   stat: {
     alignItems: 'center',
-    gap: 2,
+    gap: scaled(2),
   },
   statLabel: {
     ...typography.label,
     color: twilightColors.textTertiary,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 1,
+    fontSize: scaled(11),
+    lineHeight: scaled(14),
+    letterSpacing: scaled(1),
   },
   statValue: {
     ...typography.heading,
-    lineHeight: 24,
+    lineHeight: scaled(24),
     fontVariant: ['tabular-nums'],
   },
   quitButton: {
-    minHeight: 44,
+    minHeight: scaled(44),
     paddingHorizontal: spacing.xxl,
   },
 });

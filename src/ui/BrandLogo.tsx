@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font';
 import fredokaBold from '../../assets/fonts/Fredoka_700Bold.ttf';
 import { useReducedMotion } from './useReducedMotion';
 import { twilightColors, twilightRectPalette } from './theme';
+import { scaled } from './tabletScale';
 
 export const LOGO_FONT_FAMILY = 'Fredoka-Bold';
 export const LOGO_TILE_STAGGER_MS = 55;
@@ -158,24 +159,24 @@ export function BrandLogo({ name }: BrandLogoProps) {
   );
 }
 
-const CELL_WIDTH = 30;
+const CELL_WIDTH = scaled(30);
 
 const styles = StyleSheet.create({
   logo: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 6,
+    gap: scaled(6),
+    paddingVertical: scaled(6),
   },
   piece: {
     flexDirection: 'row',
-    borderRadius: 10,
+    borderRadius: scaled(10),
     borderBottomWidth: 5,
-    paddingLeft: 6,
-    paddingRight: 3,
-    paddingTop: 6,
-    paddingBottom: 2,
+    paddingLeft: scaled(6),
+    paddingRight: scaled(3),
+    paddingTop: scaled(6),
+    paddingBottom: scaled(2),
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -184,10 +185,10 @@ const styles = StyleSheet.create({
   },
   clue: {
     position: 'absolute',
-    top: 2,
-    left: 4,
-    fontSize: 9,
-    lineHeight: 10,
+    top: scaled(2),
+    left: scaled(4),
+    fontSize: scaled(9),
+    lineHeight: scaled(10),
     fontWeight: '800',
   },
   cell: {
@@ -200,8 +201,8 @@ const styles = StyleSheet.create({
     borderLeftColor: 'rgba(26, 16, 36, 0.14)',
   },
   letter: {
-    fontSize: 30,
-    lineHeight: 38,
+    fontSize: scaled(30),
+    lineHeight: scaled(38),
     color: twilightColors.textOnAccent,
     textAlign: 'center',
     includeFontPadding: false,

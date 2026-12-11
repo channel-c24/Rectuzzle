@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { spacing, twilightColors, typography } from '../theme';
 import { Surface } from './Surface';
+import { scaled } from '../tabletScale';
 
 export interface SettingRowProps {
   readonly label: string;
@@ -50,7 +51,7 @@ export function SettingRow({
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 64,
+    minHeight: scaled(64),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: 2,
+    gap: scaled(2),
   },
   label: {
     ...typography.body,

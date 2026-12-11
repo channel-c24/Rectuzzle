@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { radii, spacing, twilightColors, typography } from '../theme';
+import { scaled } from '../tabletScale';
 
 export type BadgeVariant = 'neutral' | 'primary' | 'success';
 
@@ -53,9 +54,9 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.label,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.8,
+    fontSize: scaled(11),
+    lineHeight: scaled(14),
+    letterSpacing: scaled(0.8),
     // Badges receive human-authored labels; keep their original casing.
     textTransform: 'none',
   },

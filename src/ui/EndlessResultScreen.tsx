@@ -15,6 +15,7 @@ import {
 import type { BestLoadStatus, RunSaveStatus } from './endlessResultState';
 import { StaggerGroup } from './StaggerGroup';
 import { spacing, twilightColors, typography } from './theme';
+import { scaled } from './tabletScale';
 
 interface EndlessResultScreenProps {
   readonly endReason: EndlessEndReason;
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
   },
   statsRowOuter: {
     width: '100%',
-    maxWidth: 460,
+    maxWidth: scaled(460),
   },
   statsRow: {
     flexDirection: 'row',
@@ -219,9 +220,9 @@ const styles = StyleSheet.create({
   statLabel: {
     ...typography.label,
     color: twilightColors.textTertiary,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 1,
+    fontSize: scaled(11),
+    lineHeight: scaled(14),
+    letterSpacing: scaled(1),
   },
   statValue: {
     ...typography.heading,
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     width: '100%',
-    maxWidth: 320,
+    maxWidth: scaled(320),
     gap: spacing.md,
   },
   actionButton: {

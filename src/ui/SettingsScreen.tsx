@@ -19,6 +19,7 @@ import { SettingRow } from './components/SettingRow';
 import { EXTERNAL_LINKS } from './externalLinks';
 import { spacing, twilightColors, typography } from './theme';
 import { useReducedMotion } from './useReducedMotion';
+import { scaled } from './tabletScale';
 
 interface SettingsScreenProps {
   readonly onBack: () => void;
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
   scroller: {
     flex: 1,
     width: '100%',
-    maxWidth: 460,
+    maxWidth: scaled(460),
   },
   content: {
     gap: spacing.xl,
@@ -431,6 +432,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   backButton: {
-    minWidth: 160,
+    minWidth: scaled(160),
   },
 });

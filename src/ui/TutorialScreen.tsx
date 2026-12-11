@@ -17,6 +17,7 @@ import { feedbackText } from './gameFeedback';
 import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
 import { usePlacementFeedback } from './placementFeedback';
 import { spacing, twilightColors, typography } from './theme';
+import { scaled } from './tabletScale';
 
 interface TutorialScreenProps {
   /** Called exactly once after the final accepted placement. */
@@ -27,10 +28,10 @@ interface TutorialScreenProps {
   readonly onExit: () => void;
 }
 
-const SCREEN_HORIZONTAL_PADDING = 32;
-const CHROME_HEIGHT = 380;
+const SCREEN_HORIZONTAL_PADDING = scaled(32);
+const CHROME_HEIGHT = scaled(380);
 const MIN_BOARD_SIZE = 160;
-const MAX_BOARD_SIZE = 460;
+const MAX_BOARD_SIZE = scaled(460);
 
 export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenProps) {
   const { t } = useTranslation();
@@ -188,7 +189,7 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
         message={feedbackMessage}
         tone={feedbackTone}
         width="100%"
-        maxWidth={460}
+        maxWidth={MAX_BOARD_SIZE}
         testID="tutorial-status"
       />
 
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: twilightColors.textSecondary,
     textAlign: 'center',
-    maxWidth: 420,
+    maxWidth: scaled(420),
   },
   body: {
     ...typography.body,
@@ -276,7 +277,7 @@ const styles = StyleSheet.create({
   },
   welcomeCard: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: scaled(420),
     alignItems: 'center',
     gap: spacing.md,
   },
@@ -288,11 +289,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   actionButton: {
-    minHeight: 44,
-    minWidth: 120,
+    minHeight: scaled(44),
+    minWidth: scaled(120),
   },
   skipButton: {
     alignSelf: 'stretch',
-    maxWidth: 420,
+    maxWidth: scaled(420),
   },
 });

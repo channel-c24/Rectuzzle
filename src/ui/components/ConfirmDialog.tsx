@@ -4,6 +4,7 @@ import { radii, shadows, spacing, twilightColors, typography } from '../theme';
 import { useReducedMotion } from '../useReducedMotion';
 import { Button } from './Button';
 import { Surface } from './Surface';
+import { scaled } from '../tabletScale';
 
 export interface ConfirmDialogProps {
   readonly visible: boolean;
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: scaled(380),
     alignItems: 'center',
     gap: spacing.md,
   },

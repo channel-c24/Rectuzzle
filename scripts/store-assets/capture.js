@@ -1,6 +1,6 @@
 /* global __dirname */
 // Captures raw store screenshots from the web build (npx expo export -p web,
-// served on :8088). Usage: OUT=dir node capture.js <tr|en> 430 800
+// served on :8088). Usage: OUT=dir node capture.js <tr|en> 430 800 (iPad: DPR=2 ... 1032 1376)
 // Seeds progress to level 264, drags real solutions, and plays Endless.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -10,7 +10,7 @@ const CUR = 264;
   const lang = process.argv[2] || 'tr';
   const W = +(process.argv[3]||440), H = +(process.argv[4]||956);
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, locale: lang === 'tr' ? 'tr-TR' : 'en-US' });
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +(process.env.DPR || 3), locale: lang === 'tr' ? 'tr-TR' : 'en-US' });
   const p = await ctx.newPage();
   const completed = Array.from({length: CUR-1}, (_, i) => 'c-' + String(i+1).padStart(3,'0'));
   const stars = {}; completed.forEach((id,i)=> stars[id] = [3,3,2,3,3,1,3,2,3,3,3,2][i%12]);

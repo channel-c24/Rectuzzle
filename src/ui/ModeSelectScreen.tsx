@@ -7,6 +7,7 @@ import { Badge } from './components/Badge';
 import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, twilightColors, typography } from './theme';
+import { scaled } from './tabletScale';
 
 interface ModeSelectScreenProps {
   readonly onSelectClassic: () => void;
@@ -20,7 +21,7 @@ export const MODE_CARD_MAX_DELAY_MS = 40;
 
 const GRID_CELLS = Array.from({ length: 9 }, (_, index) => index);
 const GEAR_TEETH = Array.from({ length: 8 }, (_, index) => index);
-const SETTINGS_BUTTON_SIZE = 48;
+const SETTINGS_BUTTON_SIZE = scaled(48);
 // The app does not use a safe-area library. Keep the gear clear of the system
 // status bar/notch area while preserving the existing spacing scale.
 // Added to the screen's existing top padding. The app has no safe-area
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
   },
   options: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: scaled(420),
     gap: spacing.md,
   },
   settingsButton: {
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   cardBody: {
-    gap: 2,
+    gap: scaled(2),
   },
   cardFooter: {
     flexDirection: 'row',
@@ -288,8 +289,8 @@ const styles = StyleSheet.create({
     color: twilightColors.primary,
   },
   glyph: {
-    width: 40,
-    height: 40,
+    width: scaled(40),
+    height: scaled(40),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -298,23 +299,23 @@ const styles = StyleSheet.create({
     backgroundColor: twilightColors.surfaceRaised,
   },
   glyphGrid: {
-    width: 24,
+    width: scaled(24),
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 3,
+    gap: scaled(3),
   },
   glyphCell: {
-    width: 6,
-    height: 6,
-    borderRadius: 1.5,
+    width: scaled(6),
+    height: scaled(6),
+    borderRadius: scaled(1.5),
     backgroundColor: twilightColors.borderStrong,
   },
   glyphCellClassic: {
     backgroundColor: twilightColors.success,
   },
   gear: {
-    width: 22,
-    height: 22,
+    width: scaled(22),
+    height: scaled(22),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -327,32 +328,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   gearTooth: {
-    width: 3,
-    height: 5,
-    borderRadius: 1,
+    width: scaled(3),
+    height: scaled(5),
+    borderRadius: scaled(1),
     backgroundColor: twilightColors.text,
   },
   gearHub: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: scaled(10),
+    height: scaled(10),
+    borderRadius: scaled(5),
     borderWidth: 2,
     borderColor: twilightColors.text,
   },
   endlessStack: {
-    width: 24,
-    gap: 3,
+    width: scaled(24),
+    gap: scaled(3),
   },
   endlessBar: {
-    width: 24,
-    height: 5,
-    borderRadius: 2.5,
+    width: scaled(24),
+    height: scaled(5),
+    borderRadius: scaled(2.5),
     backgroundColor: twilightColors.borderStrong,
   },
   endlessBarPrimary: {
     backgroundColor: twilightColors.primary,
   },
   endlessBarShort: {
-    width: 16,
+    width: scaled(16),
   },
 });
