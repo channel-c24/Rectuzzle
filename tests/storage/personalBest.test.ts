@@ -15,7 +15,7 @@ import {
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
   readonly reads: string[] = [];
-  readonly writes: Array<{ key: string; value: string }> = [];
+  readonly writes: { key: string; value: string }[] = [];
 
   constructor(initial?: Record<string, string>) {
     for (const [key, value] of Object.entries(initial ?? {})) {

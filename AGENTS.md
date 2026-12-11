@@ -21,18 +21,22 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and tests before declaring any task done.
 
-## Navigation & Routing
+## Project layout & navigation
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+Rectuzzle is a rectangle-splitting puzzle game with Classic and Endless modes and English/Turkish UI.
+
+- The app does **not** use Expo Router. `App.tsx` keeps the current screen in a `useState` value (`Screen` type) and renders the matching screen component. Add a screen by extending that type and switch.
+- `src/domain` holds the puzzle rules, `src/state` the game, progress and Endless logic, `src/storage` AsyncStorage persistence, `src/i18n` translations (keep `en.ts` and `tr.ts` in sync), `src/ui` screens and components, and `src/data/puzzles` the hand-made puzzles.
+- Tests live in `tests/` and run with `npx jest`.
 
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
+
+`eas.json` defines three build profiles: `development` (internal debug build), `preview` (internal release build, APK on Android) and `production` (store build, build numbers auto-incremented remotely). The bundle id and Android package are both `com.canpekcan.rectuzzle`; do not change them.
 
 ## Rules
 

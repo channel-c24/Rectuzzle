@@ -78,7 +78,7 @@ function deferred<T>(): Deferred<T> {
 
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
-  readonly writes: Array<{ key: string; value: string }> = [];
+  readonly writes: { key: string; value: string }[] = [];
   readonly removals: string[] = [];
   readError: Error | null = null;
   saveError: Error | null = null;
@@ -141,7 +141,7 @@ const appStateMock = AppState as unknown as {
 };
 
 const originalAddEventListener = appStateMock.addEventListener;
-let appStateHandlers: Array<(state: string) => void> = [];
+let appStateHandlers: ((state: string) => void)[] = [];
 
 beforeEach(() => {
   appStateHandlers = [];

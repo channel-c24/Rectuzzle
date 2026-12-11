@@ -27,7 +27,7 @@ import {
 
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
-  readonly writes: Array<{ key: string; value: string }> = [];
+  readonly writes: { key: string; value: string }[] = [];
 
   constructor(initial?: Record<string, string>) {
     for (const [key, value] of Object.entries(initial ?? {})) {
@@ -135,17 +135,6 @@ function savedRecord(storage: MemoryStorage): SettingsRecord {
     throw new Error('Expected the saved settings record to be valid.');
   }
   return parsed;
-}
-
-function textNode(root: RendererNode, value: string): RendererNode {
-  const node = findNode(
-    root,
-    (candidate) => candidate.type === 'Text' && textOf(candidate) === value,
-  );
-  if (node === null) {
-    throw new Error(`Expected a text node with "${value}".`);
-  }
-  return node;
 }
 
 beforeEach(() => {

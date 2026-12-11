@@ -1,7 +1,6 @@
 import * as React from 'react';
-import { act } from 'react';
 
-import { I18nProvider, type AppLanguage } from '../../src/i18n';
+import { I18nProvider, type AppLanguage, type AppLanguage as Language } from '../../src/i18n';
 import { LanguageSelector } from '../../src/ui/components/LanguageSelector';
 import {
   findByTestID,
@@ -11,7 +10,6 @@ import {
   styleOf,
   textOf,
 } from '../support/testRenderer';
-import type { AppLanguage as Language } from '../../src/i18n';
 
 function renderSelector(
   value: Language | null,

@@ -41,7 +41,7 @@ const impactAsync = Haptics.impactAsync as unknown as jest.Mock;
 const audioMock = (
   ExpoAudio as unknown as {
     __audioMock: {
-      players: Array<{ play: jest.Mock }>;
+      players: { play: jest.Mock }[];
       reset: () => void;
     };
   }

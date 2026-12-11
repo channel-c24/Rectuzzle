@@ -422,7 +422,6 @@ describe('isAcceptedNext', () => {
 });
 
 describe('completion popup flow', () => {
-  const LIMIT_0 = 27_000;
 
   function fresh(): ReturnType<typeof createEndlessRun> {
     return createEndlessRun(SEED, 0);

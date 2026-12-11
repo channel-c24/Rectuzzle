@@ -95,7 +95,7 @@ describe('responsive tile sizing', () => {
   });
 
   it('keeps three complete columns and rows inside the available space', () => {
-    const samples: ReadonlyArray<readonly [number, number]> = [
+    const samples: readonly (readonly [number, number])[] = [
       [288, 368],
       [343, 467],
       [240, 212],

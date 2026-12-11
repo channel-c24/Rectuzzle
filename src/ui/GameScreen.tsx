@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import type { Coord, Puzzle, Rect } from '../domain/types';
+import type { Coord, Puzzle } from '../domain/types';
 import { containsCell } from '../domain/rules';
 import { useTranslation } from '../i18n';
 import { createInitialState, gameReducer } from '../state/gameReducer';

@@ -8,10 +8,10 @@ import { starsForRemovals, type StarRating } from '../../src/state/starRating';
  * non-divisible ones (1, 2, 6, 10) so the integer thresholds are pinned
  * independently of any ratio wording such as "exact 25%".
  */
-const THRESHOLD_TABLE: ReadonlyArray<{
+const THRESHOLD_TABLE: readonly {
   readonly solutionRectCount: number;
   readonly starsByRemovalCount: readonly StarRating[];
-}> = [
+}[] = [
   { solutionRectCount: 1, starsByRemovalCount: [3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { solutionRectCount: 2, starsByRemovalCount: [3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { solutionRectCount: 4, starsByRemovalCount: [3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1] },
