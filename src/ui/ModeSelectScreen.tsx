@@ -1,6 +1,7 @@
 import { Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation } from '../i18n';
+import { BrandLogo } from './BrandLogo';
 import { Badge } from './components/Badge';
 import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
@@ -120,7 +121,7 @@ export function ModeSelectScreen({
 
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>{t('app.name')}</Text>
+          <BrandLogo name={t('app.name')} />
           <Text style={styles.brandSubtitle}>{t('brand.subtitle')}</Text>
           <Text style={styles.subtitle}>{t('mode.title')}</Text>
         </View>
@@ -216,15 +217,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  title: {
-    ...typography.title,
-    color: twilightColors.text,
-    textAlign: 'center',
-  },
   brandSubtitle: {
-    ...typography.caption,
+    ...typography.label,
     color: twilightColors.textTertiary,
     textAlign: 'center',
+    marginTop: spacing.xs,
   },
   subtitle: {
     ...typography.body,

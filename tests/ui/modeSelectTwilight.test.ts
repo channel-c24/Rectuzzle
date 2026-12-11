@@ -49,8 +49,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     const mounted = await renderModes();
 
     const texts = textsIn(mounted.container);
+    expect(findByTestID(mounted.container, 'brand-logo').props.accessibilityLabel).toBe('Rectuzzle');
     for (const label of [
-      'Rectuzzle',
       'Rectangle Puzzle',
       'Choose a mode',
       'Classic',
@@ -157,7 +157,9 @@ describe('ModeSelectScreen Twilight layout', () => {
     const screen = styleOf(mounted.container.children[0] as RendererNode);
     expect(screen.backgroundColor).toBe('#141024');
 
-    expect(styleOf(textNode(mounted.container, 'Rectuzzle')).color).toBe('#F4F1FA');
+    for (const letter of ['R', 'E', 'C', 'T', 'U', 'Z', 'L']) {
+      expect(styleOf(textNode(mounted.container, letter)).color).toBe('#1A1024');
+    }
     expect(styleOf(textNode(mounted.container, 'Rectangle Puzzle')).color).toBe('#8C84A6');
     expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B9B2CE');
     expect(styleOf(textNode(mounted.container, '30 Levels · No Timer')).color).toBe('#B9B2CE');
@@ -174,7 +176,8 @@ describe('ModeSelectScreen Twilight layout', () => {
       mounted.container,
       (node) => styleOf(node).opacity === 0,
     );
-    expect(hidden).toHaveLength(2);
+    // 2 staggered mode cards + 3 logo pieces waiting for their drop-in.
+    expect(hidden).toHaveLength(5);
 
     mounted.unmount();
   });
