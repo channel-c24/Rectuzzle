@@ -17,6 +17,15 @@ import { StaggerGroup } from './StaggerGroup';
 import { spacing, twilightColors, typography } from './theme';
 import { scaled } from './tabletScale';
 
+export type ContinueAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
+
+/** Offered on the Time's Up screen while the run still has ad continues left. */
+export interface ContinueOffer {
+  readonly remaining: number;
+  readonly status: ContinueAdStatus;
+  readonly onContinue: () => void;
+}
+
 interface EndlessResultScreenProps {
   readonly endReason: EndlessEndReason;
   readonly score: number;
@@ -27,6 +36,7 @@ interface EndlessResultScreenProps {
   readonly isNewBest: boolean;
   readonly onPlayAgain: () => void;
   readonly onExitToModes: () => void;
+  readonly continueOffer?: ContinueOffer | null;
   /**
    * Quit results reveal their body with the same staggered composition as Mode
    * Select, using the scoped result timings. Timeout results keep their
@@ -74,6 +84,7 @@ export function EndlessResultScreen({
   isNewBest,
   onPlayAgain,
   onExitToModes,
+  continueOffer = null,
   revealContent = false,
 }: EndlessResultScreenProps) {
   const { t } = useTranslation();
@@ -127,10 +138,45 @@ export function EndlessResultScreen({
       ) : null}
 
       <RevealGroup reveal={revealContent} style={styles.actions}>
+        {continueOffer !== null ? (
+          <View style={styles.continueGroup}>
+            <Button
+              label={
+                continueOffer.status === 'loading'
+                  ? t('endless.result.adLoading')
+                  : t('endless.result.continue')
+              }
+              onPress={continueOffer.onContinue}
+              disabled={continueOffer.status === 'loading'}
+              variant="primary"
+              accessibilityLabel={t('endless.result.continueA11y')}
+              accessibilityHint={t('endless.result.continueHint')}
+              leadingIcon={<AdBadge label={t('endless.result.adBadge')} />}
+              style={styles.actionButton}
+              testID="endless-result-continue"
+            />
+            <Text style={styles.continueNote} testID="endless-result-continues-left">
+              {t('endless.result.continuesLeft', { count: continueOffer.remaining })}
+            </Text>
+            {continueOffer.status === 'unavailable' || continueOffer.status === 'dismissed' ? (
+              <Text
+                style={[styles.status, styles.errorStatus]}
+                accessibilityLiveRegion="polite"
+                testID="endless-result-ad-error"
+              >
+                {t(
+                  continueOffer.status === 'dismissed'
+                    ? 'endless.result.adDismissed'
+                    : 'endless.result.adUnavailable',
+                )}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         <Button
           label={t('endless.result.playAgain')}
           onPress={onPlayAgain}
-          variant="primary"
+          variant={continueOffer !== null ? 'secondary' : 'primary'}
           style={styles.actionButton}
           testID="endless-result-play-again"
         />
@@ -142,6 +188,16 @@ export function EndlessResultScreen({
           testID="endless-result-modes"
         />
       </RevealGroup>
+    </View>
+  );
+}
+
+/** Small "AD" pill that marks the Continue button as ad-supported. */
+function AdBadge({ label }: { readonly label: string }) {
+  return (
+    <View style={styles.adBadge} testID="endless-result-ad-badge">
+      <Text style={styles.adBadgeIcon}>▶</Text>
+      <Text style={styles.adBadgeLabel}>{label}</Text>
     </View>
   );
 }
@@ -245,5 +301,35 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     alignSelf: 'stretch',
+  },
+  continueGroup: {
+    gap: spacing.xs,
+    alignItems: 'stretch',
+  },
+  continueNote: {
+    ...typography.caption,
+    color: twilightColors.textTertiary,
+    textAlign: 'center',
+  },
+  adBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scaled(3),
+    paddingHorizontal: scaled(6),
+    paddingVertical: scaled(2),
+    borderRadius: scaled(6),
+    backgroundColor: '#141024',
+  },
+  adBadgeIcon: {
+    color: '#FFC53D',
+    fontSize: scaled(9),
+    lineHeight: scaled(12),
+  },
+  adBadgeLabel: {
+    color: '#FFC53D',
+    fontSize: scaled(11),
+    lineHeight: scaled(14),
+    fontWeight: '800',
+    letterSpacing: scaled(0.6),
   },
 });

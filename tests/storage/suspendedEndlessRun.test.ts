@@ -115,6 +115,7 @@ describe('serializeSuspendedEndlessRun', () => {
     expect(record.version).toBe(SUSPENDED_ENDLESS_RUN_VERSION);
     expect(Object.keys(runRecord(record)).sort()).toEqual(
       [
+        'adContinuesUsed',
         'awardedOrdinal',
         'completedCount',
         'currentRemovalCount',

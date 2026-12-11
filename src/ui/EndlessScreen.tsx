@@ -8,8 +8,15 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
+import {
+  ADS_SUPPORTED,
+  continueRewardedAd,
+  MAX_AD_CONTINUES_PER_RUN,
+  type RewardedAdController,
+} from '../ads';
 import { useTranslation } from '../i18n';
 import {
+  canContinueWithAd,
   createEndlessRun,
   endlessReducer,
   isAwaitingNext,
@@ -34,7 +41,7 @@ import {
 import { Button } from './components/Button';
 import { HudPanel } from './components/HudPanel';
 import { EndlessPuzzle } from './EndlessPuzzle';
-import { EndlessResultScreen } from './EndlessResultScreen';
+import { EndlessResultScreen, type ContinueAdStatus } from './EndlessResultScreen';
 import { PuzzleCompletePopup } from './PuzzleCompletePopup';
 import {
   formatClock,
@@ -62,6 +69,11 @@ interface EndlessScreenProps {
    * personal-best reads and writes use the same backend as the rest of the app.
    */
   readonly storage?: KeyValueStorage;
+  /**
+   * Rewarded ad behind the Time's Up "Continue" button. `null` hides the
+   * button (web build, or tests that do not exercise ads).
+   */
+  readonly rewardedAd?: RewardedAdController | null;
 }
 
 const SCREEN_HORIZONTAL_PADDING = scaled(32);
@@ -246,6 +258,7 @@ export function runFinalizationEffect({
 export function EndlessScreen({
   onExitToModes,
   storage = asyncStorageAdapter,
+  rewardedAd = ADS_SUPPORTED ? continueRewardedAd : null,
 }: EndlessScreenProps) {
   const { t } = useTranslation();
   const [run, setRun] = useState<EndlessRunState | null>(() => createRunAt(Date.now()));
@@ -260,6 +273,8 @@ export function EndlessScreen({
    */
   const [hydrationStatus, setHydrationStatus] = useState<'loading' | 'ready'>('loading');
   const [isSuspendingHome, setIsSuspendingHome] = useState(false);
+  const [continueAdStatus, setContinueAdStatus] = useState<ContinueAdStatus>('idle');
+  const continueInFlightRef = useRef(false);
   const [homeSuspendError, setHomeSuspendError] = useState(false);
   const suspensionEnabledRef = useRef(true);
   const homeNavigationRef = useRef(false);
@@ -385,6 +400,7 @@ export function EndlessScreen({
 
   const startRun = useCallback(() => {
     clearPopup();
+    setContinueAdStatus('idle');
     setIsLeavingToModes(false);
     // Play Again returns straight to gameplay; the launch entrance is only for
     // the first time Endless is opened.
@@ -574,6 +590,66 @@ export function EndlessScreen({
     [applyRun, showPopup],
   );
 
+  const canOfferContinue = rewardedAd !== null && canContinueWithAd(run);
+
+  // Warm up an ad as soon as the Time's Up screen can offer Continue, so the
+  // button usually shows the ad without a loading wait.
+  useEffect(() => {
+    if (canOfferContinue && rewardedAd !== null) {
+      rewardedAd.preload();
+    }
+  }, [canOfferContinue, rewardedAd]);
+
+  const handleContinueWithAd = useCallback(() => {
+    const atPress = runRef.current;
+    if (rewardedAd === null || continueInFlightRef.current || !canContinueWithAd(atPress)) {
+      return;
+    }
+
+    continueInFlightRef.current = true;
+    setContinueAdStatus('loading');
+
+    rewardedAd.show().then(
+      (outcome) => {
+        continueInFlightRef.current = false;
+        if (!mountedRef.current) {
+          return;
+        }
+        // Play Again or leaving during the ad replaced the run: no reward.
+        if (runRef.current !== atPress) {
+          setContinueAdStatus('idle');
+          return;
+        }
+        if (outcome !== 'rewarded') {
+          setContinueAdStatus(outcome === 'dismissed' ? 'dismissed' : 'unavailable');
+          return;
+        }
+
+        const now = Date.now();
+        const next = applyRun({ type: 'continueAfterAd', nowMs: now });
+        if (next === null || next.phase !== 'playing') {
+          setContinueAdStatus('unavailable');
+          return;
+        }
+
+        // The continued run ends again later and must record its new score,
+        // so it gets a fresh result session.
+        const nextSessionId = sessionIdRef.current + 1;
+        sessionIdRef.current = nextSessionId;
+        setResultState((state) => beginResultSession(state, nextSessionId));
+        setContinueAdStatus('idle');
+        setNowMs(now);
+        pauseIfInactive();
+      },
+      () => {
+        continueInFlightRef.current = false;
+        if (mountedRef.current) {
+          setContinueAdStatus('unavailable');
+        }
+      },
+    );
+  }, [applyRun, pauseIfInactive, rewardedAd]);
+
   const handleQuit = useCallback(() => {
     if (homeNavigationRef.current) {
       return;
@@ -685,6 +761,15 @@ export function EndlessScreen({
         isNewBest={resultState.isNewBest}
         onPlayAgain={startRun}
         onExitToModes={onExitToModes}
+        continueOffer={
+          canOfferContinue
+            ? {
+                remaining: MAX_AD_CONTINUES_PER_RUN - run.adContinuesUsed,
+                status: continueAdStatus,
+                onContinue: handleContinueWithAd,
+              }
+            : null
+        }
         revealContent={run.endReason === 'quit'}
       />
     );

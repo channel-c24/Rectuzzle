@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Linking,
   ScrollView,
@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 
+import { isAdPrivacyOptionsRequired, showAdPrivacyOptions } from '../ads';
 import { APP_VERSION } from '../appInfo';
 import { useTranslation } from '../i18n';
 import { useSettings } from '../settings/SettingsProvider';
@@ -66,6 +67,23 @@ export function SettingsScreen({
   // Store a status, not localized text, so a visible error re-renders in the
   // active language when the preference changes.
   const [hasLinkError, setHasLinkError] = useState(false);
+  // Only regions that legally require it (EU/UK etc.) get the ad consent row.
+  const [showAdPrivacyRow, setShowAdPrivacyRow] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void isAdPrivacyOptionsRequired().then(
+      (required) => {
+        if (active) {
+          setShowAdPrivacyRow(required);
+        }
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const reducedMotionLabel = t(
     reduceMotion ? 'settings.reducedMotion.on' : 'settings.reducedMotion.off',
@@ -231,6 +249,17 @@ export function SettingsScreen({
         </SettingsSection>
 
         <SettingsSection title={t('settings.section.app')}>
+          {showAdPrivacyRow ? (
+            <SettingRow
+              label={t('settings.adPrivacy')}
+              description={t('settings.adPrivacy.description')}
+              testID="settings-ad-privacy-row"
+              onPress={() => {
+                void showAdPrivacyOptions().catch(() => {});
+              }}
+              control={<Text style={styles.linkChevron}>›</Text>}
+            />
+          ) : null}
           {privacyPolicyUrl === null ? null : (
             <SettingRow
               label={t('settings.privacy')}

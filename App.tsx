@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { initializeAds } from './src/ads';
 import { PUZZLES } from './src/data';
 import { useTranslation } from './src/i18n';
 import { LanguageBridge } from './src/settings/LanguageBridge';
@@ -300,6 +301,12 @@ function ClassicApp({ storage }: ClassicAppProps) {
 }
 
 export default function App() {
+  // Ask for ad consent (EU/UK form, iOS tracking prompt) once at launch, so
+  // the Endless "Continue" ad never interrupts a puzzle with a permission box.
+  useEffect(() => {
+    void initializeAds().catch(() => {});
+  }, []);
+
   return (
     <>
       <StatusBar style="light" />

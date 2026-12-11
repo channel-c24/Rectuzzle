@@ -39,7 +39,25 @@
           "resizeMode": "contain",
           "backgroundColor": "#141024"
         }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "userTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you."
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "This identifier will be used to deliver personalized ads to you."
+        }
       ]
-    ]
+    ],
+    "locales": {
+      "en": "./assets/locales/en.json",
+      "tr": "./assets/locales/tr.json"
+    }
   }
 }

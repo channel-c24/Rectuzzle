@@ -1,5 +1,6 @@
 import { endlessPuzzleAt, normalizeEndlessSeed, squareTier } from '../data/endlessLadder';
 import type { Puzzle } from '../domain/types';
+import { MAX_AD_CONTINUES_PER_RUN } from '../ads/adConfig';
 import { timeLimitForPuzzle } from './endlessDifficulty';
 import {
   computeScore,
@@ -24,6 +25,8 @@ export interface EndlessRunState {
   readonly endReason: EndlessEndReason | null;
   readonly pausedAtMs: number | null;
   readonly awardedOrdinal: number;
+  /** How many times this run was continued after a timeout via a rewarded ad. */
+  readonly adContinuesUsed: number;
 }
 
 export type EndlessRunAction =
@@ -39,7 +42,8 @@ export type EndlessRunAction =
   | { readonly type: 'tick'; readonly nowMs: number }
   | { readonly type: 'pause'; readonly nowMs: number }
   | { readonly type: 'resume'; readonly nowMs: number }
-  | { readonly type: 'quit'; readonly nowMs: number };
+  | { readonly type: 'quit'; readonly nowMs: number }
+  | { readonly type: 'continueAfterAd'; readonly nowMs: number };
 
 function isFiniteTime(value: number): boolean {
   return Number.isFinite(value);
@@ -82,6 +86,7 @@ export function createEndlessRun(seed: number, startMs: number): EndlessRunState
     endReason: null,
     pausedAtMs: null,
     awardedOrdinal: -1,
+    adContinuesUsed: 0,
   };
 }
 
@@ -125,6 +130,36 @@ export function isAwaitingNext(state: EndlessRunState | null): boolean {
     state.pausedAtMs !== null &&
     state.awardedOrdinal === state.ordinal
   );
+}
+
+/**
+ * True when a timed-out run may still be continued by watching a rewarded ad.
+ * A manual quit can never be continued.
+ */
+export function canContinueWithAd(
+  state: EndlessRunState | null,
+  maxContinues: number = MAX_AD_CONTINUES_PER_RUN,
+): boolean {
+  return (
+    state !== null &&
+    state.phase === 'finished' &&
+    state.endReason === 'timeout' &&
+    state.adContinuesUsed < maxContinues
+  );
+}
+
+function advanceTo(state: EndlessRunState, ordinal: number, nowMs: number): EndlessRunState {
+  const puzzle = endlessPuzzleAt(ordinal, state.seed);
+  const timeLimitMs = limitFor(puzzle);
+  return {
+    ...state,
+    ordinal,
+    puzzle,
+    timeLimitMs,
+    deadlineMs: nowMs + timeLimitMs,
+    currentRemovalCount: 0,
+    pausedAtMs: null,
+  };
 }
 
 // A board restart is handled by gameReducer and is not an endless run action:
@@ -235,18 +270,21 @@ export function endlessReducer(state: EndlessRunState, action: EndlessRunAction)
         return state;
       }
 
-      const nextOrdinal = state.ordinal + 1;
-      const nextPuzzle = endlessPuzzleAt(nextOrdinal, state.seed);
-      const nextTimeLimitMs = limitFor(nextPuzzle);
+      return advanceTo(state, state.ordinal + 1, action.nowMs);
+    }
 
+    case 'continueAfterAd': {
+      if (!canContinueWithAd(state) || !isFiniteTime(action.nowMs)) {
+        return state;
+      }
+      // The reward skips the puzzle that ran out of time: the run resumes on
+      // the next puzzle with a full timer. Score and solved count carry over;
+      // the timed-out puzzle's removal penalty stays applied.
       return {
-        ...state,
-        ordinal: nextOrdinal,
-        puzzle: nextPuzzle,
-        timeLimitMs: nextTimeLimitMs,
-        deadlineMs: action.nowMs + nextTimeLimitMs,
-        currentRemovalCount: 0,
-        pausedAtMs: null,
+        ...advanceTo(state, state.ordinal + 1, action.nowMs),
+        phase: 'playing',
+        endReason: null,
+        adContinuesUsed: state.adContinuesUsed + 1,
       };
     }
 
