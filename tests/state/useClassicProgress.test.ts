@@ -21,6 +21,7 @@ import type { KeyValueStorage } from '../../src/storage/keyValue';
 import { renderTree } from '../support/testRenderer';
 
 const IDS = PUZZLES.map((puzzle) => puzzle.id);
+const UNLOCK_ALL = { unlockAll: true };
 
 interface Deferred<T> {
   readonly promise: Promise<T>;
@@ -76,11 +77,11 @@ class MemoryStorage implements KeyValueStorage {
   }
 }
 
-function createProbe(storage: KeyValueStorage) {
+function createProbe(storage: KeyValueStorage, unlockAll = false) {
   let api: ClassicProgressApi | null = null;
 
   function Probe() {
-    api = useClassicProgress(PUZZLES, storage);
+    api = useClassicProgress(PUZZLES, storage, unlockAll ? UNLOCK_ALL : undefined);
     return null;
   }
 
@@ -560,6 +561,47 @@ describe('useClassicProgress reset', () => {
       expect(probe.api.progress).toEqual(createInitialProgress());
     } finally {
       mounted.unmount();
+    }
+  });
+});
+
+describe('useClassicProgress unlock-all test builds', () => {
+  it('opens every level, keeps saved completions and records any level', async () => {
+    const storage = new MemoryStorage({
+      [CLASSIC_PROGRESS_KEY]: storedRecord({
+        unlockedPuzzleIds: [IDS[0]!, IDS[1]!],
+        completedPuzzleIds: [IDS[0]!],
+      }),
+    });
+    const probe = createProbe(storage, true);
+    const mounted = await renderTree(React.createElement(probe.Probe));
+
+    try {
+      await flush();
+      expectStatus(probe, 'ready');
+      expect(probe.api.progress.unlockedCount).toBe(PUZZLES.length);
+      expect(probe.api.progress.completedIndices).toEqual([0]);
+
+      const last = PUZZLES.length - 1;
+      await act(async () => {
+        probe.api.completePuzzle(IDS[last]!, 3);
+      });
+      await flush();
+      expect(probe.api.progress.completedIndices).toEqual([0, last]);
+      expect(lastMainRecord(storage).completedPuzzleIds).toContain(IDS[last]);
+    } finally {
+      await mounted.unmount();
+    }
+  });
+
+  it('keeps the normal unlock order when the flag is off', async () => {
+    const probe = createProbe(new MemoryStorage());
+    const mounted = await renderTree(React.createElement(probe.Probe));
+    try {
+      await flush();
+      expect(probe.api.progress.unlockedCount).toBe(1);
+    } finally {
+      await mounted.unmount();
     }
   });
 });
