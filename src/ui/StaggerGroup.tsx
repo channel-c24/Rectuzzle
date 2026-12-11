@@ -83,6 +83,7 @@ export function StaggerGroup({
   const progressValues = useMemo(
     () => items.map(() => new Animated.Value(0)),
     // The number of animated values only needs to change when the group size changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [items.length],
   );
 

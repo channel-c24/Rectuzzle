@@ -112,7 +112,7 @@ function ProgressHarness({
 
 describe('nextPlayableLevelNumber', () => {
   it('returns the unlocked frontier for normal progression', () => {
-    const cases: ReadonlyArray<readonly [number, number]> = [
+    const cases: readonly (readonly [number, number])[] = [
       [1, 0],
       [5, 4],
       [12, 11],
@@ -162,7 +162,7 @@ describe('nextPlayableLevelNumber', () => {
 
 describe('levelGridStartRow', () => {
   it('starts at the row containing the next playable level', () => {
-    const cases: ReadonlyArray<readonly [number, number]> = [
+    const cases: readonly (readonly [number, number])[] = [
       [1, 0],
       [5, 1],
       [12, 3],
@@ -253,7 +253,7 @@ describe('Level Select initial viewport', () => {
   it('clamps next level 30 to offset 581', assertOffset(30, 29, 581));
 
   it('shows the expected consecutive window with the next level in view', async () => {
-    const cases: ReadonlyArray<readonly [number, number, number, number]> = [
+    const cases: readonly (readonly [number, number, number, number])[] = [
       [1, 0, 1, 9],
       [5, 4, 4, 12],
       [12, 11, 10, 18],
@@ -280,7 +280,7 @@ describe('Level Select initial viewport', () => {
   });
 
   it('puts the next level in the top row except when the final window is clamped', async () => {
-    const cases: ReadonlyArray<readonly [number, number]> = [
+    const cases: readonly (readonly [number, number])[] = [
       [1, 0],
       [5, 4],
       [12, 11],

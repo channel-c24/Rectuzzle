@@ -484,6 +484,8 @@ export function EndlessScreen({
 
     const interval = setInterval(tick, TICK_INTERVAL_MS);
     return () => clearInterval(interval);
+    // Only phase and pause changes should restart the ticker, not every tick's new run object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrationStatus, run?.phase, run?.pausedAtMs, applyRun]);
 
   useEffect(() => {

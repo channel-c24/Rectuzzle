@@ -72,7 +72,7 @@ function classicProgressWithCompleted(): string {
 
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
-  readonly writes: Array<{ key: string; value: string }> = [];
+  readonly writes: { key: string; value: string }[] = [];
 
   constructor(initial?: Record<string, string>) {
     for (const [key, value] of Object.entries(initial ?? {})) {
@@ -303,7 +303,7 @@ describe('useSettingsState hydration', () => {
 
   it('does not report ready until the initial decision is persisted', async () => {
     const initialWrite = deferred<void>();
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: async () => null,
       setItem: async (key, value) => {
@@ -353,7 +353,7 @@ describe('useSettingsState hydration', () => {
 
   it('stays loading and writes nothing before the initial read resolves', async () => {
     const settingsRead = deferred<string | null>();
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: async (key) => {
         if (key === SETTINGS_KEY) {
@@ -552,7 +552,7 @@ describe('useSettingsState persistence', () => {
     const values = new Map<string, string>([
       [SETTINGS_KEY, serializeSettings(record({ classicTutorialCompleted: true }))],
     ]);
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     let firstWrite = true;
     const storage: KeyValueStorage = {
       getItem: async (key) => values.get(key) ?? null,
@@ -951,7 +951,7 @@ describe('useSettingsState save status', () => {
 
 describe('useSettingsState storage failures', () => {
   it('keeps defaults session-only when the initial read fails', async () => {
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: async () => {
         throw new Error('read failed');
@@ -1070,7 +1070,7 @@ describe('useSettingsState storage failures', () => {
   });
 
   it('keeps eligibility unresolved when Classic progress cannot be read', async () => {
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: async (key) => {
         if (key === CLASSIC_PROGRESS_KEY) {
@@ -1102,7 +1102,7 @@ describe('useSettingsState storage failures', () => {
       [SETTINGS_KEY, raw],
       [CLASSIC_PROGRESS_KEY, classicProgressRaw()],
     ]);
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: async (key) => values.get(key) ?? null,
       setItem: async (key, value) => {

@@ -52,7 +52,7 @@ function runRecord(record: Record<string, unknown>): Record<string, unknown> {
 
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
-  readonly writes: Array<{ key: string; value: string }> = [];
+  readonly writes: { key: string; value: string }[] = [];
   readonly removals: string[] = [];
   readError: Error | null = null;
 

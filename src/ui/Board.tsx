@@ -178,6 +178,8 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
   // Endless popup clears is already at opacity 0 instead of flashing the board.
   const entrance = useMemo(
     () => new Animated.Value(reduceMotion ? 1 : 0),
+    // entranceKey is intentionally a dependency: it forces a fresh value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [entranceKey, reduceMotion],
   );
 
@@ -212,7 +214,7 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
 
   const animatePreviewTo = useCallback(
     (target: Rect, cs: number, animate: boolean) => {
-      const entries: ReadonlyArray<readonly [Animated.Value, number]> = [
+      const entries: readonly (readonly [Animated.Value, number])[] = [
         [previewLeft, target.col * cs],
         [previewTop, target.row * cs],
         [previewWidth, target.width * cs],

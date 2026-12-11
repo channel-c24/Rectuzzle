@@ -54,7 +54,7 @@ function storedRecord(overrides: Partial<ClassicProgressRecord> = {}): string {
 
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
-  readonly writes: Array<{ key: string; value: string }> = [];
+  readonly writes: { key: string; value: string }[] = [];
 
   constructor(initial?: Record<string, string>) {
     for (const [key, value] of Object.entries(initial ?? {})) {
@@ -125,7 +125,7 @@ function lastMainRecord(storage: MemoryStorage): ClassicProgressRecord {
 describe('useClassicProgress load gating', () => {
   it('never writes before the initial read resolves', async () => {
     const read = deferred<string | null>();
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: () => read.promise,
       setItem: async (key, value) => {
@@ -151,7 +151,7 @@ describe('useClassicProgress load gating', () => {
   });
 
   it('treats a rejected read as session-only with no writes', async () => {
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     const storage: KeyValueStorage = {
       getItem: async () => {
         throw new Error('read failed');
@@ -226,7 +226,7 @@ describe('useClassicProgress corrupt-record backup', () => {
     const raw = '{"version":1,"unlockedPuzzleIds":[]}';
     const backupGate = deferred<void>();
     const values = new Map<string, string>([[CLASSIC_PROGRESS_KEY, raw]]);
-    const writes: Array<{ key: string; value: string }> = [];
+    const writes: { key: string; value: string }[] = [];
     let backupStarted = false;
     const storage: KeyValueStorage = {
       getItem: async (key) => values.get(key) ?? null,
