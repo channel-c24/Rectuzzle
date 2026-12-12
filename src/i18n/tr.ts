@@ -24,6 +24,12 @@ export const tr = defineDictionary({
   'app.name': 'Rectuzzle',
   'app.loadingClassic': 'Classic yükleniyor…',
   'game.levelTitle': 'Bölüm {number}',
+  'game.skip': 'Bölümü Geç',
+  'game.skipA11y': 'Reklam izleyerek bu bölümü geç',
+  'game.skipHint': 'Kısa bir reklam izle, bölüm 1 yıldızla tamamlansın.',
+  'game.skipLoading': 'Reklam yükleniyor…',
+  'game.skipUnavailable': 'Reklam şu an hazır değil. Tekrar dene.',
+  'game.skipDismissed': 'Bölümü geçmek için reklamı sonuna kadar izle.',
   'brand.subtitle': 'Rectangle Puzzle',
 
   'mode.title': 'Bir mod seç',

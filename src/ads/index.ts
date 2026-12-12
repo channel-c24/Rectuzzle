@@ -35,3 +35,9 @@ export const continueRewardedAd: RewardedAdController = {
     return canRequestAds ? controller.show() : 'unavailable';
   },
 };
+
+/**
+ * The Classic "Skip Level" button uses the same rewarded ad slot as the
+ * Endless Continue button; only one of them is ever on screen.
+ */
+export const skipLevelRewardedAd: RewardedAdController = continueRewardedAd;
