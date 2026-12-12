@@ -9,8 +9,8 @@ import timeUpSound from '../../assets/sounds/rectuzzle_timeup.wav';
 
 /** Quiet by design: a tap sound plays on every button press. */
 export const UI_SOUND_VOLUMES = {
-  tap: 0.25,
-  timeUp: 0.5,
+  tap: 0.2,
+  timeUp: 0.4,
 } as const;
 
 export interface UiSounds {

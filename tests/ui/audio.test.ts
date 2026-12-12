@@ -170,17 +170,17 @@ describe('event mapping and initial volumes', () => {
     createSoundFeedback(players);
 
     expect(SOUND_VOLUMES).toEqual({
-      placement: 0.35,
+      placement: 0.3,
       removal: 0.3,
-      classicCompletion: 0.55,
-      endlessCompletion: 0.45,
-      rejected: 0.35,
+      classicCompletion: 0.4,
+      endlessCompletion: 0.35,
+      rejected: 0.3,
     });
-    expect(players.rejected.volume).toBe(0.35);
-    expect(players.placement.volume).toBe(0.35);
+    expect(players.rejected.volume).toBe(0.3);
+    expect(players.placement.volume).toBe(0.3);
     expect(players.removal.volume).toBe(0.3);
-    expect(players.classicCompletion.volume).toBe(0.55);
-    expect(players.endlessCompletion.volume).toBe(0.45);
+    expect(players.classicCompletion.volume).toBe(0.4);
+    expect(players.endlessCompletion.volume).toBe(0.35);
   });
 
   it('maps each event to its own reusable player', async () => {
@@ -682,7 +682,7 @@ describe('settings integration', () => {
       expect(handle.api!.settings.soundEnabled).toBe(true);
       expect(audioMock.players).toHaveLength(5);
       expect(audioMock.players.map((player) => player.volume)).toEqual([
-        0.35, 0.3, 0.55, 0.45, 0.35,
+        0.3, 0.3, 0.4, 0.35, 0.3,
       ]);
 
       for (let event = 0; event < 5; event += 1) {

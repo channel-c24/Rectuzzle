@@ -30,41 +30,30 @@ project, but credit to Kenney is appreciated.
 Source-to-project filename mapping
 ----------------------------------
 
-    Audio/drop_001.ogg           -> assets/sounds/drop_001.wav
     Audio/minimize_002.ogg       -> assets/sounds/minimize_002.wav
-    Audio/confirmation_001.ogg   -> assets/sounds/confirmation_001.wav
-    Audio/confirmation_003.ogg   -> assets/sounds/confirmation_003.wav
 
-Modifications
--------------
-
-The official pack distributes these sounds as Ogg Vorbis (.ogg) files. The
-four files above were decoded from Ogg Vorbis to uncompressed 16-bit PCM WAV
-so the app can play them reliably on iOS. No normalization, trimming,
-remixing, fades, effects, or other audio-content changes were applied. The
-original sample rate (44.1 kHz) and channel count were preserved.
-
-These WAV files are not original WAV assets from the pack; they are decoded
-copies of the official Ogg Vorbis sources listed above. The Ogg Vorbis sources
-are themselves lossy, so decoding to PCM does not restore information lost
-during the original encoding.
-
-Only the four listed sound files are included in this repository. The rest of
-the official pack is not redistributed here.
+The official pack distributes this sound as Ogg Vorbis (.ogg). It was decoded
+to uncompressed 16-bit PCM WAV (44.1 kHz, mono) so the app can play it reliably
+on iOS, with no other changes. It is the removal sound. Only this one file of
+the pack is included in this repository.
 
 
-Original Rectuzzle sounds (added 2026-12-12)
-============================================
+Derived Rectuzzle sounds (2026-12-12)
+=====================================
 
-    assets/sounds/rectuzzle_tap.wav      button / tile tap
-    assets/sounds/rectuzzle_reject.wav   rejected (invalid) rectangle
-    assets/sounds/rectuzzle_timeup.wav   Endless timer ran out
+Every other sound is a derivative of minimize_002.wav, made by
+scripts/generate-sounds.mjs (pitch shift by resampling, reversing, trimming,
+fades and layering copies of that one file). No other audio, recordings or
+sound libraries were used. CC0 allows modification and commercial use with no
+attribution. The derived files are part of Rectuzzle (see LICENSE).
 
-These three files are original work created for Rectuzzle. They were
-synthesized from scratch by scripts/generate-sounds.mjs using only sine and
-triangle oscillators with simple envelopes. No recordings, samples, sound
-libraries or third-party audio were used, so no outside license applies. They
-are covered by the project's LICENSE (all rights reserved, Can Pekcan).
+    rectuzzle_place.wav             rectangle placed
+    rectuzzle_reject.wav            rejected (invalid) rectangle
+    rectuzzle_tap.wav               button / tile tap
+    rectuzzle_complete.wav          Classic level complete
+    rectuzzle_endless_complete.wav  Endless puzzle solved
+    rectuzzle_timeup.wav            Endless timer ran out
+
 Re-create them at any time with:
 
     node scripts/generate-sounds.mjs

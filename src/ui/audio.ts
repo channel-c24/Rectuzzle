@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useSettings } from '../settings/SettingsProvider';
 import { AUDIO_FEATURE } from './audioFeature';
-import classicCompletionSound from '../../assets/sounds/confirmation_001.wav';
-import endlessCompletionSound from '../../assets/sounds/confirmation_003.wav';
-import placementSound from '../../assets/sounds/drop_001.wav';
+import classicCompletionSound from '../../assets/sounds/rectuzzle_complete.wav';
+import endlessCompletionSound from '../../assets/sounds/rectuzzle_endless_complete.wav';
+import placementSound from '../../assets/sounds/rectuzzle_place.wav';
 import removalSound from '../../assets/sounds/minimize_002.wav';
 import rejectedSound from '../../assets/sounds/rectuzzle_reject.wav';
 
@@ -14,11 +14,11 @@ import rejectedSound from '../../assets/sounds/rectuzzle_reject.wav';
  * sounds that must sit under any music the user is already playing.
  */
 export const SOUND_VOLUMES = {
-  placement: 0.35,
+  placement: 0.3,
   removal: 0.3,
-  classicCompletion: 0.55,
-  endlessCompletion: 0.45,
-  rejected: 0.35,
+  classicCompletion: 0.4,
+  endlessCompletion: 0.35,
+  rejected: 0.3,
 } as const;
 
 /**
