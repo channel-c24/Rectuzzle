@@ -17,7 +17,7 @@ import { Button } from './components/Button';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { LanguageSelector } from './components/LanguageSelector';
 import { SettingRow } from './components/SettingRow';
-import { EXTERNAL_LINKS } from './externalLinks';
+import { EXTERNAL_LINKS, localizedPrivacyPolicyUrl } from './externalLinks';
 import { spacing, twilightColors, typography } from './theme';
 import { useReducedMotion } from './useReducedMotion';
 import { scaled } from './tabletScale';
@@ -51,7 +51,7 @@ export function SettingsScreen({
   classicLoadStatus,
   onResetProgress,
 }: SettingsScreenProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const {
     settings,
     loadStatus,
@@ -90,7 +90,10 @@ export function SettingsScreen({
   );
   const isResetting = resetStatus === 'resetting';
   const resetReady = loadStatus === 'ready' && classicLoadStatus === 'ready';
-  const privacyPolicyUrl = EXTERNAL_LINKS.privacyPolicyUrl;
+  const privacyPolicyUrl = localizedPrivacyPolicyUrl(
+    EXTERNAL_LINKS.privacyPolicyUrl,
+    language,
+  );
   const feedbackUrl = EXTERNAL_LINKS.feedbackUrl;
 
   function handleReplayTutorial(): void {

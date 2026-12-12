@@ -3,6 +3,7 @@ import { act } from 'react';
 import { Linking } from 'react-native';
 
 import appConfig from '../../app.json';
+import * as adsSdk from '../../src/ads/adsSdk';
 import { I18nProvider, type AppLanguage } from '../../src/i18n';
 import { SettingsProvider } from '../../src/settings/SettingsProvider';
 import {
@@ -24,6 +25,16 @@ import {
   textsIn,
   type RendererNode,
 } from '../support/testRenderer';
+
+jest.mock('../../src/ads/adsSdk', () => ({
+  ADS_SUPPORTED: false,
+  initializeAds: jest.fn(async () => false),
+  createRewardedAd: jest.fn(() => null),
+  isAdPrivacyOptionsRequired: jest.fn(async () => false),
+  showAdPrivacyOptions: jest.fn(async () => undefined),
+}));
+
+const mockedAds = jest.mocked(adsSdk);
 
 class MemoryStorage implements KeyValueStorage {
   readonly values = new Map<string, string>();
@@ -141,11 +152,17 @@ beforeEach(() => {
   // The existing suites cover the full settings UI. Release-specific hiding is
   // asserted in the dedicated suite at the end of this file.
   AUDIO_FEATURE.enabled = true;
+  // Links start hidden; tests that need one set it explicitly.
+  EXTERNAL_LINKS.privacyPolicyUrl = null;
+  EXTERNAL_LINKS.feedbackUrl = null;
 });
+
+const SHIPPED_PRIVACY_POLICY_URL = EXTERNAL_LINKS.privacyPolicyUrl;
 
 afterEach(() => {
   EXTERNAL_LINKS.privacyPolicyUrl = null;
   EXTERNAL_LINKS.feedbackUrl = null;
+  jest.clearAllMocks();
   jest.restoreAllMocks();
 });
 
@@ -400,6 +417,25 @@ describe('SettingsScreen navigation', () => {
 });
 
 describe('SettingsScreen application section', () => {
+  it('ships the published privacy policy and opens it in the active language', async () => {
+    expect(SHIPPED_PRIVACY_POLICY_URL).toBe(
+      'https://channel-c24.github.io/Rectuzzle/privacy/',
+    );
+    EXTERNAL_LINKS.privacyPolicyUrl = SHIPPED_PRIVACY_POLICY_URL;
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const storage = new MemoryStorage();
+    const { mounted } = await renderSettings(storage);
+
+    try {
+      await press(findByTestID(mounted.container, 'settings-privacy-row'));
+      expect(openURL).toHaveBeenCalledWith(
+        'https://channel-c24.github.io/Rectuzzle/privacy/#tr',
+      );
+    } finally {
+      mounted.unmount();
+    }
+  });
+
   it('opens configured privacy and feedback destinations', async () => {
     EXTERNAL_LINKS.privacyPolicyUrl = 'https://example.com/privacy';
     EXTERNAL_LINKS.feedbackUrl = 'mailto:help@example.com';
@@ -409,7 +445,7 @@ describe('SettingsScreen application section', () => {
 
     try {
       await press(findByTestID(mounted.container, 'settings-privacy-row'));
-      expect(openURL).toHaveBeenNthCalledWith(1, 'https://example.com/privacy');
+      expect(openURL).toHaveBeenNthCalledWith(1, 'https://example.com/privacy#tr');
 
       await press(findByTestID(mounted.container, 'settings-feedback-row'));
       expect(openURL).toHaveBeenNthCalledWith(2, 'mailto:help@example.com');
@@ -417,6 +453,38 @@ describe('SettingsScreen application section', () => {
         findNode(
           mounted.container,
           (node) => node.props.testID === 'settings-link-error',
+        ),
+      ).toBeNull();
+    } finally {
+      mounted.unmount();
+    }
+  });
+
+  it('opens ad privacy options where the law requires them', async () => {
+    mockedAds.isAdPrivacyOptionsRequired.mockResolvedValueOnce(true);
+    const storage = new MemoryStorage();
+    const { mounted } = await renderSettings(storage);
+
+    try {
+      const row = findByTestID(mounted.container, 'settings-ad-privacy-row');
+      expect(textsIn(row)).toContain('Reklam gizlilik seçenekleri');
+      await press(row);
+      expect(mockedAds.showAdPrivacyOptions).toHaveBeenCalledTimes(1);
+    } finally {
+      mounted.unmount();
+    }
+  });
+
+  it('hides ad privacy options where they are not required', async () => {
+    const storage = new MemoryStorage();
+    const { mounted } = await renderSettings(storage);
+
+    try {
+      expect(mockedAds.isAdPrivacyOptionsRequired).toHaveBeenCalled();
+      expect(
+        findNode(
+          mounted.container,
+          (node) => node.props.testID === 'settings-ad-privacy-row',
         ),
       ).toBeNull();
     } finally {
