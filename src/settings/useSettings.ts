@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AppLanguage } from '../i18n/types';
 import type { KeyValueStorage } from '../storage/keyValue';
+import type { ThemePreference } from '../ui/themeTypes';
 import {
   DEFAULT_SETTINGS,
   SETTINGS_VERSION,
@@ -33,6 +34,8 @@ export interface SettingsApi {
    * record. `null` follows the device language.
    */
   readonly setLanguage: (language: AppLanguage | null) => void;
+  /** Persists the theme preference. `null` follows the device appearance. */
+  readonly setTheme: (theme: ThemePreference | null) => void;
   readonly completeClassicTutorial: () => void;
   readonly resetClassicTutorial: () => void;
   /**
@@ -54,6 +57,7 @@ interface TouchedSettings {
   soundEnabled: boolean;
   classicTutorialCompleted: boolean;
   language: boolean;
+  theme: boolean;
 }
 
 type SettingsPatch = Partial<Omit<SettingsRecord, 'version'>>;
@@ -64,6 +68,7 @@ function createTouchedSettings(): TouchedSettings {
     soundEnabled: false,
     classicTutorialCompleted: false,
     language: false,
+    theme: false,
   };
 }
 
@@ -80,6 +85,7 @@ function mergeHydratedSettings(
       ? current.classicTutorialCompleted
       : loaded.classicTutorialCompleted,
     language: touched.language ? current.language : loaded.language,
+    theme: touched.theme ? current.theme : loaded.theme,
   };
 }
 
@@ -88,7 +94,8 @@ function sameValues(current: SettingsRecord, next: SettingsRecord): boolean {
     next.hapticsEnabled === current.hapticsEnabled &&
     next.soundEnabled === current.soundEnabled &&
     next.classicTutorialCompleted === current.classicTutorialCompleted &&
-    next.language === current.language
+    next.language === current.language &&
+    next.theme === current.theme
   );
 }
 
@@ -325,6 +332,14 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     [updateSettings],
   );
 
+  const setTheme = useCallback(
+    (theme: ThemePreference | null) => {
+      touchedRef.current.theme = true;
+      updateSettings({ theme });
+    },
+    [updateSettings],
+  );
+
   const completeClassicTutorial = useCallback(() => {
     touchedRef.current.classicTutorialCompleted = true;
     updateSettings({ classicTutorialCompleted: true });
@@ -384,6 +399,7 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     setHapticsEnabled,
     setSoundEnabled,
     setLanguage,
+    setTheme,
     completeClassicTutorial,
     resetClassicTutorial,
     resetTutorialCompletion,

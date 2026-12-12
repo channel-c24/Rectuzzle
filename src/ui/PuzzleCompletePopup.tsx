@@ -7,7 +7,8 @@ import { Button } from './components/Button';
 import { Surface } from './components/Surface';
 import { formatPersonalBestValue } from './endlessPresentation';
 import type { BestLoadStatus } from './endlessResultState';
-import { radii, shadows, spacing, twilightColors, typography } from './theme';
+import { radii, shadows, spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
 import { scaled } from './tabletScale';
 
@@ -67,6 +68,7 @@ export function PuzzleCompletePopup({
   onNext,
   onHome,
 }: PuzzleCompletePopupProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const puzzleScore = displayPuzzleScore(scoreBreakdown);
   const capped = isRemovalPenaltyCapped(scoreBreakdown);
@@ -181,6 +183,7 @@ interface BreakdownRowProps {
 }
 
 function BreakdownRow({ label, value, tone = 'default', emphasis = false }: BreakdownRowProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.breakdownRow}>
       <Text style={[styles.breakdownLabel, emphasis ? styles.totalLabel : null]}>{label}</Text>
@@ -203,6 +206,7 @@ interface StatProps {
 }
 
 function Stat({ label, value }: StatProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
@@ -218,10 +222,10 @@ function Stat({ label, value }: StatProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: twilightColors.modalBackdrop,
+    backgroundColor: c.modalBackdrop,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.xxl,
@@ -233,7 +237,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   breakdown: {
@@ -247,34 +251,34 @@ const styles = StyleSheet.create({
   },
   breakdownLabel: {
     ...typography.caption,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     fontWeight: '600',
   },
   breakdownValue: {
     ...typography.body,
-    color: twilightColors.text,
+    color: c.text,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   penaltyValue: {
-    color: twilightColors.error,
+    color: c.error,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: twilightColors.borderSubtle,
+    backgroundColor: c.borderSubtle,
     marginVertical: scaled(2),
   },
   totalLabel: {
     ...typography.label,
-    color: twilightColors.text,
+    color: c.text,
   },
   totalValue: {
     ...typography.stat,
-    color: twilightColors.text,
+    color: c.text,
   },
   capNote: {
     ...typography.caption,
-    color: twilightColors.error,
+    color: c.error,
     fontWeight: '600',
     textAlign: 'right',
   },
@@ -283,15 +287,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    backgroundColor: twilightColors.surfaceSunken,
+    backgroundColor: c.surfaceSunken,
   },
   runScoreLabel: {
     ...typography.label,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
   },
   runScoreValue: {
     ...typography.heading,
-    color: twilightColors.text,
+    color: c.text,
     fontVariant: ['tabular-nums'],
   },
   statsRow: {
@@ -306,14 +310,14 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     ...typography.label,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     fontSize: scaled(11),
     lineHeight: scaled(14),
     letterSpacing: scaled(1),
   },
   statValue: {
     ...typography.heading,
-    color: twilightColors.text,
+    color: c.text,
     fontVariant: ['tabular-nums'],
   },
   actions: {
@@ -324,7 +328,7 @@ const styles = StyleSheet.create({
   },
   homeError: {
     ...typography.caption,
-    color: twilightColors.error,
+    color: c.error,
     fontWeight: '600',
     textAlign: 'center',
   },

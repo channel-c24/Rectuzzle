@@ -24,7 +24,8 @@ import { SettingsScreen } from './src/ui/SettingsScreen';
 import { TutorialScreen } from './src/ui/TutorialScreen';
 import { Button } from './src/ui/components/Button';
 import { LEVEL_INTRO_MS, modeIntroTiming } from './src/ui/screenTransitions';
-import { spacing, twilightColors, typography } from './src/ui/theme';
+import { spacing, typography, type ThemeColors } from './src/ui/theme';
+import { ThemeProvider, useTheme, useThemeColors, useThemedStyles } from './src/ui/ThemeProvider';
 
 type Screen = 'modes' | 'levels' | 'game' | 'endless' | 'settings' | 'tutorial' | 'classic-entry';
 
@@ -43,6 +44,8 @@ export function AppNavigator({
   onResetProgress,
   storage,
 }: AppNavigatorProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const { tutorialEligibility, loadStatus, completeClassicTutorial } = useSettings();
   const [screen, setScreen] = useState<Screen>('modes');
@@ -189,7 +192,7 @@ export function AppNavigator({
     case 'classic-entry':
       content = (
         <View style={styles.classicEntry} testID="classic-entry-gate">
-          <ActivityIndicator color={twilightColors.primary} />
+          <ActivityIndicator color={colors.primary} />
           <Text accessibilityLiveRegion="polite" style={styles.classicEntryText}>
             {t('app.loadingClassic')}
           </Text>
@@ -236,11 +239,19 @@ interface AppRootProps {
 export function AppRoot({ storage = asyncStorageAdapter }: AppRootProps) {
   return (
     <SettingsProvider storage={storage}>
-      <LanguageBridge>
-        <AppShell storage={storage} />
-      </LanguageBridge>
+      <ThemeProvider>
+        <ThemedStatusBar />
+        <LanguageBridge>
+          <AppShell storage={storage} />
+        </LanguageBridge>
+      </ThemeProvider>
     </SettingsProvider>
   );
+}
+
+function ThemedStatusBar() {
+  const { name } = useTheme();
+  return <StatusBar style={name === 'light' ? 'dark' : 'light'} />;
 }
 
 interface AppShellProps {
@@ -248,13 +259,15 @@ interface AppShellProps {
 }
 
 function AppShell({ storage }: AppShellProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const { loadStatus } = useSettings();
 
   if (loadStatus === 'loading') {
     return (
       <View style={styles.classicEntry} testID="app-loading-gate">
-        <ActivityIndicator color={twilightColors.primary} />
+        <ActivityIndicator color={colors.primary} />
         <Text accessibilityLiveRegion="polite" style={styles.classicEntryText}>
           {t('common.loading')}
         </Text>
@@ -307,18 +320,13 @@ export default function App() {
     void initializeAds().catch(() => {});
   }, []);
 
-  return (
-    <>
-      <StatusBar style="light" />
-      <AppRoot />
-    </>
-  );
+  return <AppRoot />;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   classicEntry: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.lg,
@@ -326,7 +334,7 @@ const styles = StyleSheet.create({
   },
   classicEntryText: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
 });

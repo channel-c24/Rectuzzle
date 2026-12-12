@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { twilightColors } from './theme';
+import { type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
 
 const DEFAULT_INTRO_DURATION_MS = 220;
@@ -27,6 +28,7 @@ export function ScreenIntro({
   durationMs = DEFAULT_INTRO_DURATION_MS,
   initialScale = DEFAULT_START_SCALE,
 }: ScreenIntroProps) {
+  const styles = useThemedStyles(createStyles);
   const reduceMotion = useReducedMotion();
   const progress = useRef(new Animated.Value(0)).current;
 
@@ -70,10 +72,10 @@ export function ScreenIntro({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
   },
   content: {
     flex: 1,

@@ -6,7 +6,8 @@ import { BrandLogo } from './BrandLogo';
 import { Badge } from './components/Badge';
 import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
-import { radii, spacing, twilightColors, typography } from './theme';
+import { radii, spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
 interface ModeSelectScreenProps {
@@ -34,6 +35,7 @@ const SETTINGS_TOP_INSET =
   }) ?? spacing.md;
 
 function ClassicGlyph() {
+  const styles = useThemedStyles(createStyles);
   return (
     <View
       accessibilityElementsHidden
@@ -54,6 +56,7 @@ function ClassicGlyph() {
 }
 
 function EndlessGlyph() {
+  const styles = useThemedStyles(createStyles);
   return (
     <View
       accessibilityElementsHidden
@@ -71,6 +74,7 @@ function EndlessGlyph() {
 }
 
 function GearGlyph() {
+  const styles = useThemedStyles(createStyles);
   return (
     <View
       accessibilityElementsHidden
@@ -97,6 +101,7 @@ export function ModeSelectScreen({
   onSelectEndless,
   onOpenSettings,
 }: ModeSelectScreenProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
 
   return (
@@ -189,10 +194,10 @@ export function ModeSelectScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     paddingTop: spacing.xxl,
     paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.xxl,
@@ -221,13 +226,13 @@ const styles = StyleSheet.create({
   },
   brandSubtitle: {
     ...typography.label,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     textAlign: 'center',
     marginTop: spacing.xs,
   },
   subtitle: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   options: {
@@ -241,20 +246,20 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: twilightColors.surface,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: twilightColors.borderSubtle,
+    borderColor: c.borderSubtle,
   },
   settingsButtonPressed: {
-    backgroundColor: twilightColors.surfaceRaised,
-    borderColor: twilightColors.borderStrong,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.borderStrong,
   },
   card: {
     gap: spacing.sm,
   },
   cardPressed: {
-    backgroundColor: twilightColors.surfaceRaised,
-    borderColor: twilightColors.borderStrong,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.borderStrong,
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -274,19 +279,19 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     ...typography.heading,
-    color: twilightColors.text,
+    color: c.text,
   },
   optionDescription: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
   },
   optionMeta: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
   },
   optionCue: {
     ...typography.button,
-    color: twilightColors.primary,
+    color: c.primary,
   },
   glyph: {
     width: scaled(40),
@@ -294,9 +299,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: twilightColors.borderSubtle,
+    borderColor: c.borderSubtle,
     borderRadius: radii.md,
-    backgroundColor: twilightColors.surfaceRaised,
+    backgroundColor: c.surfaceRaised,
   },
   glyphGrid: {
     width: scaled(24),
@@ -308,10 +313,10 @@ const styles = StyleSheet.create({
     width: scaled(6),
     height: scaled(6),
     borderRadius: scaled(1.5),
-    backgroundColor: twilightColors.borderStrong,
+    backgroundColor: c.borderStrong,
   },
   glyphCellClassic: {
-    backgroundColor: twilightColors.success,
+    backgroundColor: c.success,
   },
   gear: {
     width: scaled(22),
@@ -331,14 +336,14 @@ const styles = StyleSheet.create({
     width: scaled(3),
     height: scaled(5),
     borderRadius: scaled(1),
-    backgroundColor: twilightColors.text,
+    backgroundColor: c.text,
   },
   gearHub: {
     width: scaled(10),
     height: scaled(10),
     borderRadius: scaled(5),
     borderWidth: 2,
-    borderColor: twilightColors.text,
+    borderColor: c.text,
   },
   endlessStack: {
     width: scaled(24),
@@ -348,10 +353,10 @@ const styles = StyleSheet.create({
     width: scaled(24),
     height: scaled(5),
     borderRadius: scaled(2.5),
-    backgroundColor: twilightColors.borderStrong,
+    backgroundColor: c.borderStrong,
   },
   endlessBarPrimary: {
-    backgroundColor: twilightColors.primary,
+    backgroundColor: c.primary,
   },
   endlessBarShort: {
     width: scaled(16),

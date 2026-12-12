@@ -59,6 +59,7 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
     soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
+    theme: 'dark',
     ...overrides,
   };
 }

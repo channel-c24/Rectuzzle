@@ -7,7 +7,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { radii, shadows, spacing, twilightColors } from '../theme';
+import { radii, shadows, spacing, type ThemeColors } from '../theme';
+import { useThemedStyles } from '../ThemeProvider';
 
 export interface SurfaceProps {
   readonly children: ReactNode;
@@ -43,6 +44,7 @@ export function Surface({
   style,
   testID,
 }: SurfaceProps) {
+  const styles = useThemedStyles(createStyles);
   const baseStyle: StyleProp<ViewStyle> = [
     styles.surface,
     { padding, borderRadius: radius },
@@ -78,18 +80,18 @@ export function Surface({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   surface: {
-    backgroundColor: twilightColors.surface,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: twilightColors.borderSubtle,
+    borderColor: c.borderSubtle,
   },
   pressed: {
-    backgroundColor: twilightColors.surfaceRaised,
-    borderColor: twilightColors.borderStrong,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.borderStrong,
   },
   disabled: {
-    backgroundColor: twilightColors.surfaceSunken,
-    borderColor: twilightColors.borderSubtle,
+    backgroundColor: c.surfaceSunken,
+    borderColor: c.borderSubtle,
   },
 });

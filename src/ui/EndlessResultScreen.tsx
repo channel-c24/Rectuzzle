@@ -15,7 +15,8 @@ import {
 import type { BestLoadStatus, RunSaveStatus } from './endlessResultState';
 import { StaggerGroup } from './StaggerGroup';
 import { AdBadge } from './components/AdBadge';
-import { spacing, twilightColors, typography } from './theme';
+import { spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
 export type ContinueAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
@@ -88,6 +89,7 @@ export function EndlessResultScreen({
   continueOffer = null,
   revealContent = false,
 }: EndlessResultScreenProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const showNewBest = isNewBest && saveStatus === 'saved';
 
@@ -199,6 +201,7 @@ interface StatProps {
 }
 
 function Stat({ label, value }: StatProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
@@ -214,10 +217,10 @@ function Stat({ label, value }: StatProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
@@ -226,12 +229,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   subtitle: {
     ...typography.label,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     textAlign: 'center',
   },
   scoreGroup: {
@@ -243,11 +246,11 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     ...typography.label,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
   },
   scoreValue: {
     ...typography.hero,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   statsRowOuter: {
@@ -266,24 +269,24 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     ...typography.label,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     fontSize: scaled(11),
     lineHeight: scaled(14),
     letterSpacing: scaled(1),
   },
   statValue: {
     ...typography.heading,
-    color: twilightColors.text,
+    color: c.text,
     fontVariant: ['tabular-nums'],
   },
   status: {
     ...typography.caption,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     fontWeight: '600',
     textAlign: 'center',
   },
   errorStatus: {
-    color: twilightColors.error,
+    color: c.error,
   },
   actions: {
     width: '100%',
@@ -299,7 +302,7 @@ const styles = StyleSheet.create({
   },
   continueNote: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     textAlign: 'center',
   },
 });

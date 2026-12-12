@@ -59,7 +59,8 @@ import {
 } from './endlessResultState';
 import { quitResultIntroTiming } from './endlessQuitTransition';
 import { ScreenIntro } from './ScreenIntro';
-import { spacing, twilightColors, typography } from './theme';
+import { spacing, twilightColors, typography, type ThemeColors } from './theme';
+import { useThemeColors, useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
 interface EndlessScreenProps {
@@ -213,8 +214,11 @@ export function endlessBoardEntranceKey(run: EndlessRunState): string {
  * Preserves the existing timer urgency threshold while sourcing the colors
  * from the accepted Twilight palette.
  */
-export function timerValueColor(remainingMs: number): string {
-  return remainingMs <= 10_000 ? twilightColors.error : twilightColors.text;
+export function timerValueColor(
+  remainingMs: number,
+  colors: ThemeColors = twilightColors,
+): string {
+  return remainingMs <= 10_000 ? colors.error : colors.text;
 }
 
 export interface FinalizeRunEffectParams {
@@ -260,6 +264,8 @@ export function EndlessScreen({
   storage = asyncStorageAdapter,
   rewardedAd = ADS_SUPPORTED ? continueRewardedAd : null,
 }: EndlessScreenProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const [run, setRun] = useState<EndlessRunState | null>(() => createRunAt(Date.now()));
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -803,7 +809,7 @@ export function EndlessScreen({
         testID="endless-hydration-gate"
         accessibilityViewIsModal
       >
-        <ActivityIndicator color={twilightColors.primary} />
+        <ActivityIndicator color={colors.primary} />
         <Text accessibilityLiveRegion="polite" style={styles.message}>
           {t('common.loading')}
         </Text>
@@ -832,7 +838,7 @@ export function EndlessScreen({
         <Stat
           label={t('endless.stat.time')}
           value={formatClock(remainingMs)}
-          valueColor={timerValueColor(remainingMs)}
+          valueColor={timerValueColor(remainingMs, colors)}
         />
         <Stat label={t('endless.stat.score')} value={run.score} />
         <Stat label={t('endless.stat.solved')} value={run.completedCount} />
@@ -887,19 +893,21 @@ interface StatProps {
   readonly valueColor?: string;
 }
 
-function Stat({ label, value, valueColor = twilightColors.text }: StatProps) {
+function Stat({ label, value, valueColor }: StatProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.statValue, { color: valueColor }]}>{value}</Text>
+      <Text style={[styles.statValue, { color: valueColor ?? colors.text }]}>{value}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
@@ -912,7 +920,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.md,
@@ -920,12 +928,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   subtitle: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     fontSize: scaled(13),
     fontWeight: '700',
     letterSpacing: scaled(1),
@@ -933,17 +941,17 @@ const styles = StyleSheet.create({
   },
   personalBest: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     fontWeight: '600',
     textAlign: 'center',
   },
   personalBestValue: {
-    color: twilightColors.primary,
+    color: c.primary,
     fontVariant: ['tabular-nums'],
   },
   message: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   statsRow: {
@@ -959,7 +967,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     ...typography.label,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     fontSize: scaled(11),
     lineHeight: scaled(14),
     letterSpacing: scaled(1),

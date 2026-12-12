@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { spacing, twilightColors, typography } from '../theme';
+import { spacing, typography, type ThemeColors } from '../theme';
+import { useThemedStyles } from '../ThemeProvider';
 import { Surface } from './Surface';
 import { scaled } from '../tabletScale';
 
@@ -29,6 +30,7 @@ export function SettingRow({
   accessibilityLabel,
   accessibilityHint,
 }: SettingRowProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Surface
       padding={spacing.lg}
@@ -49,7 +51,7 @@ export function SettingRow({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   row: {
     minHeight: scaled(64),
     flexDirection: 'row',
@@ -63,12 +65,12 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.body,
-    color: twilightColors.text,
+    color: c.text,
     fontWeight: '700',
   },
   description: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
   },
   control: {
     alignItems: 'flex-end',

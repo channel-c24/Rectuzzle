@@ -25,7 +25,8 @@ import {
   SUCCESS_ANIMATION_MS,
   type PlacementEffect,
 } from './placementFeedback';
-import { rectPalette, twilightColors } from './theme';
+import { rectPalette, type ThemeColors } from './theme';
+import { useThemeColors, useThemedStyles } from './ThemeProvider';
 
 interface BoardProps {
   readonly puzzle: Puzzle;
@@ -150,6 +151,8 @@ interface DragState {
 const IDLE_DRAG: DragState = { start: null, current: null, moved: false, startX: 0, startY: 0 };
 
 export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, placementEffects = [], onPlacementEffectFinished, removalEffect = null, onRemovalEffectFinished, interactionDisabled = false, hintRect = null, entranceKey }: BoardProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const innerSize = boardSize - BORDER * 2;
   // P1 keeps the existing square board container. P3 owns the true
   // rectangular aspect-ratio layout, centering and responsive measurements.
@@ -408,12 +411,12 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
                 removalEffect !== null &&
                 owner !== undefined &&
                 rectsEqual(owner.rect, removalEffect.rect)
-                  ? twilightColors.error
+                  ? colors.error
                   : owner !== undefined
                     ? rectPalette[owner.colorIndex % rectPalette.length]!
                     : clue !== undefined
-                      ? twilightColors.clueCell
-                      : twilightColors.emptyCell;
+                      ? colors.clueCell
+                      : colors.emptyCell;
               const cornerRadii =
                 owner !== undefined
                   ? cellCornerRadii(owner.rect, coord, RECT_CORNER_RADIUS, cellSize)
@@ -429,7 +432,7 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
                       width: cellSize,
                       height: cellSize,
                       backgroundColor,
-                      borderColor: twilightColors.cellBorder,
+                      borderColor: colors.cellBorder,
                       borderWidth: StyleSheet.hairlineWidth,
                     },
                     cornerRadii,
@@ -443,8 +446,8 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
                           fontSize: clueFontSize,
                           color:
                             owner !== undefined
-                              ? twilightColors.clueTextOnFill
-                              : twilightColors.clueTextOnCell,
+                              ? colors.clueTextOnFill
+                              : colors.clueTextOnCell,
                         },
                       ]}
                     >
@@ -536,6 +539,7 @@ interface PlacementEffectOverlayProps {
 }
 
 function PlacementEffectOverlay({ effect, cellSize, onFinished }: PlacementEffectOverlayProps) {
+  const styles = useThemedStyles(createStyles);
   const progress = useRef(new Animated.Value(0)).current;
   const finishedRef = useRef(false);
 
@@ -615,6 +619,7 @@ function RemovalEffectOverlay({
   reduceMotion,
   onFinished,
 }: RemovalEffectOverlayProps) {
+  const styles = useThemedStyles(createStyles);
   const progress = useRef(new Animated.Value(0)).current;
   const finishedRef = useRef(false);
 
@@ -669,10 +674,10 @@ function RemovalEffectOverlay({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   board: {
-    backgroundColor: twilightColors.boardBackground,
-    borderColor: twilightColors.boardFrame,
+    backgroundColor: c.boardBackground,
+    borderColor: c.boardFrame,
     borderWidth: BORDER,
     borderRadius: BOARD_CORNER_RADIUS,
     overflow: 'hidden',
@@ -689,21 +694,21 @@ const styles = StyleSheet.create({
   },
   rectSeam: {
     position: 'absolute',
-    borderColor: twilightColors.boardBackground,
+    borderColor: c.boardBackground,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: RECT_CORNER_RADIUS,
   },
   hint: {
     position: 'absolute',
-    borderColor: twilightColors.primary,
+    borderColor: c.primary,
     borderWidth: 2,
     borderStyle: 'dashed',
     borderRadius: RECT_CORNER_RADIUS,
   },
   preview: {
     position: 'absolute',
-    backgroundColor: twilightColors.previewFill,
-    borderColor: twilightColors.previewBorder,
+    backgroundColor: c.previewFill,
+    borderColor: c.previewBorder,
     borderWidth: 2,
     borderRadius: RECT_CORNER_RADIUS,
   },
@@ -713,15 +718,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   effectAccepted: {
-    backgroundColor: twilightColors.successFill,
-    borderColor: twilightColors.success,
+    backgroundColor: c.successFill,
+    borderColor: c.success,
   },
   effectRejected: {
-    backgroundColor: twilightColors.errorFill,
-    borderColor: twilightColors.error,
+    backgroundColor: c.errorFill,
+    borderColor: c.error,
   },
   effectRemoval: {
     backgroundColor: 'transparent',
-    borderColor: twilightColors.boardBackground,
+    borderColor: c.boardBackground,
   },
 });

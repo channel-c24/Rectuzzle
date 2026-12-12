@@ -19,7 +19,8 @@ import type { StarRating } from '../state/starRating';
 import { Button } from './components/Button';
 import { StarRating as StarRatingView } from './components/StarRating';
 import { StaggerGroup } from './StaggerGroup';
-import { radii, spacing, twilightColors, typography } from './theme';
+import { radii, spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
 interface LevelSelectScreenProps {
@@ -363,6 +364,7 @@ export function LevelSelectScreen({
   onSelectLevel,
   onBackToModes,
 }: LevelSelectScreenProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const completed = useMemo(() => new Set(completedIndices), [completedIndices]);
   const { width, height } = useWindowDimensions();
@@ -561,10 +563,10 @@ export function LevelSelectScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
@@ -577,12 +579,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   subtitle: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   progressTrack: {
@@ -590,13 +592,13 @@ const styles = StyleSheet.create({
     height: scaled(4),
     marginTop: spacing.xs,
     borderRadius: radii.pill,
-    backgroundColor: twilightColors.surfaceSunken,
+    backgroundColor: c.surfaceSunken,
     overflow: 'hidden',
   },
   progressFill: {
     height: scaled(4),
     borderRadius: radii.pill,
-    backgroundColor: twilightColors.success,
+    backgroundColor: c.success,
   },
   scroller: {
     // ScrollView's base style grows and shrinks; pin it to the row metrics so
@@ -617,23 +619,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tileCompleted: {
-    backgroundColor: twilightColors.surface,
-    borderColor: twilightColors.success,
+    backgroundColor: c.surface,
+    borderColor: c.success,
   },
   tileCurrent: {
-    backgroundColor: twilightColors.surfaceRaised,
-    borderColor: twilightColors.primary,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.primary,
   },
   tileAvailable: {
-    backgroundColor: twilightColors.surface,
-    borderColor: twilightColors.borderStrong,
+    backgroundColor: c.surface,
+    borderColor: c.borderStrong,
   },
   tileLocked: {
-    backgroundColor: twilightColors.surfaceSunken,
-    borderColor: twilightColors.borderSubtle,
+    backgroundColor: c.surfaceSunken,
+    borderColor: c.borderSubtle,
   },
   tilePressed: {
-    backgroundColor: twilightColors.surfaceRaised,
+    backgroundColor: c.surfaceRaised,
     opacity: 0.9,
   },
   tileContent: {
@@ -650,16 +652,16 @@ const styles = StyleSheet.create({
     bottom: scaled(8),
     height: scaled(3),
     borderRadius: radii.pill,
-    backgroundColor: twilightColors.primary,
+    backgroundColor: c.primary,
   },
   tileText: {
     ...typography.heading,
-    color: twilightColors.text,
+    color: c.text,
   },
   tileTextCompleted: {
-    color: twilightColors.success,
+    color: c.success,
   },
   tileTextLocked: {
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
   },
 });

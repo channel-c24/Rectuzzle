@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
 
 import { useTranslation } from '../../i18n';
-import { spacing, twilightColors, typography } from '../theme';
+import { spacing, typography, type ThemeColors } from '../theme';
+import { useThemedStyles } from '../ThemeProvider';
 import { HudPanel } from './HudPanel';
 import { scaled } from '../tabletScale';
 
@@ -23,11 +24,11 @@ export interface GameStatusRowProps {
   readonly testID?: string;
 }
 
-const toneColors: Record<HudTone, string> = {
-  info: twilightColors.textSecondary,
-  success: twilightColors.success,
-  error: twilightColors.error,
-};
+const toneColorsFor = (c: ThemeColors): Record<HudTone, string> => ({
+  info: c.textSecondary,
+  success: c.success,
+  error: c.error,
+});
 
 /**
  * Shared Classic/Endless status row above the board. Presentation only; the
@@ -43,6 +44,8 @@ export function GameStatusRow({
   accessory,
   testID,
 }: GameStatusRowProps) {
+  const styles = useThemedStyles(createStyles);
+  const toneColors = useThemedStyles(toneColorsFor);
   const { t } = useTranslation();
   const showOverlay = overlayLabel !== undefined;
 
@@ -75,7 +78,7 @@ export function GameStatusRow({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -84,7 +87,7 @@ const styles = StyleSheet.create({
   },
   placedCount: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     fontWeight: '600',
   },
   feedback: {
@@ -103,7 +106,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   penaltyNotice: {
-    color: twilightColors.error,
+    color: c.error,
     fontSize: scaled(16),
     fontWeight: '800',
   },

@@ -50,6 +50,7 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
     soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
+    theme: 'dark',
     ...overrides,
   };
 }
@@ -89,6 +90,7 @@ describe('settings constants', () => {
       soundEnabled: true,
       classicTutorialCompleted: false,
       language: null,
+      theme: 'dark',
     });
   });
 });
@@ -109,6 +111,7 @@ describe('parseSettings', () => {
       soundEnabled: true,
       classicTutorialCompleted: true,
       language: null,
+      theme: 'dark',
     });
   });
 
@@ -182,7 +185,21 @@ describe('parseSettings', () => {
         soundEnabled: true,
         classicTutorialCompleted: true,
         language: null,
+        theme: 'dark',
       });
+    }
+  });
+
+  it('keeps the original dark theme for records written before the theme option', () => {
+    expect(parseSettings(rawSettings())?.theme).toBe('dark');
+  });
+
+  it('accepts explicit theme preferences and normalizes unknown values to dark', () => {
+    expect(parseSettings(rawSettings({ theme: 'light' }))?.theme).toBe('light');
+    expect(parseSettings(rawSettings({ theme: 'dark' }))?.theme).toBe('dark');
+    expect(parseSettings(rawSettings({ theme: null }))?.theme).toBeNull();
+    for (const theme of ['LIGHT', 42, true, {}, '']) {
+      expect(parseSettings(rawSettings({ theme }))?.theme).toBe('dark');
     }
   });
 });
@@ -199,7 +216,7 @@ describe('serializeSettings', () => {
       ),
     ).toBe(
       '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
-        '"classicTutorialCompleted":true,"language":null}',
+        '"classicTutorialCompleted":true,"language":null,"theme":"dark"}',
     );
   });
 
@@ -211,6 +228,13 @@ describe('serializeSettings', () => {
       language: 'tr',
     });
     expect(parseSettings(serializeSettings(record))).toEqual(record);
+  });
+
+  it('round-trips the theme preference', () => {
+    for (const theme of ['dark', 'light', null] as const) {
+      const record = settingsRecord({ theme });
+      expect(parseSettings(serializeSettings(record))).toEqual(record);
+    }
   });
 
   it('serializes an explicit language preference', () => {
@@ -409,7 +433,7 @@ describe('saveSettings and backupInvalidSettings', () => {
         key: SETTINGS_KEY,
         value:
           '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
-          '"classicTutorialCompleted":false,"language":null}',
+          '"classicTutorialCompleted":false,"language":null,"theme":"dark"}',
       },
     ]);
   });
