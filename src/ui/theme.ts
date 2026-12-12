@@ -67,6 +67,46 @@ export const twilightColors = {
   modalBackdrop: 'rgba(11, 8, 20, 0.78)',
 } as const;
 
+/** Shape shared by every theme palette (dark Twilight and light Daylight). */
+export type ThemeColors = { readonly [K in keyof typeof twilightColors]: string };
+
+/**
+ * Daylight palette: the light counterpart of Twilight. Same roles, same warm
+ * orange accent (slightly deeper so it stays readable on white), lavender
+ * neutrals instead of near-black ones.
+ */
+export const daylightColors: ThemeColors = {
+  background: '#F5F1FB',
+  backgroundTop: '#FBF9FE',
+  surface: '#FFFFFF',
+  surfaceRaised: '#EEE8F7',
+  surfaceSunken: '#ECE6F5',
+  borderSubtle: '#DCD3EA',
+  borderStrong: '#BCB0D2',
+  text: '#1E1833',
+  textSecondary: '#514770',
+  textTertiary: '#776D92',
+  textOnAccent: '#1A1024',
+  primary: '#F28C3C',
+  primaryPressed: '#DE7628',
+  success: '#17A36B',
+  error: '#D6455A',
+  warning: '#C2900A',
+  info: '#3A78DE',
+  boardFrame: '#E2D9EF',
+  boardBackground: '#D3C8E5',
+  emptyCell: '#FFFFFF',
+  clueCell: '#E3DAF2',
+  cellBorder: '#D3C8E5',
+  clueTextOnCell: '#1E1833',
+  clueTextOnFill: '#1A1024',
+  previewBorder: '#DE7628',
+  previewFill: 'rgba(242, 140, 60, 0.24)',
+  successFill: 'rgba(23, 163, 107, 0.14)',
+  errorFill: 'rgba(214, 69, 90, 0.12)',
+  modalBackdrop: 'rgba(30, 24, 51, 0.45)',
+};
+
 /**
  * Approved rectangle colors for the Twilight direction.
  *

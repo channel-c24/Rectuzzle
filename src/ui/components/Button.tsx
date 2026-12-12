@@ -7,7 +7,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { radii, spacing, twilightColors, typography } from '../theme';
+import { radii, spacing, typography, type ThemeColors } from '../theme';
+import { useThemeColors, useThemedStyles } from '../ThemeProvider';
 import { scaled } from '../tabletScale';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
@@ -25,42 +26,45 @@ export interface ButtonProps {
   readonly testID?: string;
 }
 
-const variantStyles = StyleSheet.create({
+const createVariantStyles = (c: ThemeColors) => StyleSheet.create({
   primary: {
-    backgroundColor: twilightColors.primary,
-    borderColor: twilightColors.primary,
+    backgroundColor: c.primary,
+    borderColor: c.primary,
   },
   primaryPressed: {
-    backgroundColor: twilightColors.primaryPressed,
-    borderColor: twilightColors.primaryPressed,
+    backgroundColor: c.primaryPressed,
+    borderColor: c.primaryPressed,
   },
   secondary: {
-    backgroundColor: twilightColors.surface,
-    borderColor: twilightColors.borderSubtle,
+    backgroundColor: c.surface,
+    borderColor: c.borderSubtle,
   },
   secondaryPressed: {
-    backgroundColor: twilightColors.surfaceRaised,
-    borderColor: twilightColors.borderStrong,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.borderStrong,
   },
   ghost: {
     backgroundColor: 'transparent',
     borderColor: 'transparent',
   },
   ghostPressed: {
-    backgroundColor: twilightColors.surface,
-    borderColor: twilightColors.surface,
+    backgroundColor: c.surface,
+    borderColor: c.surface,
   },
   destructive: {
-    backgroundColor: twilightColors.surface,
-    borderColor: twilightColors.error,
+    backgroundColor: c.surface,
+    borderColor: c.error,
   },
   destructivePressed: {
-    backgroundColor: twilightColors.errorFill,
-    borderColor: twilightColors.error,
+    backgroundColor: c.errorFill,
+    borderColor: c.error,
   },
 });
 
-function pressedStyleFor(variant: ButtonVariant): StyleProp<ViewStyle> {
+function pressedStyleFor(
+  variant: ButtonVariant,
+  variantStyles: ReturnType<typeof createVariantStyles>,
+): StyleProp<ViewStyle> {
   switch (variant) {
     case 'primary':
       return variantStyles.primaryPressed;
@@ -73,14 +77,14 @@ function pressedStyleFor(variant: ButtonVariant): StyleProp<ViewStyle> {
   }
 }
 
-function textColorFor(variant: ButtonVariant, disabled: boolean): string {
+function textColorFor(variant: ButtonVariant, disabled: boolean, colors: ThemeColors): string {
   if (disabled) {
-    return twilightColors.textTertiary;
+    return colors.textTertiary;
   }
   if (variant === 'destructive') {
-    return twilightColors.error;
+    return colors.error;
   }
-  return variant === 'primary' ? twilightColors.textOnAccent : twilightColors.text;
+  return variant === 'primary' ? colors.textOnAccent : colors.text;
 }
 
 export function Button({
@@ -95,6 +99,9 @@ export function Button({
   style,
   testID,
 }: ButtonProps) {
+  const styles = useThemedStyles(createStyles);
+  const variantStyles = useThemedStyles(createVariantStyles);
+  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -107,19 +114,19 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         variantStyles[variant],
-        pressed && !disabled ? pressedStyleFor(variant) : null,
+        pressed && !disabled ? pressedStyleFor(variant, variantStyles) : null,
         disabled ? styles.disabled : null,
         style,
       ]}
     >
       {leadingIcon !== undefined ? leadingIcon : null}
-      <Text style={[styles.label, { color: textColorFor(variant, disabled) }]}>{label}</Text>
+      <Text style={[styles.label, { color: textColorFor(variant, disabled, colors) }]}>{label}</Text>
       {trailingIcon !== undefined ? trailingIcon : null}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   base: {
     minHeight: scaled(48),
     flexDirection: 'row',
@@ -132,8 +139,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   disabled: {
-    backgroundColor: twilightColors.surfaceSunken,
-    borderColor: twilightColors.borderSubtle,
+    backgroundColor: c.surfaceSunken,
+    borderColor: c.borderSubtle,
   },
   label: {
     ...typography.button,

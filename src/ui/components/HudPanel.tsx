@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { radii, spacing, twilightColors } from '../theme';
+import { radii, spacing, type ThemeColors } from '../theme';
+import { useThemedStyles } from '../ThemeProvider';
 import { Surface } from './Surface';
 
 export interface HudPanelProps {
@@ -18,6 +19,7 @@ export interface HudPanelProps {
  * HUD gaps.
  */
 export function HudPanel({ children, style, testID }: HudPanelProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.root, style]} testID={testID}>
       <View
@@ -41,7 +43,7 @@ export function HudPanel({ children, style, testID }: HudPanelProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   root: {
     position: 'relative',
   },
@@ -54,8 +56,8 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: twilightColors.surfaceSunken,
-    borderColor: twilightColors.borderSubtle,
+    backgroundColor: c.surfaceSunken,
+    borderColor: c.borderSubtle,
     borderWidth: StyleSheet.hairlineWidth,
   },
 });

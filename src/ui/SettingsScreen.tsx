@@ -16,9 +16,11 @@ import type { ClassicProgressLoadStatus } from '../state/useClassicProgress';
 import { Button } from './components/Button';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { LanguageSelector } from './components/LanguageSelector';
+import { ThemeSelector } from './components/ThemeSelector';
 import { SettingRow } from './components/SettingRow';
 import { EXTERNAL_LINKS, localizedPrivacyPolicyUrl } from './externalLinks';
-import { spacing, twilightColors, typography } from './theme';
+import { spacing, typography, type ThemeColors } from './theme';
+import { useTheme, useThemeColors, useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
 import { scaled } from './tabletScale';
 
@@ -36,6 +38,7 @@ interface SettingsSectionProps {
 type ResetStatus = 'idle' | 'resetting' | 'success' | 'error';
 
 function SettingsSection({ title, children }: SettingsSectionProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -51,6 +54,9 @@ export function SettingsScreen({
   classicLoadStatus,
   onResetProgress,
 }: SettingsScreenProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
+  const { name: themeName } = useTheme();
   const { t, language } = useTranslation();
   const {
     settings,
@@ -58,6 +64,7 @@ export function SettingsScreen({
     saveStatus,
     setHapticsEnabled,
     setLanguage,
+    setTheme,
     resetClassicTutorial,
   } = useSettings();
   const reduceMotion = useReducedMotion();
@@ -189,11 +196,11 @@ export function SettingsScreen({
                 onValueChange={setHapticsEnabled}
                 testID="settings-haptics-switch"
                 trackColor={{
-                  false: twilightColors.borderStrong,
-                  true: twilightColors.primary,
+                  false: colors.borderStrong,
+                  true: colors.primary,
                 }}
-                thumbColor={twilightColors.text}
-                ios_backgroundColor={twilightColors.borderStrong}
+                thumbColor={themeName === 'light' ? colors.surface : colors.text}
+                ios_backgroundColor={colors.borderStrong}
                 value={settings.hapticsEnabled}
               />
             }
@@ -225,6 +232,21 @@ export function SettingsScreen({
               <LanguageSelector
                 value={settings.language}
                 onChange={setLanguage}
+                disabled={isResetting}
+              />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t('settings.section.appearance')}>
+          <SettingRow
+            label={t('settings.theme.label')}
+            description={t('settings.theme.description')}
+            testID="settings-theme-row"
+            control={
+              <ThemeSelector
+                value={settings.theme}
+                onChange={setTheme}
                 disabled={isResetting}
               />
             }
@@ -378,10 +400,10 @@ export function SettingsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
@@ -395,7 +417,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   scroller: {
@@ -410,7 +432,7 @@ const styles = StyleSheet.create({
   },
   storageWarning: {
     ...typography.caption,
-    color: twilightColors.error,
+    color: c.error,
     textAlign: 'center',
   },
   section: {
@@ -418,26 +440,26 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typography.label,
-    color: twilightColors.primary,
+    color: c.primary,
   },
   sectionRows: {
     gap: spacing.sm,
   },
   valueText: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     fontWeight: '700',
   },
   linkChevron: {
     ...typography.heading,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
   },
   tutorialButton: {
     alignSelf: 'stretch',
   },
   confirmation: {
     ...typography.caption,
-    color: twilightColors.success,
+    color: c.success,
     textAlign: 'center',
   },
   resetButton: {
@@ -445,22 +467,22 @@ const styles = StyleSheet.create({
   },
   resetDescription: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     textAlign: 'center',
   },
   resetUnavailable: {
     ...typography.caption,
-    color: twilightColors.warning,
+    color: c.warning,
     textAlign: 'center',
   },
   statusSuccess: {
     ...typography.caption,
-    color: twilightColors.success,
+    color: c.success,
     textAlign: 'center',
   },
   statusError: {
     ...typography.caption,
-    color: twilightColors.error,
+    color: c.error,
     textAlign: 'center',
   },
   backButton: {

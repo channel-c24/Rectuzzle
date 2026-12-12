@@ -16,7 +16,8 @@ import type { RemovalEffect } from './endlessRemoval';
 import { feedbackText } from './gameFeedback';
 import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
 import { usePlacementFeedback } from './placementFeedback';
-import { spacing, twilightColors, typography } from './theme';
+import { spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
 interface TutorialScreenProps {
@@ -34,6 +35,7 @@ const MIN_BOARD_SIZE = 160;
 const MAX_BOARD_SIZE = scaled(460);
 
 export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [started, setStarted] = useState(false);
   const [state, dispatch] = useReducer(gameReducer, TUTORIAL_PUZZLE, createInitialState);
@@ -240,10 +242,10 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
@@ -256,23 +258,23 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   step: {
     ...typography.label,
-    color: twilightColors.primary,
+    color: c.primary,
     textAlign: 'center',
   },
   instruction: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
     maxWidth: scaled(420),
   },
   body: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   welcomeCard: {

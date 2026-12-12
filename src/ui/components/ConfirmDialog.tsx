@@ -1,6 +1,7 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
-import { radii, shadows, spacing, twilightColors, typography } from '../theme';
+import { radii, shadows, spacing, typography, type ThemeColors } from '../theme';
+import { useThemedStyles } from '../ThemeProvider';
 import { useReducedMotion } from '../useReducedMotion';
 import { Button } from './Button';
 import { Surface } from './Surface';
@@ -41,6 +42,7 @@ export function ConfirmDialog({
   cancelTestID,
   confirmTestID,
 }: ConfirmDialogProps) {
+  const styles = useThemedStyles(createStyles);
   const reduceMotion = useReducedMotion();
   const displayedConfirmLabel = busy && busyLabel !== undefined ? busyLabel : confirmLabel;
 
@@ -88,10 +90,10 @@ export function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: twilightColors.modalBackdrop,
+    backgroundColor: c.modalBackdrop,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
@@ -104,12 +106,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   message: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   actions: {

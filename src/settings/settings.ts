@@ -1,4 +1,5 @@
 import type { AppLanguage } from '../i18n/types';
+import type { ThemePreference } from '../ui/themeTypes';
 import { CLASSIC_PROGRESS_KEY } from '../storage/classicProgress';
 import type { KeyValueStorage } from '../storage/keyValue';
 
@@ -13,6 +14,8 @@ export interface SettingsRecord {
   readonly classicTutorialCompleted: boolean;
   /** `null` follows the device language; otherwise the manual preference. */
   readonly language: AppLanguage | null;
+  /** `null` follows the device appearance; otherwise the manual theme. */
+  readonly theme: ThemePreference | null;
 }
 
 export const DEFAULT_SETTINGS: SettingsRecord = {
@@ -21,6 +24,8 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   soundEnabled: true,
   classicTutorialCompleted: false,
   language: null,
+  // Existing players keep the original dark look until they pick another one.
+  theme: 'dark',
 };
 
 export type SettingsLoad =
@@ -57,6 +62,17 @@ function parseLanguage(value: unknown): AppLanguage | null {
  * language field is the one additive exception: it is normalized rather than
  * rejected so a bad language value cannot corrupt the other settings.
  */
+/**
+ * Normalizes a persisted theme preference. Records written before the field
+ * existed keep the original dark theme; an explicit `null` follows the device.
+ */
+function parseTheme(value: unknown): ThemePreference | null {
+  if (value === null) {
+    return null;
+  }
+  return value === 'light' ? 'light' : 'dark';
+}
+
 export function parseSettings(raw: string | null): SettingsRecord | null {
   if (raw === null) {
     return null;
@@ -92,6 +108,7 @@ export function parseSettings(raw: string | null): SettingsRecord | null {
     soundEnabled: record.soundEnabled as boolean,
     classicTutorialCompleted: record.classicTutorialCompleted as boolean,
     language: parseLanguage(record.language),
+    theme: parseTheme(record.theme),
   };
 }
 
@@ -109,6 +126,9 @@ export function serializeSettings(record: SettingsRecord): string {
   if (record.language !== null && record.language !== 'en' && record.language !== 'tr') {
     throw new TypeError('Settings language must be "en", "tr", or null.');
   }
+  if (record.theme !== null && record.theme !== 'dark' && record.theme !== 'light') {
+    throw new TypeError('Settings theme must be "dark", "light", or null.');
+  }
 
   return JSON.stringify({
     version: SETTINGS_VERSION,
@@ -116,6 +136,7 @@ export function serializeSettings(record: SettingsRecord): string {
     soundEnabled: record.soundEnabled,
     classicTutorialCompleted: record.classicTutorialCompleted,
     language: record.language,
+    theme: record.theme,
   });
 }
 

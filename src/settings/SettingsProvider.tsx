@@ -12,6 +12,7 @@ const fallbackSettings: SettingsApi = {
   setHapticsEnabled: () => undefined,
   setSoundEnabled: () => undefined,
   setLanguage: () => undefined,
+  setTheme: () => undefined,
   completeClassicTutorial: () => undefined,
   resetClassicTutorial: () => undefined,
   resetTutorialCompletion: async () => undefined,

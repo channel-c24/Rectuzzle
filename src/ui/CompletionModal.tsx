@@ -6,7 +6,8 @@ import { completionModalContent } from './completion';
 import { Button } from './components/Button';
 import { StarRating } from './components/StarRating';
 import { Surface } from './components/Surface';
-import { radii, shadows, spacing, twilightColors, typography } from './theme';
+import { radii, shadows, spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
 import { scaled } from './tabletScale';
 
@@ -25,6 +26,7 @@ export function CompletionModal({
   onNextLevel,
   onLevels,
 }: CompletionModalProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const content = completionModalContent(hasNextLevel, t);
   const reduceMotion = useReducedMotion();
@@ -70,10 +72,10 @@ export function CompletionModal({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: twilightColors.modalBackdrop,
+    backgroundColor: c.modalBackdrop,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
@@ -86,12 +88,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   message: {
     ...typography.body,
-    color: twilightColors.textSecondary,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   actions: {

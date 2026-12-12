@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation } from '../../i18n';
 import type { StarRating as StarRatingValue } from '../../state/starRating';
-import { twilightColors } from '../theme';
+import { type ThemeColors } from '../theme';
+import { useThemedStyles } from '../ThemeProvider';
 import { scaled } from '../tabletScale';
 
 export interface StarRatingProps {
@@ -18,6 +19,7 @@ const STAR_SLOTS = [1, 2, 3] as const;
  * the indicator instead of showing a fabricated rating.
  */
 export function StarRating({ stars, size = scaled(18), testID }: StarRatingProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
 
   if (stars === null) {
@@ -51,7 +53,7 @@ export function StarRating({ stars, size = scaled(18), testID }: StarRatingProps
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,9 +62,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   filledStar: {
-    color: twilightColors.warning,
+    color: c.warning,
   },
   emptyStar: {
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
   },
 });

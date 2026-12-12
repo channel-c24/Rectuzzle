@@ -68,6 +68,7 @@ function settingsRaw(classicTutorialCompleted = true): string {
     soundEnabled: true,
     classicTutorialCompleted,
     language: null,
+    theme: 'dark',
   });
 }
 

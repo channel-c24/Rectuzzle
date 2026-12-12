@@ -24,7 +24,8 @@ import { CompletionModal } from './CompletionModal';
 import { shouldReportCompletion } from './completion';
 import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
 import { usePlacementFeedback } from './placementFeedback';
-import { spacing, twilightColors, typography } from './theme';
+import { spacing, typography, type ThemeColors } from './theme';
+import { useThemedStyles } from './ThemeProvider';
 import type { RemovalEffect } from './endlessRemoval';
 import { scaled } from './tabletScale';
 
@@ -79,6 +80,7 @@ export function GameScreen({
   interstitialAd = ADS_SUPPORTED ? levelInterstitialAd : null,
   interstitialPacer = levelInterstitialPacer,
 }: GameScreenProps) {
+  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, puzzle, createInitialState);
   const haptics = useHapticFeedback();
@@ -375,10 +377,10 @@ export function GameScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: twilightColors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
@@ -391,17 +393,17 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.title,
-    color: twilightColors.text,
+    color: c.text,
     textAlign: 'center',
   },
   brandSubtitle: {
     ...typography.caption,
-    color: twilightColors.textTertiary,
+    color: c.textTertiary,
     textAlign: 'center',
   },
   level: {
     ...typography.caption,
-    color: twilightColors.primary,
+    color: c.primary,
     fontSize: scaled(13),
     fontWeight: '700',
     letterSpacing: scaled(1),
@@ -425,7 +427,7 @@ const styles = StyleSheet.create({
   },
   skipError: {
     ...typography.caption,
-    color: twilightColors.error,
+    color: c.error,
     textAlign: 'center',
   },
 });
