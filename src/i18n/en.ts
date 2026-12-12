@@ -59,7 +59,7 @@ export const en = {
   'classic.solved': 'Solved! Every cell is covered.',
 
   'endless.unavailable': 'Endless mode is unavailable.',
-  'endless.puzzleMeta': 'Puzzle {number} · {id} · {width}×{height}',
+  'endless.puzzleMeta': 'Puzzle {number} · {width}×{height}',
   'endless.bestLabel': 'Best:',
   'endless.stat.time': 'Time',
   'endless.stat.score': 'Score',

@@ -822,7 +822,6 @@ export function EndlessScreen({
       <Text style={styles.subtitle}>
         {t('endless.puzzleMeta', {
           number: run.ordinal + 1,
-          id: run.puzzle.id,
           width: run.puzzle.width,
           height: run.puzzle.height,
         })}

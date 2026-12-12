@@ -63,7 +63,7 @@ export const tr = defineDictionary({
   'classic.solved': 'Çözüldü! Tüm hücreler kaplandı.',
 
   'endless.unavailable': 'Endless Series modu kullanılamıyor.',
-  'endless.puzzleMeta': 'Bulmaca {number} · {id} · {width}×{height}',
+  'endless.puzzleMeta': 'Bulmaca {number} · {width}×{height}',
   'endless.bestLabel': 'En iyi:',
   'endless.stat.time': 'Süre',
   'endless.stat.score': 'Puan',
