@@ -129,6 +129,11 @@ async function enterClassic(mounted: MountedTree): Promise<void> {
   await flush();
 }
 
+async function enterEndless(mounted: MountedTree): Promise<void> {
+  await press(findByTestID(mounted.container, 'mode-endless-card'));
+  await flush();
+}
+
 async function startTutorial(mounted: MountedTree): Promise<void> {
   await press(findByTestID(mounted.container, 'tutorial-start-button'));
   await flush();
@@ -251,22 +256,38 @@ describe('Classic tutorial entry', () => {
     }
   });
 
-  it('never shows the tutorial when Endless is entered', async () => {
+  it('shows the Endless tutorial to a new player who enters Endless first', async () => {
     const storage = new MemoryStorage();
     const mounted = await renderApp(storage);
 
     try {
-      const storedBeforeEndless = new Map(storage.values);
+      await enterEndless(mounted);
 
-      await press(findByTestID(mounted.container, 'mode-endless-card'));
-      await flush();
+      expect(findByTestID(mounted.container, 'tutorial-welcome')).toBeTruthy();
+      expect(textsIn(mounted.container)).toContain('Welcome to Endless Series');
+      expect(
+        findNode(mounted.container, (node) => node.props.testID === 'endless-game-screen'),
+      ).toBeNull();
+      expect(savedSettings(storage).classicTutorialCompleted).toBe(false);
+    } finally {
+      mounted.unmount();
+    }
+  });
+
+  it('goes straight to Endless when the tutorial was already completed', async () => {
+    const storage = new MemoryStorage({
+      [SETTINGS_KEY]: serializeSettings(settingsRecord({ classicTutorialCompleted: true })),
+    });
+    const mounted = await renderApp(storage);
+
+    try {
+      const storedBeforeEndless = new Map(storage.values);
+      await enterEndless(mounted);
 
       expect(findByTestID(mounted.container, 'endless-game-screen')).toBeTruthy();
       expect(
         findNode(mounted.container, (node) => node.props.testID === 'tutorial-welcome'),
       ).toBeNull();
-      expect(savedSettings(storage).classicTutorialCompleted).toBe(false);
-      // Endless data (and every other persisted value) is untouched by entry.
       expect(new Map(storage.values)).toEqual(storedBeforeEndless);
     } finally {
       mounted.unmount();
@@ -671,6 +692,80 @@ describe('Classic tutorial persistence and navigation', () => {
       expect(savedSettings(storage).classicTutorialCompleted).toBe(false);
     } finally {
       second.unmount();
+    }
+  });
+});
+
+describe('Endless tutorial navigation', () => {
+  it('marks completion on Skip, starts Endless, and is not shown again in Classic', async () => {
+    const storage = new MemoryStorage();
+    const mounted = await renderApp(storage);
+
+    try {
+      await enterEndless(mounted);
+      await press(findByTestID(mounted.container, 'tutorial-skip-button'));
+      await flush();
+
+      expect(findByTestID(mounted.container, 'endless-game-screen')).toBeTruthy();
+      expect(savedSettings(storage).classicTutorialCompleted).toBe(true);
+    } finally {
+      mounted.unmount();
+    }
+
+    const relaunched = await renderApp(storage);
+    try {
+      await enterClassic(relaunched);
+      expect(findByTestID(relaunched.container, 'level-progress-track')).toBeTruthy();
+      expect(
+        findNode(relaunched.container, (node) => node.props.testID === 'tutorial-welcome'),
+      ).toBeNull();
+    } finally {
+      relaunched.unmount();
+    }
+  });
+
+  it('starts Endless without marking completion when exited midway', async () => {
+    const storage = new MemoryStorage();
+    const mounted = await renderApp(storage);
+
+    try {
+      await enterEndless(mounted);
+      await startTutorial(mounted);
+      expect(textsIn(mounted.container)).toContain('Endless Series tutorial');
+
+      await press(findByTestID(mounted.container, 'tutorial-exit-button'));
+      await flush();
+
+      expect(findByTestID(mounted.container, 'endless-game-screen')).toBeTruthy();
+      expect(savedSettings(storage).classicTutorialCompleted).toBe(false);
+    } finally {
+      mounted.unmount();
+    }
+  });
+
+  it('explains the timer after five placements and continues to Endless', async () => {
+    const storage = new MemoryStorage();
+    const mounted = await renderApp(storage);
+
+    try {
+      await enterEndless(mounted);
+      await startTutorial(mounted);
+      const cellSize = boardCellSize(mounted, TUTORIAL_PUZZLE.width);
+      for (const rect of TUTORIAL_PUZZLE.solution) {
+        await placeRect(mounted, rect, cellSize);
+      }
+      await flush();
+
+      expect(findByTestID(mounted.container, 'tutorial-complete')).toBeTruthy();
+      expect(savedSettings(storage).classicTutorialCompleted).toBe(true);
+      expect(textsIn(mounted.container)).toContain('Start playing');
+
+      await press(findByTestID(mounted.container, 'tutorial-continue-button'));
+      await flush();
+
+      expect(findByTestID(mounted.container, 'endless-game-screen')).toBeTruthy();
+    } finally {
+      mounted.unmount();
     }
   });
 });

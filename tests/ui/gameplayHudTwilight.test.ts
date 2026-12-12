@@ -167,7 +167,7 @@ describe('Endless gameplay HUD', () => {
 
       const subtitle = exactText(
         mounted.container,
-        `Puzzle 1 · ${expectedRun.puzzle.id} · ${expectedRun.puzzle.width}×${expectedRun.puzzle.height}`,
+        `Puzzle 1 · ${expectedRun.puzzle.width}×${expectedRun.puzzle.height}`,
       );
       expect(styleOf(subtitle).color).toBe(twilightColors.textTertiary);
 

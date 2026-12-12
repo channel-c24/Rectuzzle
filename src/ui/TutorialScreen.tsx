@@ -27,16 +27,65 @@ interface TutorialScreenProps {
   readonly onSkip: () => void;
   /** Leaves without marking completion. */
   readonly onExit: () => void;
+  /**
+   * The mode the player picked. The board and steps are the same; only the
+   * welcome, completion and button texts name the mode that opens next.
+   */
+  readonly mode?: TutorialMode;
 }
+
+export type TutorialMode = 'classic' | 'endless';
+
+type ModeTextKey =
+  | 'welcome.title'
+  | 'welcome.body'
+  | 'startHint'
+  | 'skipHint'
+  | 'complete.body'
+  | 'goTo'
+  | 'goToHint'
+  | 'playing.title'
+  | 'exitHint';
+
+const MODE_TEXT_KEYS = {
+  classic: {
+    'welcome.title': 'tutorial.welcome.title',
+    'welcome.body': 'tutorial.welcome.body',
+    startHint: 'tutorial.startHint',
+    skipHint: 'tutorial.skipHint',
+    'complete.body': 'tutorial.complete.body',
+    goTo: 'tutorial.goToLevels',
+    goToHint: 'tutorial.goToLevelsHint',
+    'playing.title': 'tutorial.playing.title',
+    exitHint: 'tutorial.exitHint',
+  },
+  endless: {
+    'welcome.title': 'tutorial.endless.welcome.title',
+    'welcome.body': 'tutorial.endless.welcome.body',
+    startHint: 'tutorial.endless.startHint',
+    skipHint: 'tutorial.endless.skipHint',
+    'complete.body': 'tutorial.endless.complete.body',
+    goTo: 'tutorial.endless.goToGame',
+    goToHint: 'tutorial.endless.goToGameHint',
+    'playing.title': 'tutorial.endless.playing.title',
+    exitHint: 'tutorial.endless.exitHint',
+  },
+} as const satisfies Record<TutorialMode, Record<ModeTextKey, string>>;
 
 const SCREEN_HORIZONTAL_PADDING = scaled(32);
 const CHROME_HEIGHT = scaled(380);
 const MIN_BOARD_SIZE = 160;
 const MAX_BOARD_SIZE = scaled(460);
 
-export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenProps) {
+export function TutorialScreen({
+  onCompleted,
+  onSkip,
+  onExit,
+  mode = 'classic',
+}: TutorialScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
+  const modeText = (key: ModeTextKey) => t(MODE_TEXT_KEYS[mode][key]);
   const [started, setStarted] = useState(false);
   const [state, dispatch] = useReducer(gameReducer, TUTORIAL_PUZZLE, createInitialState);
   const haptics = useHapticFeedback();
@@ -120,18 +169,18 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
           testID="tutorial-welcome"
         >
           <Text accessibilityRole="header" style={styles.title}>
-            {t('tutorial.welcome.title')}
+            {modeText('welcome.title')}
           </Text>
-          <Text style={styles.body}>{t('tutorial.welcome.body')}</Text>
+          <Text style={styles.body}>{modeText('welcome.body')}</Text>
           <Button
-            accessibilityHint={t('tutorial.startHint')}
+            accessibilityHint={modeText('startHint')}
             label={t('tutorial.start')}
             onPress={() => setStarted(true)}
             style={styles.welcomeButton}
             testID="tutorial-start-button"
           />
           <Button
-            accessibilityHint={t('tutorial.skipHint')}
+            accessibilityHint={modeText('skipHint')}
             label={t('tutorial.skip')}
             onPress={onSkip}
             style={styles.welcomeButton}
@@ -155,10 +204,10 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
           <Text accessibilityRole="header" style={styles.title}>
             {t('tutorial.complete.title')}
           </Text>
-          <Text style={styles.body}>{t('tutorial.complete.body')}</Text>
+          <Text style={styles.body}>{modeText('complete.body')}</Text>
           <Button
-            accessibilityHint={t('tutorial.goToLevelsHint')}
-            label={t('tutorial.goToLevels')}
+            accessibilityHint={modeText('goToHint')}
+            label={modeText('goTo')}
             onPress={onExit}
             style={styles.welcomeButton}
             testID="tutorial-continue-button"
@@ -172,7 +221,7 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
     <View style={styles.screen} testID="tutorial-screen">
       <View style={styles.header} testID="tutorial-playing">
         <Text accessibilityRole="header" style={styles.title}>
-          {t('tutorial.playing.title')}
+          {modeText('playing.title')}
         </Text>
         <Text style={styles.step} testID="tutorial-step">
           {t('tutorial.step', { number: stage.number, total: stage.total })}
@@ -214,7 +263,7 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
 
       <View style={styles.actions}>
         <Button
-          accessibilityHint={t('tutorial.exitHint')}
+          accessibilityHint={modeText('exitHint')}
           label={t('tutorial.exit')}
           onPress={onExit}
           style={styles.actionButton}

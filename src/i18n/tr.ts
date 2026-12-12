@@ -63,7 +63,7 @@ export const tr = defineDictionary({
   'classic.solved': 'Çözüldü! Tüm hücreler kaplandı.',
 
   'endless.unavailable': 'Endless Series modu kullanılamıyor.',
-  'endless.puzzleMeta': 'Bulmaca {number} · {id} · {width}×{height}',
+  'endless.puzzleMeta': 'Bulmaca {number} · {width}×{height}',
   'endless.bestLabel': 'En iyi:',
   'endless.stat.time': 'Süre',
   'endless.stat.score': 'Puan',
@@ -131,6 +131,18 @@ export const tr = defineDictionary({
   'tutorial.shape.row': '{width}×1 satır',
   'tutorial.shape.strip': '1×{height} şerit',
   'tutorial.shape.rectangle': '{width}×{height} dikdörtgen',
+  'tutorial.endless.welcome.title': "Endless Series'e Hoş Geldin",
+  'tutorial.endless.welcome.body':
+    "Tek bir ipucunun etrafına dikdörtgen çiz. Alanı ipucu değerine eşit olmalı ve dikdörtgenler üst üste binemez. Önce 4×4'lük bir ısınma turu deneyelim. Burada süre yok.",
+  'tutorial.endless.startHint': "Endless Series'ten önce beş adımlı öğreticiyi başlatır.",
+  'tutorial.endless.skipHint': "Öğreticiyi tamamlandı olarak işaretler ve Endless Series'i başlatır.",
+  'tutorial.endless.complete.body':
+    "Beş dikdörtgenin tamamını yerleştirdin. Endless Series'te her bulmacanın bir süresi var: süre dolmadan çöz. Ne kadar hızlı çözersen o kadar çok puan kazanırsın.",
+  'tutorial.endless.goToGame': 'Oynamaya Başla',
+  'tutorial.endless.goToGameHint': "Öğreticiden çıkar ve Endless Series'i başlatır.",
+  'tutorial.endless.playing.title': 'Endless Series öğreticisi',
+  'tutorial.endless.exitHint':
+    "Tamamlamadan çıkar ve Endless Series'i başlatır. Öğretici bir sonraki girişinde yeniden çıkar.",
 
   'completion.title': 'Bölüm Tamamlandı!',
   'completion.nextLevel': 'Sonraki Bölüm',

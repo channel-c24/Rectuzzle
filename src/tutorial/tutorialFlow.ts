@@ -135,3 +135,16 @@ export function resolvePendingClassicEntry(
   }
   return loadStatus === 'loading' ? 'wait' : 'levels';
 }
+
+export type EndlessEntryDecision = 'tutorial' | 'endless';
+
+/**
+ * Resolves the Endless card press. The tutorial is shared with Classic, so a
+ * player who already finished or skipped it there goes straight to Endless.
+ * Anything short of a confirmed first run also goes straight to Endless.
+ */
+export function resolveEndlessEntry(
+  eligibility: ClassicTutorialEligibility,
+): EndlessEntryDecision {
+  return eligibility === 'eligible' ? 'tutorial' : 'endless';
+}
