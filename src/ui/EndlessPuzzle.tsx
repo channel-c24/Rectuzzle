@@ -112,6 +112,8 @@ function EndlessPuzzleSession({
     onEvent: (event, next) => {
       if (event.kind === 'accepted' && !next.won) {
         sound.placement();
+      } else if (event.kind === 'rejected') {
+        sound.rejected();
       }
     },
   });

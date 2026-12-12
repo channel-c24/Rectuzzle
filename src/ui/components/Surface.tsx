@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { radii, shadows, spacing, twilightColors } from '../theme';
+import { useTapHandler } from '../uiSounds';
 
 export interface SurfaceProps {
   readonly children: ReactNode;
@@ -43,6 +44,7 @@ export function Surface({
   style,
   testID,
 }: SurfaceProps) {
+  const handlePress = useTapHandler(onPress);
   const baseStyle: StyleProp<ViewStyle> = [
     styles.surface,
     { padding, borderRadius: radius },
@@ -64,7 +66,7 @@ export function Surface({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={handlePress}
       testID={testID}
       style={({ pressed }) => [
         baseStyle,

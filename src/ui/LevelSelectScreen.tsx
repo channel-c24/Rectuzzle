@@ -21,6 +21,7 @@ import { StarRating as StarRatingView } from './components/StarRating';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, twilightColors, typography } from './theme';
 import { scaled } from './tabletScale';
+import { useUiSounds } from './uiSounds';
 
 interface LevelSelectScreenProps {
   readonly levels: readonly Puzzle[];
@@ -364,6 +365,7 @@ export function LevelSelectScreen({
   onBackToModes,
 }: LevelSelectScreenProps) {
   const { t } = useTranslation();
+  const { tap } = useUiSounds();
   const completed = useMemo(() => new Set(completedIndices), [completedIndices]);
   const { width, height } = useWindowDimensions();
   const tileSize = levelGridTileSize(
@@ -501,6 +503,7 @@ export function LevelSelectScreen({
                 disabled={!isUnlocked}
                 onPress={() => {
                   if (isUnlocked) {
+                    tap();
                     onSelectLevel(index);
                   }
                 }}

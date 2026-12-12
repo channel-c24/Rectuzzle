@@ -61,6 +61,7 @@ import { quitResultIntroTiming } from './endlessQuitTransition';
 import { ScreenIntro } from './ScreenIntro';
 import { spacing, twilightColors, typography } from './theme';
 import { scaled } from './tabletScale';
+import { useUiSounds } from './uiSounds';
 
 interface EndlessScreenProps {
   readonly onExitToModes: () => void;
@@ -279,6 +280,9 @@ export function EndlessScreen({
   const suspensionEnabledRef = useRef(true);
   const homeNavigationRef = useRef(false);
   const runRef = useRef(run);
+  const uiSounds = useUiSounds();
+  const uiSoundsRef = useRef(uiSounds);
+  uiSoundsRef.current = uiSounds;
   const sessionIdRef = useRef(0);
   const lastFinalizedSessionIdRef = useRef(-1);
   const mountedRef = useRef(true);
@@ -372,6 +376,13 @@ export function EndlessScreen({
       const next = endlessReducer(current, action);
       runRef.current = next;
       setRun(next);
+      if (
+        current.phase === 'playing' &&
+        next.phase === 'finished' &&
+        next.endReason === 'timeout'
+      ) {
+        uiSoundsRef.current.timeUp();
+      }
       return next;
     } catch {
       runRef.current = null;

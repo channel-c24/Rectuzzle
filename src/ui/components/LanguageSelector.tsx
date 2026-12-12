@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation, type AppLanguage, type TranslationKey } from '../../i18n';
 import { radii, spacing, twilightColors, typography } from '../theme';
 import { scaled } from '../tabletScale';
+import { useUiSounds } from '../uiSounds';
 
 export interface LanguageSelectorProps {
   readonly value: AppLanguage | null;
@@ -36,6 +37,7 @@ export function LanguageSelector({
   disabled = false,
 }: LanguageSelectorProps) {
   const { t } = useTranslation();
+  const { tap } = useUiSounds();
 
   return (
     <View
@@ -53,7 +55,10 @@ export function LanguageSelector({
             accessibilityRole="radio"
             accessibilityState={{ checked, disabled }}
             disabled={disabled}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              tap();
+              onChange(option.value);
+            }}
             style={({ pressed }) => [
               styles.option,
               checked ? styles.optionChecked : styles.optionUnchecked,

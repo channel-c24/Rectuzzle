@@ -7,6 +7,7 @@ import classicCompletionSound from '../../assets/sounds/confirmation_001.wav';
 import endlessCompletionSound from '../../assets/sounds/confirmation_003.wav';
 import placementSound from '../../assets/sounds/drop_001.wav';
 import removalSound from '../../assets/sounds/minimize_002.wav';
+import rejectedSound from '../../assets/sounds/rectuzzle_reject.wav';
 
 /**
  * Approved starting volumes. They are intentionally quiet: these are short UI
@@ -17,6 +18,7 @@ export const SOUND_VOLUMES = {
   removal: 0.3,
   classicCompletion: 0.55,
   endlessCompletion: 0.45,
+  rejected: 0.35,
 } as const;
 
 /**
@@ -43,6 +45,7 @@ export interface SoundPlayers {
   readonly removal: SoundPlayer;
   readonly classicCompletion: SoundPlayer;
   readonly endlessCompletion: SoundPlayer;
+  readonly rejected: SoundPlayer;
 }
 
 export interface SoundFeedback {
@@ -50,6 +53,8 @@ export interface SoundFeedback {
   readonly removal: () => void;
   readonly classicCompletion: () => void;
   readonly endlessCompletion: () => void;
+  /** A rejected (invalid) rectangle placement. */
+  readonly rejected: () => void;
   /** Pauses and rewinds every player, permanently invalidating pending plays. */
   readonly stop: () => void;
 }
@@ -64,6 +69,7 @@ const SOUND_KINDS = [
   'removal',
   'classicCompletion',
   'endlessCompletion',
+  'rejected',
 ] as const;
 
 type SoundKind = (typeof SOUND_KINDS)[number];
@@ -77,7 +83,7 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 }
 
 /**
- * Builds the sound-effect API over four fixed, reusable players.
+ * Builds the sound-effect API over fixed, reusable players.
  *
  * Correctness details that matter here:
  * - `isEnabled` is read at call time and again after the asynchronous
@@ -103,6 +109,7 @@ export function createSoundFeedback(
     removal: 0,
     classicCompletion: 0,
     endlessCompletion: 0,
+    rejected: 0,
   };
 
   // `stop` bumps this epoch as well as the per-player tokens, so even a caller
@@ -218,6 +225,7 @@ export function createSoundFeedback(
     removal: () => trigger('removal'),
     classicCompletion: () => trigger('classicCompletion'),
     endlessCompletion: () => trigger('endlessCompletion'),
+    rejected: () => trigger('rejected'),
     stop,
   };
 }
@@ -272,6 +280,7 @@ export function useSoundFeedback(): SoundFeedback {
   const endlessCompletionPlayer = useAudioPlayer(
     AUDIO_FEATURE.enabled ? endlessCompletionSound : null,
   );
+  const rejectedPlayer = useAudioPlayer(AUDIO_FEATURE.enabled ? rejectedSound : null);
 
   // Seeded from the render value; the subscription's immediate callback then
   // synchronizes the gate with the authoritative settings ref.
@@ -285,6 +294,7 @@ export function useSoundFeedback(): SoundFeedback {
         removal: removalPlayer,
         classicCompletion: classicCompletionPlayer,
         endlessCompletion: endlessCompletionPlayer,
+        rejected: rejectedPlayer,
       },
       {
         isEnabled: () => gate.enabled,

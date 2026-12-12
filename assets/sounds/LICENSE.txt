@@ -51,3 +51,20 @@ during the original encoding.
 
 Only the four listed sound files are included in this repository. The rest of
 the official pack is not redistributed here.
+
+
+Original Rectuzzle sounds (added 2026-12-12)
+============================================
+
+    assets/sounds/rectuzzle_tap.wav      button / tile tap
+    assets/sounds/rectuzzle_reject.wav   rejected (invalid) rectangle
+    assets/sounds/rectuzzle_timeup.wav   Endless timer ran out
+
+These three files are original work created for Rectuzzle. They were
+synthesized from scratch by scripts/generate-sounds.mjs using only sine and
+triangle oscillators with simple envelopes. No recordings, samples, sound
+libraries or third-party audio were used, so no outside license applies. They
+are covered by the project's LICENSE (all rights reserved, Can Pekcan).
+Re-create them at any time with:
+
+    node scripts/generate-sounds.mjs

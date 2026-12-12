@@ -7,6 +7,7 @@ import { PUZZLES } from './src/data';
 import { useTranslation } from './src/i18n';
 import { LanguageBridge } from './src/settings/LanguageBridge';
 import { SettingsProvider, useSettings } from './src/settings/SettingsProvider';
+import { UiSoundProvider } from './src/ui/uiSounds';
 import { isLevelUnlocked } from './src/state/progress';
 import { resetGameProgress } from './src/state/resetGameProgress';
 import type { StarRating } from './src/state/starRating';
@@ -237,7 +238,9 @@ export function AppRoot({ storage = asyncStorageAdapter }: AppRootProps) {
   return (
     <SettingsProvider storage={storage}>
       <LanguageBridge>
-        <AppShell storage={storage} />
+        <UiSoundProvider>
+          <AppShell storage={storage} />
+        </UiSoundProvider>
       </LanguageBridge>
     </SettingsProvider>
   );

@@ -204,7 +204,7 @@ describe('Classic placement and completion', () => {
     }
   });
 
-  it('stays completely silent for a rejected placement', async () => {
+  it('plays only the rejection sound for a rejected placement', async () => {
     const mounted = await renderTree(
       React.createElement(GameScreen, {
         puzzle: DEFAULT_PUZZLE,
@@ -220,9 +220,10 @@ describe('Classic placement and completion', () => {
       await placeRect(mounted, INVALID, cellSize);
       await flush();
 
-      for (const player of audioMock.players) {
-        expect(player.play).not.toHaveBeenCalled();
-      }
+      // Players are created in order: placement, removal, classic, endless, rejected.
+      audioMock.players.forEach((player, index) => {
+        expect(player.play).toHaveBeenCalledTimes(index === 4 ? 1 : 0);
+      });
     } finally {
       mounted.unmount();
     }

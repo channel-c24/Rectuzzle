@@ -60,7 +60,7 @@ function makePlayer() {
 type TestSite = ReturnType<typeof makePlayer>;
 
 function createPlayers(): Record<
-  'placement' | 'removal' | 'classicCompletion' | 'endlessCompletion',
+  'placement' | 'removal' | 'classicCompletion' | 'endlessCompletion' | 'rejected',
   TestSite
 > {
   return {
@@ -68,6 +68,7 @@ function createPlayers(): Record<
     removal: makePlayer(),
     classicCompletion: makePlayer(),
     endlessCompletion: makePlayer(),
+    rejected: makePlayer(),
   };
 }
 
@@ -164,7 +165,7 @@ beforeEach(() => {
 });
 
 describe('event mapping and initial volumes', () => {
-  it('uses the four approved starting volumes', () => {
+  it('uses the approved starting volumes', () => {
     const players = createPlayers();
     createSoundFeedback(players);
 
@@ -173,7 +174,9 @@ describe('event mapping and initial volumes', () => {
       removal: 0.3,
       classicCompletion: 0.55,
       endlessCompletion: 0.45,
+      rejected: 0.35,
     });
+    expect(players.rejected.volume).toBe(0.35);
     expect(players.placement.volume).toBe(0.35);
     expect(players.removal.volume).toBe(0.3);
     expect(players.classicCompletion.volume).toBe(0.55);
@@ -677,8 +680,10 @@ describe('settings integration', () => {
 
     try {
       expect(handle.api!.settings.soundEnabled).toBe(true);
-      expect(audioMock.players).toHaveLength(4);
-      expect(audioMock.players.map((player) => player.volume)).toEqual([0.35, 0.3, 0.55, 0.45]);
+      expect(audioMock.players).toHaveLength(5);
+      expect(audioMock.players.map((player) => player.volume)).toEqual([
+        0.35, 0.3, 0.55, 0.45, 0.35,
+      ]);
 
       for (let event = 0; event < 5; event += 1) {
         handle.sound!.placement();
@@ -686,7 +691,7 @@ describe('settings integration', () => {
       }
       await flush();
 
-      expect(audioMock.players).toHaveLength(4);
+      expect(audioMock.players).toHaveLength(5);
     } finally {
       mounted.unmount();
     }
@@ -946,7 +951,7 @@ describe('settings integration', () => {
 
     mounted.unmount();
 
-    expect(players).toHaveLength(4);
+    expect(players).toHaveLength(5);
     for (const player of players) {
       expect(player.remove).toHaveBeenCalledTimes(1);
     }
@@ -1006,6 +1011,7 @@ function fakeFeedback() {
     removal: jest.fn(),
     classicCompletion: jest.fn(),
     endlessCompletion: jest.fn(),
+    rejected: jest.fn(),
     stop: jest.fn(),
   };
 }

@@ -9,6 +9,7 @@ import {
 
 import { radii, spacing, twilightColors, typography } from '../theme';
 import { scaled } from '../tabletScale';
+import { useTapHandler } from '../uiSounds';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
@@ -95,6 +96,7 @@ export function Button({
   style,
   testID,
 }: ButtonProps) {
+  const handlePress = useTapHandler(onPress);
   return (
     <Pressable
       accessibilityRole="button"
@@ -102,7 +104,7 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={handlePress}
       testID={testID}
       style={({ pressed }) => [
         styles.base,

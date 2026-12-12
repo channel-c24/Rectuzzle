@@ -8,6 +8,7 @@ import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, twilightColors, typography } from './theme';
 import { scaled } from './tabletScale';
+import { useTapHandler } from './uiSounds';
 
 interface ModeSelectScreenProps {
   readonly onSelectClassic: () => void;
@@ -98,6 +99,7 @@ export function ModeSelectScreen({
   onOpenSettings,
 }: ModeSelectScreenProps) {
   const { t } = useTranslation();
+  const handleOpenSettings = useTapHandler(onOpenSettings);
 
   return (
     <View style={styles.screen}>
@@ -109,7 +111,7 @@ export function ModeSelectScreen({
             accessibilityRole="button"
             accessibilityState={{ disabled: false }}
             hitSlop={spacing.sm}
-            onPress={onOpenSettings}
+            onPress={handleOpenSettings}
             style={({ pressed }) => [
               styles.settingsButton,
               pressed ? styles.settingsButtonPressed : null,

@@ -19,6 +19,7 @@ import { AppState } from 'react-native';
 import type { RewardedAdController, RewardedOutcome } from '../../src/ads';
 import type { KeyValueStorage } from '../../src/storage/keyValue';
 import { EndlessScreen } from '../../src/ui/EndlessScreen';
+import { UiSoundContext } from '../../src/ui/uiSounds';
 import {
   findByTestID,
   findNode,
@@ -115,6 +116,36 @@ async function renderAndTimeOut(ad: FakeRewardedAd | null) {
   await advance(20 * 60 * 1000);
   return { mounted, firstMeta };
 }
+
+describe('Endless Time’s Up sound', () => {
+  it('plays the time-up sound once when the timer runs out, not on quit', async () => {
+    const sounds = { tap: jest.fn(), timeUp: jest.fn() };
+    const mounted = await renderTree(
+      React.createElement(
+        UiSoundContext.Provider,
+        { value: sounds },
+        React.createElement(EndlessScreen, {
+          onExitToModes: jest.fn(),
+          storage: new MemoryStorage(),
+          rewardedAd: null,
+        }),
+      ),
+    );
+    try {
+      await flush();
+      expect(sounds.timeUp).not.toHaveBeenCalled();
+
+      await advance(20 * 60 * 1000);
+      expect(has(mounted, 'endless-result-screen')).toBe(true);
+      expect(sounds.timeUp).toHaveBeenCalledTimes(1);
+
+      await advance(5_000);
+      expect(sounds.timeUp).toHaveBeenCalledTimes(1);
+    } finally {
+      mounted.unmount();
+    }
+  });
+});
 
 describe('Endless Time’s Up continue button', () => {
   it('shows Continue with an ad badge, and a reward opens the next puzzle', async () => {

@@ -45,6 +45,8 @@ export function TutorialScreen({ onCompleted, onSkip, onExit }: TutorialScreenPr
       // ordinary placement feedback and never the Classic completion cue.
       if (event.kind === 'accepted') {
         sound.placement();
+      } else if (event.kind === 'rejected') {
+        sound.rejected();
       }
     },
   });
