@@ -126,6 +126,18 @@ export const en = {
   'tutorial.shape.row': '{width}×1 row',
   'tutorial.shape.strip': '1×{height} strip',
   'tutorial.shape.rectangle': '{width}×{height} rectangle',
+  'tutorial.endless.welcome.title': 'Welcome to Endless Series',
+  'tutorial.endless.welcome.body':
+    "Draw a rectangle around one clue. Its area must equal the clue, and rectangles cannot overlap. Let's try a 4×4 warm-up first. There is no timer here.",
+  'tutorial.endless.startHint': 'Starts the five-step tutorial before Endless Series.',
+  'tutorial.endless.skipHint': 'Marks the tutorial complete and starts Endless Series.',
+  'tutorial.endless.complete.body':
+    'You placed all five rectangles. In Endless Series every puzzle has a timer: solve it before time runs out. The faster you solve, the more points you earn.',
+  'tutorial.endless.goToGame': 'Start playing',
+  'tutorial.endless.goToGameHint': 'Leaves the tutorial and starts Endless Series.',
+  'tutorial.endless.playing.title': 'Endless Series tutorial',
+  'tutorial.endless.exitHint':
+    'Leaves without completing and starts Endless Series. The tutorial will appear again next time.',
 
   'completion.title': 'Level Complete!',
   'completion.nextLevel': 'Next Level',

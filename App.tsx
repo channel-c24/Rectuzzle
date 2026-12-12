@@ -14,14 +14,18 @@ import { UNLOCK_ALL_LEVELS } from './src/devFlags';
 import { useClassicProgress, type ClassicProgressApi } from './src/state/useClassicProgress';
 import type { KeyValueStorage } from './src/storage/keyValue';
 import { asyncStorageAdapter } from './src/storage/asyncStorageAdapter';
-import { resolveClassicEntry, resolvePendingClassicEntry } from './src/tutorial/tutorialFlow';
+import {
+  resolveClassicEntry,
+  resolveEndlessEntry,
+  resolvePendingClassicEntry,
+} from './src/tutorial/tutorialFlow';
 import { EndlessScreen } from './src/ui/EndlessScreen';
 import { GameScreen } from './src/ui/GameScreen';
 import { LevelSelectScreen } from './src/ui/LevelSelectScreen';
 import { ModeSelectScreen } from './src/ui/ModeSelectScreen';
 import { ScreenIntro } from './src/ui/ScreenIntro';
 import { SettingsScreen } from './src/ui/SettingsScreen';
-import { TutorialScreen } from './src/ui/TutorialScreen';
+import { TutorialScreen, type TutorialMode } from './src/ui/TutorialScreen';
 import { Button } from './src/ui/components/Button';
 import { LEVEL_INTRO_MS, modeIntroTiming } from './src/ui/screenTransitions';
 import { spacing, typography, type ThemeColors } from './src/ui/theme';
@@ -51,12 +55,17 @@ export function AppNavigator({
   const [screen, setScreen] = useState<Screen>('modes');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [modesVisitCount, setModesVisitCount] = useState(0);
+  // Which mode opens after the first-run tutorial. Both modes share one
+  // completion flag, so the tutorial appears only once, whichever mode the
+  // player opens first.
+  const [tutorialMode, setTutorialMode] = useState<TutorialMode>('classic');
 
   const selectedPuzzle = PUZZLES[selectedIndex] ?? PUZZLES[0]!;
 
   const handleSelectClassic = useCallback(() => {
     const destination = resolveClassicEntry(tutorialEligibility);
     if (destination === 'tutorial') {
+      setTutorialMode('classic');
       setScreen('tutorial');
     } else if (destination === 'levels') {
       setScreen('levels');
@@ -72,6 +81,7 @@ export function AppNavigator({
 
     const destination = resolvePendingClassicEntry(tutorialEligibility, loadStatus);
     if (destination === 'tutorial') {
+      setTutorialMode('classic');
       setScreen('tutorial');
     } else if (destination === 'levels') {
       setScreen('levels');
@@ -79,8 +89,16 @@ export function AppNavigator({
   }, [loadStatus, screen, tutorialEligibility]);
 
   const handleSelectEndless = useCallback(() => {
+    // Only a confirmed first run shows the tutorial. An unresolved settings
+    // read goes straight to Endless rather than risk showing it to an
+    // existing player.
+    if (resolveEndlessEntry(tutorialEligibility) === 'tutorial') {
+      setTutorialMode('endless');
+      setScreen('tutorial');
+      return;
+    }
     setScreen('endless');
-  }, []);
+  }, [tutorialEligibility]);
 
   const handleOpenSettings = useCallback(() => {
     setScreen('settings');
@@ -110,14 +128,16 @@ export function AppNavigator({
     completeClassicTutorial();
   }, [completeClassicTutorial]);
 
+  const tutorialDestination: Screen = tutorialMode === 'endless' ? 'endless' : 'levels';
+
   const handleTutorialSkipped = useCallback(() => {
     completeClassicTutorial();
-    setScreen('levels');
-  }, [completeClassicTutorial]);
+    setScreen(tutorialDestination);
+  }, [completeClassicTutorial, tutorialDestination]);
 
   const handleTutorialExit = useCallback(() => {
-    setScreen('levels');
-  }, []);
+    setScreen(tutorialDestination);
+  }, [tutorialDestination]);
 
   const hasNextLevel = selectedIndex < PUZZLES.length - 1;
 
@@ -182,6 +202,7 @@ export function AppNavigator({
       content = (
         <ScreenIntro key="tutorial" durationMs={LEVEL_INTRO_MS} initialScale={1}>
           <TutorialScreen
+            mode={tutorialMode}
             onCompleted={handleTutorialCompleted}
             onExit={handleTutorialExit}
             onSkip={handleTutorialSkipped}
