@@ -9,6 +9,8 @@ export function initializeAds(): Promise<boolean> {
 
 export const createRewardedAd: RewardedAdFactory = () => null;
 
+export const createInterstitialAd: RewardedAdFactory = () => null;
+
 export function isAdPrivacyOptionsRequired(): Promise<boolean> {
   return Promise.resolve(false);
 }

@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import mobileAds, {
   AdEventType,
   AdsConsent,
+  InterstitialAd,
   MaxAdContentRating,
   RewardedAd,
   RewardedAdEventType,
@@ -9,7 +10,7 @@ import mobileAds, {
 } from 'react-native-google-mobile-ads';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 
-import { PRODUCTION_REWARDED_AD_UNIT_IDS } from './adConfig';
+import { PRODUCTION_INTERSTITIAL_AD_UNIT_IDS, PRODUCTION_REWARDED_AD_UNIT_IDS } from './adConfig';
 import type { RewardedAdEvent, RewardedAdFactory, RewardedAdHandle } from './rewardedController';
 
 export const ADS_SUPPORTED = true;
@@ -20,6 +21,14 @@ function rewardedAdUnitId(): string {
       ? PRODUCTION_REWARDED_AD_UNIT_IDS.ios
       : PRODUCTION_REWARDED_AD_UNIT_IDS.android;
   return __DEV__ || production === null ? TestIds.REWARDED : production;
+}
+
+function interstitialAdUnitId(): string {
+  const production =
+    Platform.OS === 'ios'
+      ? PRODUCTION_INTERSTITIAL_AD_UNIT_IDS.ios
+      : PRODUCTION_INTERSTITIAL_AD_UNIT_IDS.android;
+  return __DEV__ || production === null ? TestIds.INTERSTITIAL : production;
 }
 
 let initialization: Promise<boolean> | null = null;
@@ -107,6 +116,33 @@ export const createRewardedAd: RewardedAdFactory = () => {
     on: (event, listener) =>
       // The listener ignores the payload, so the cast is only about typing.
       ad.addAdEventListener(EVENT_TYPES[event] as never, listener as never),
+    destroy: () => ad.destroy(),
+  };
+  return handle;
+};
+
+const INTERSTITIAL_EVENT_TYPES: Partial<Record<RewardedAdEvent, AdEventType>> = {
+  loaded: AdEventType.LOADED,
+  closed: AdEventType.CLOSED,
+  error: AdEventType.ERROR,
+};
+
+/**
+ * Interstitial ads fit the same controller as rewarded ones: they simply
+ * never send an `earned` event, so a shown ad always ends as `'dismissed'`.
+ */
+export const createInterstitialAd: RewardedAdFactory = () => {
+  const ad = InterstitialAd.createForAdRequest(interstitialAdUnitId());
+  const handle: RewardedAdHandle = {
+    load: () => ad.load(),
+    show: () => ad.show(),
+    on: (event, listener) => {
+      const type = INTERSTITIAL_EVENT_TYPES[event];
+      if (type === undefined) {
+        return () => {};
+      }
+      return ad.addAdEventListener(type as never, listener as never);
+    },
     destroy: () => ad.destroy(),
   };
   return handle;
