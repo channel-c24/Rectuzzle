@@ -20,6 +20,12 @@ export const en = {
   'app.name': 'Rectuzzle',
   'app.loadingClassic': 'Loading Classic…',
   'game.levelTitle': 'Level {number}',
+  'game.skip': 'Skip Level',
+  'game.skipA11y': 'Skip this level by watching an ad',
+  'game.skipHint': 'Watch a short ad to complete this level with one star.',
+  'game.skipLoading': 'Loading ad…',
+  'game.skipUnavailable': 'Ad isn\u2019t ready right now. Try again.',
+  'game.skipDismissed': 'Watch the whole ad to skip this level.',
   'brand.subtitle': 'Rectangle Puzzle',
 
   'mode.title': 'Choose a mode',

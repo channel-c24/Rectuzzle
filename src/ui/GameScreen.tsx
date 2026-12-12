@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { ADS_SUPPORTED, skipLevelRewardedAd, type RewardedAdController } from '../ads';
 import type { Coord, Puzzle } from '../domain/types';
 import { containsCell } from '../domain/rules';
 import { useTranslation } from '../i18n';
 import { createInitialState, gameReducer } from '../state/gameReducer';
 import { starsForRemovals, type StarRating } from '../state/starRating';
 import { Board } from './Board';
+import { AdBadge } from './components/AdBadge';
 import { Button } from './components/Button';
 import { GameStatusRow } from './components/GameStatusRow';
 import { StarRating as StarRatingView } from './components/StarRating';
@@ -28,10 +30,22 @@ interface GameScreenProps {
   readonly isEndless?: boolean;
   /** 1-based Classic level number shown above the board. */
   readonly levelNumber?: number;
+  /**
+   * Rewarded ad behind the Classic "Skip Level" button. `null` hides the
+   * button. Tests inject a fake controller.
+   */
+  readonly rewardedAd?: RewardedAdController | null;
 }
+
+type SkipAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
+
+/** A level skipped with a rewarded ad always counts as a one-star completion. */
+const SKIPPED_LEVEL_STARS: StarRating = 1;
 
 const SCREEN_HORIZONTAL_PADDING = scaled(32);
 const CHROME_HEIGHT = scaled(300);
+// Extra vertical room taken by the Skip Level button and its status line.
+const SKIP_CHROME_HEIGHT = scaled(72);
 const MIN_BOARD_SIZE = 160;
 const MAX_BOARD_SIZE = scaled(460);
 
@@ -48,6 +62,7 @@ export function GameScreen({
   onNextLevel,
   isEndless = false,
   levelNumber,
+  rewardedAd = ADS_SUPPORTED ? skipLevelRewardedAd : null,
 }: GameScreenProps) {
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, puzzle, createInitialState);
@@ -67,10 +82,37 @@ export function GameScreen({
   // Restart penalties increase `removalCount` but not `audibleRemovalCount`,
   // so a restart is scored and haptically counted without playing removal audio.
   useRemovalCountSound(state.audibleRemovalCount, sound);
+  const [skipped, setSkipped] = useState(false);
+  const [skipAdStatus, setSkipAdStatus] = useState<SkipAdStatus>('idle');
+  const skipInFlightRef = useRef(false);
+  const mountedRef = useRef(true);
+  const wonRef = useRef(state.won);
+  wonRef.current = state.won;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // The button stays in place after the level ends so the board does not
+  // jump behind the completion card; it is only disabled then.
+  const showSkip = !isEndless && rewardedAd !== null;
+  const canOfferSkip = showSkip && !state.won && !skipped;
+
+  // Warm up an ad while the level is being played, so pressing Skip Level
+  // usually shows the ad without a loading wait.
+  useEffect(() => {
+    if (canOfferSkip && rewardedAd !== null) {
+      rewardedAd.preload();
+    }
+  }, [canOfferSkip, rewardedAd]);
+
   const { width, height } = useWindowDimensions();
+  const chromeHeight = CHROME_HEIGHT + (showSkip ? SKIP_CHROME_HEIGHT : 0);
   const boardSize = Math.max(
     MIN_BOARD_SIZE,
-    Math.min(width - SCREEN_HORIZONTAL_PADDING, height - CHROME_HEIGHT, MAX_BOARD_SIZE),
+    Math.min(width - SCREEN_HORIZONTAL_PADDING, height - chromeHeight, MAX_BOARD_SIZE),
   );
 
   const lastReportedRef = useRef<string | null>(null);
@@ -140,6 +182,44 @@ export function GameScreen({
     [isEndless, state.placed, dispatch, setRemovalEffect],
   );
 
+  const handleSkipWithAd = useCallback(() => {
+    if (rewardedAd === null || skipInFlightRef.current || wonRef.current) {
+      return;
+    }
+    skipInFlightRef.current = true;
+    setSkipAdStatus('loading');
+
+    rewardedAd.show().then(
+      (outcome) => {
+        skipInFlightRef.current = false;
+        if (!mountedRef.current) {
+          return;
+        }
+        if (outcome !== 'rewarded') {
+          setSkipAdStatus(outcome === 'dismissed' ? 'dismissed' : 'unavailable');
+          return;
+        }
+        setSkipAdStatus('idle');
+        // Solving the board while the ad loaded already completed the level.
+        if (wonRef.current) {
+          return;
+        }
+        setRemovalEffect(null);
+        setSkipped(true);
+        sound.classicCompletion();
+        // Progress keeps the best rating, so a level that already has more
+        // stars never drops to one.
+        onSolved(puzzle.id, SKIPPED_LEVEL_STARS);
+      },
+      () => {
+        skipInFlightRef.current = false;
+        if (mountedRef.current) {
+          setSkipAdStatus('unavailable');
+        }
+      },
+    );
+  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound]);
+
   const handleRestart = useCallback(() => {
     // Invalidate any in-flight removal before the board resets. The completion
     // callback checks the ref at call time, so it becomes a no-op and cannot
@@ -176,7 +256,7 @@ export function GameScreen({
         onPlacementEffectFinished={placementFeedback.removeEffect}
         removalEffect={removalEffect}
         onRemovalEffectFinished={handleRemovalEffectFinished}
-        interactionDisabled={removalEffect !== null}
+        interactionDisabled={removalEffect !== null || skipped || skipAdStatus === 'loading'}
         onPlaceRect={(rect) => {
           placementFeedback.registerAttempt(rect);
           dispatch({ type: 'placeRect', rect });
@@ -201,10 +281,35 @@ export function GameScreen({
         />
       </View>
 
+      {showSkip ? (
+        <View style={styles.skipGroup}>
+          <Button
+            label={skipAdStatus === 'loading' ? t('game.skipLoading') : t('game.skip')}
+            onPress={handleSkipWithAd}
+            disabled={!canOfferSkip || skipAdStatus === 'loading'}
+            variant="ghost"
+            accessibilityLabel={t('game.skipA11y')}
+            accessibilityHint={t('game.skipHint')}
+            leadingIcon={<AdBadge testID="classic-skip-ad-badge" />}
+            style={styles.skipButton}
+            testID="classic-skip-button"
+          />
+          {skipAdStatus === 'unavailable' || skipAdStatus === 'dismissed' ? (
+            <Text
+              style={styles.skipError}
+              accessibilityLiveRegion="polite"
+              testID="classic-skip-ad-error"
+            >
+              {t(skipAdStatus === 'dismissed' ? 'game.skipDismissed' : 'game.skipUnavailable')}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
       <CompletionModal
-        visible={state.won}
+        visible={state.won || skipped}
         hasNextLevel={hasNextLevel}
-        stars={isEndless ? null : stars}
+        stars={isEndless ? null : skipped ? SKIPPED_LEVEL_STARS : stars}
         onNextLevel={onNextLevel}
         onLevels={onExit}
       />
@@ -250,5 +355,19 @@ const styles = StyleSheet.create({
   actionButton: {
     minHeight: scaled(44),
     paddingHorizontal: spacing.xxl,
+  },
+  skipGroup: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: -spacing.sm,
+  },
+  skipButton: {
+    minHeight: scaled(40),
+    paddingHorizontal: spacing.xl,
+  },
+  skipError: {
+    ...typography.caption,
+    color: twilightColors.error,
+    textAlign: 'center',
   },
 });

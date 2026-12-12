@@ -14,6 +14,7 @@ import {
 } from './endlessQuitTransition';
 import type { BestLoadStatus, RunSaveStatus } from './endlessResultState';
 import { StaggerGroup } from './StaggerGroup';
+import { AdBadge } from './components/AdBadge';
 import { spacing, twilightColors, typography } from './theme';
 import { scaled } from './tabletScale';
 
@@ -151,7 +152,7 @@ export function EndlessResultScreen({
               variant="primary"
               accessibilityLabel={t('endless.result.continueA11y')}
               accessibilityHint={t('endless.result.continueHint')}
-              leadingIcon={<AdBadge />}
+              leadingIcon={<AdBadge testID="endless-result-ad-badge" />}
               style={styles.actionButton}
               testID="endless-result-continue"
             />
@@ -188,24 +189,6 @@ export function EndlessResultScreen({
           testID="endless-result-modes"
         />
       </RevealGroup>
-    </View>
-  );
-}
-
-/**
- * Small video-ad emblem (a play mark in a dark pill) that marks the Continue
- * button as ad-supported without any wording. Screen readers get the
- * button's own "Continue by watching an ad" label instead.
- */
-function AdBadge() {
-  return (
-    <View
-      style={styles.adBadge}
-      testID="endless-result-ad-badge"
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-    >
-      <Text style={styles.adBadgeIcon}>▶</Text>
     </View>
   );
 }
@@ -318,18 +301,5 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: twilightColors.textTertiary,
     textAlign: 'center',
-  },
-  adBadge: {
-    width: scaled(26),
-    height: scaled(20),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: scaled(6),
-    backgroundColor: '#141024',
-  },
-  adBadgeIcon: {
-    color: '#FFC53D',
-    fontSize: scaled(11),
-    lineHeight: scaled(14),
   },
 });
