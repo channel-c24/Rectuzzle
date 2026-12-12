@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { ADS_SUPPORTED, skipLevelRewardedAd, type RewardedAdController } from '../ads';
+import {
+  ADS_SUPPORTED,
+  levelInterstitialAd,
+  levelInterstitialPacer,
+  skipLevelRewardedAd,
+  type InterstitialPacer,
+  type RewardedAdController,
+} from '../ads';
 import type { Coord, Puzzle } from '../domain/types';
 import { containsCell } from '../domain/rules';
 import { useTranslation } from '../i18n';
@@ -35,6 +42,12 @@ interface GameScreenProps {
    * button. Tests inject a fake controller.
    */
   readonly rewardedAd?: RewardedAdController | null;
+  /**
+   * Interstitial ad shown before the completion card after every few solved
+   * Classic levels. `null` turns it off. Tests inject fakes for both.
+   */
+  readonly interstitialAd?: RewardedAdController | null;
+  readonly interstitialPacer?: InterstitialPacer;
 }
 
 type SkipAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
@@ -63,6 +76,8 @@ export function GameScreen({
   isEndless = false,
   levelNumber,
   rewardedAd = ADS_SUPPORTED ? skipLevelRewardedAd : null,
+  interstitialAd = ADS_SUPPORTED ? levelInterstitialAd : null,
+  interstitialPacer = levelInterstitialPacer,
 }: GameScreenProps) {
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, puzzle, createInitialState);
@@ -108,6 +123,19 @@ export function GameScreen({
     }
   }, [canOfferSkip, rewardedAd]);
 
+  // While the between-levels interstitial is on screen the completion card
+  // waits behind it, and appears once the ad is closed.
+  const [interstitialShowing, setInterstitialShowing] = useState(false);
+  const useInterstitial = !isEndless && interstitialAd !== null;
+
+  // Load the interstitial during the level that will make it due, so it is
+  // ready the moment that level is solved.
+  useEffect(() => {
+    if (useInterstitial && !state.won && interstitialPacer.isNextSolveDue()) {
+      interstitialAd?.preload();
+    }
+  }, [useInterstitial, state.won, interstitialAd, interstitialPacer]);
+
   const { width, height } = useWindowDimensions();
   const chromeHeight = CHROME_HEIGHT + (showSkip ? SKIP_CHROME_HEIGHT : 0);
   const boardSize = Math.max(
@@ -131,7 +159,36 @@ export function GameScreen({
     // replay resets the guard when the board restarts and sounds again.
     sound.classicCompletion();
     onSolved(puzzle.id, stars);
-  }, [state.won, puzzle.id, stars, onSolved, sound]);
+
+    if (!useInterstitial || interstitialAd === null || !interstitialPacer.recordSolve()) {
+      return;
+    }
+    if (!interstitialAd.isReady()) {
+      // Never make the player wait for an ad: show the card now and try
+      // again after the next solved level.
+      interstitialAd.preload();
+      return;
+    }
+    setInterstitialShowing(true);
+    const finished = (outcome: string) => {
+      if (outcome !== 'unavailable') {
+        interstitialPacer.markShown();
+      }
+      if (mountedRef.current) {
+        setInterstitialShowing(false);
+      }
+    };
+    interstitialAd.show().then(finished, () => finished('unavailable'));
+  }, [
+    state.won,
+    puzzle.id,
+    stars,
+    onSolved,
+    sound,
+    useInterstitial,
+    interstitialAd,
+    interstitialPacer,
+  ]);
 
   const [removalEffect, setRemovalEffectState] = useState<RemovalEffect | null>(null);
   // Authoritative mirror of the pending removal effect plus a monotonic id.
@@ -177,7 +234,10 @@ export function GameScreen({
       // then remove the rectangle via tapCell after the animation completes.
       // A fresh id per removal means a stale callback cannot match a newer one.
       nextRemovalEffectIdRef.current += 1;
-      setRemovalEffect({ id: nextRemovalEffectIdRef.current, rect: target.rect });
+      setRemovalEffect({
+        id: nextRemovalEffectIdRef.current,
+        rect: target.rect,
+      });
     },
     [isEndless, state.placed, dispatch, setRemovalEffect],
   );
@@ -242,9 +302,7 @@ export function GameScreen({
         placedCount={state.placed.length}
         width="100%"
         maxWidth={MAX_BOARD_SIZE}
-        accessory={
-          isEndless ? undefined : <StarRatingView stars={stars} testID="classic-stars" />
-        }
+        accessory={isEndless ? undefined : <StarRatingView stars={stars} testID="classic-stars" />}
         testID="classic-status"
       />
 
@@ -307,7 +365,7 @@ export function GameScreen({
       ) : null}
 
       <CompletionModal
-        visible={state.won || skipped}
+        visible={(state.won && !interstitialShowing) || skipped}
         hasNextLevel={hasNextLevel}
         stars={isEndless ? null : skipped ? SKIPPED_LEVEL_STARS : stars}
         onNextLevel={onNextLevel}
