@@ -24,7 +24,10 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "com.google.android.gms.permission.AD_ID"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -58,6 +61,12 @@
     "locales": {
       "en": "./assets/locales/en.json",
       "tr": "./assets/locales/tr.json"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "da211835-68f7-4f5d-97a1-a29c871649e3"
+      }
+    },
+    "owner": "canppekcan"
   }
 }
