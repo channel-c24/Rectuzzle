@@ -36,7 +36,7 @@ Rectuzzle is a rectangle-splitting puzzle game with Classic and Endless modes an
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
-`eas.json` defines three build profiles: `development` (internal debug build), `preview` (internal release build, APK on Android) and `production` (store build, build numbers auto-incremented remotely). The bundle id and Android package are both `com.canpekcan.rectuzzle`; do not change them.
+`eas.json` defines three build profiles: `development` (internal debug build), `preview` (internal release build, APK on Android) and `production` (store build, build numbers auto-incremented remotely). The iOS bundle id is `com.pekcan.rectuzzle` (the old `com.canpekcan.rectuzzle` is held by a free personal team and cannot be used for the store) and the Android package is `com.canpekcan.rectuzzle`; do not change them.
 
 ## Rules
 
