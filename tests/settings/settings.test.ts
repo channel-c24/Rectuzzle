@@ -51,6 +51,7 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
+    seenModeIntros: { classic: false, endless: false },
     ...overrides,
   };
 }
@@ -91,6 +92,7 @@ describe('settings constants', () => {
       classicTutorialCompleted: false,
       language: null,
       theme: 'dark',
+      seenModeIntros: { classic: false, endless: false },
     });
   });
 });
@@ -112,6 +114,7 @@ describe('parseSettings', () => {
       classicTutorialCompleted: true,
       language: null,
       theme: 'dark',
+      seenModeIntros: { classic: false, endless: false },
     });
   });
 
@@ -186,6 +189,7 @@ describe('parseSettings', () => {
         classicTutorialCompleted: true,
         language: null,
         theme: 'dark',
+        seenModeIntros: { classic: false, endless: false },
       });
     }
   });
@@ -216,7 +220,8 @@ describe('serializeSettings', () => {
       ),
     ).toBe(
       '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
-        '"classicTutorialCompleted":true,"language":null,"theme":"dark"}',
+        '"classicTutorialCompleted":true,"language":null,"theme":"dark",' +
+        '"seenModeIntros":{"classic":false,"endless":false}}',
     );
   });
 
@@ -433,7 +438,8 @@ describe('saveSettings and backupInvalidSettings', () => {
         key: SETTINGS_KEY,
         value:
           '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
-          '"classicTutorialCompleted":false,"language":null,"theme":"dark"}',
+          '"classicTutorialCompleted":false,"language":null,"theme":"dark",' +
+          '"seenModeIntros":{"classic":false,"endless":false}}',
       },
     ]);
   });
@@ -461,5 +467,21 @@ describe('saveSettings and backupInvalidSettings', () => {
     expect(storage.values.get(SETTINGS_BACKUP_KEY)).toBe(raw);
     expect(storage.values.get(SETTINGS_KEY)).toBe(raw);
     expect(storage.writes).toEqual([{ key: SETTINGS_BACKUP_KEY, value: raw }]);
+  });
+});
+
+describe('seen mode explanations', () => {
+  it('treats a record written before the field existed as nothing seen', () => {
+    expect(parseSettings(rawSettings())?.seenModeIntros).toEqual({
+      classic: false,
+      endless: false,
+    });
+  });
+
+  it('reads the stored seen flags and ignores unusable values', () => {
+    expect(
+      parseSettings(rawSettings({ seenModeIntros: { classic: true, endless: 'yes' } }))
+        ?.seenModeIntros,
+    ).toEqual({ classic: true, endless: false });
   });
 });

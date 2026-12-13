@@ -83,7 +83,8 @@ describe('Turkish dictionary contract', () => {
 
   it('never uses standalone Endless as a product or mode name', () => {
     for (const value of Object.values(tr)) {
-      expect(value).not.toMatch(/Endless(?! Series)/);
+      // "Endless Mode" is the title of the mode's explanation screen.
+      expect(value).not.toMatch(/Endless(?! Series| Mode)/);
     }
   });
 });

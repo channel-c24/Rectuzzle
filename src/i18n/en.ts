@@ -103,8 +103,13 @@ export const en = {
   'tutorial.startHint': 'Starts the five-step Classic tutorial.',
   'tutorial.skip': 'Skip tutorial',
   'tutorial.skipHint': 'Marks the tutorial complete and goes to Level Select.',
-  'tutorial.complete.title': 'Warm-up complete',
-  'tutorial.complete.body': 'You placed all five rectangles. Classic levels are ready.',
+  'tutorial.complete.lead': 'You placed all five rectangles.',
+  'modeIntro.classic.title': 'Classic Mode',
+  'modeIntro.classic.body':
+    'Solve the levels at your own pace; there is no timer. Each level gives up to 3 stars. Every rectangle you remove after placing it lowers your stars, so think before you draw. Finishing a level always earns at least 1 star.',
+  'modeIntro.endless.title': 'Endless Mode',
+  'modeIntro.endless.body':
+    'Every puzzle has a timer: solve it before time runs out. The faster you solve, the more points you earn. Each rectangle you remove costs you -100 points.',
   'tutorial.goToLevels': 'Go to levels',
   'tutorial.goToLevelsHint': 'Leaves the tutorial and opens Level Select.',
   'tutorial.playing.title': 'Classic tutorial',
@@ -131,8 +136,6 @@ export const en = {
     "Draw a rectangle around one clue. Its area must equal the clue, and rectangles cannot overlap. Let's try a 4×4 warm-up first. There is no timer here.",
   'tutorial.endless.startHint': 'Starts the five-step tutorial before Endless Series.',
   'tutorial.endless.skipHint': 'Marks the tutorial complete and starts Endless Series.',
-  'tutorial.endless.complete.body':
-    'You placed all five rectangles. In Endless Series every puzzle has a timer: solve it before time runs out. The faster you solve, the more points you earn.',
   'tutorial.endless.goToGame': 'Start playing',
   'tutorial.endless.goToGameHint': 'Leaves the tutorial and starts Endless Series.',
   'tutorial.endless.playing.title': 'Endless Series tutorial',
@@ -171,7 +174,7 @@ export const en = {
   'settings.reducedMotion.a11y': 'Reduce Motion, {value}',
   'settings.replayTutorial': 'Replay Tutorial',
   'settings.tutorialConfirmation':
-    'The Classic tutorial will show on your next Classic entry.',
+    'The tutorial will start the next time you open Classic or Endless Series. Both mode explanations will show again too.',
   'settings.adPrivacy': 'Ad privacy options',
   'settings.adPrivacy.description': 'Change your ad personalization choices.',
   'settings.privacy': 'Privacy Policy',

@@ -22,6 +22,7 @@ import {
 import { EndlessScreen } from './src/ui/EndlessScreen';
 import { GameScreen } from './src/ui/GameScreen';
 import { LevelSelectScreen } from './src/ui/LevelSelectScreen';
+import { ModeIntroScreen } from './src/ui/ModeIntroScreen';
 import { ModeSelectScreen } from './src/ui/ModeSelectScreen';
 import { ScreenIntro } from './src/ui/ScreenIntro';
 import { SettingsScreen } from './src/ui/SettingsScreen';
@@ -31,7 +32,15 @@ import { LEVEL_INTRO_MS, modeIntroTiming } from './src/ui/screenTransitions';
 import { spacing, typography, type ThemeColors } from './src/ui/theme';
 import { ThemeProvider, useTheme, useThemeColors, useThemedStyles } from './src/ui/ThemeProvider';
 
-type Screen = 'modes' | 'levels' | 'game' | 'endless' | 'settings' | 'tutorial' | 'classic-entry';
+type Screen =
+  | 'modes'
+  | 'levels'
+  | 'game'
+  | 'endless'
+  | 'settings'
+  | 'tutorial'
+  | 'classic-entry'
+  | 'mode-intro';
 
 interface AppNavigatorProps {
   readonly progress: ClassicProgressApi['progress'];
@@ -51,7 +60,13 @@ export function AppNavigator({
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
   const { t } = useTranslation();
-  const { tutorialEligibility, loadStatus, completeClassicTutorial } = useSettings();
+  const {
+    settings,
+    tutorialEligibility,
+    loadStatus,
+    completeClassicTutorial,
+    markModeIntroSeen,
+  } = useSettings();
   const [screen, setScreen] = useState<Screen>('modes');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [modesVisitCount, setModesVisitCount] = useState(0);
@@ -59,6 +74,29 @@ export function AppNavigator({
   // completion flag, so the tutorial appears only once, whichever mode the
   // player opens first.
   const [tutorialMode, setTutorialMode] = useState<TutorialMode>('classic');
+  // The mode whose explanation screen is open. The tutorial ends with the
+  // explanation of the mode it was started from; the other mode shows its own
+  // explanation the first time the player opens it.
+  const [introMode, setIntroMode] = useState<TutorialMode>('classic');
+
+  // Shown only once settings are read, so an unresolved read never shows the
+  // explanation to a player who has already seen it.
+  const shouldShowModeIntro = useCallback(
+    (mode: TutorialMode) => loadStatus === 'ready' && !settings.seenModeIntros[mode],
+    [loadStatus, settings.seenModeIntros],
+  );
+
+  const openModeOrIntro = useCallback(
+    (mode: TutorialMode) => {
+      if (shouldShowModeIntro(mode)) {
+        setIntroMode(mode);
+        setScreen('mode-intro');
+        return;
+      }
+      setScreen(mode === 'endless' ? 'endless' : 'levels');
+    },
+    [shouldShowModeIntro],
+  );
 
   const selectedPuzzle = PUZZLES[selectedIndex] ?? PUZZLES[0]!;
 
@@ -68,11 +106,11 @@ export function AppNavigator({
       setTutorialMode('classic');
       setScreen('tutorial');
     } else if (destination === 'levels') {
-      setScreen('levels');
+      openModeOrIntro('classic');
     } else {
       setScreen('classic-entry');
     }
-  }, [tutorialEligibility]);
+  }, [openModeOrIntro, tutorialEligibility]);
 
   useEffect(() => {
     if (screen !== 'classic-entry') {
@@ -84,9 +122,9 @@ export function AppNavigator({
       setTutorialMode('classic');
       setScreen('tutorial');
     } else if (destination === 'levels') {
-      setScreen('levels');
+      openModeOrIntro('classic');
     }
-  }, [loadStatus, screen, tutorialEligibility]);
+  }, [loadStatus, openModeOrIntro, screen, tutorialEligibility]);
 
   const handleSelectEndless = useCallback(() => {
     // Only a confirmed first run shows the tutorial. An unresolved settings
@@ -97,8 +135,8 @@ export function AppNavigator({
       setScreen('tutorial');
       return;
     }
-    setScreen('endless');
-  }, [tutorialEligibility]);
+    openModeOrIntro('endless');
+  }, [openModeOrIntro, tutorialEligibility]);
 
   const handleOpenSettings = useCallback(() => {
     setScreen('settings');
@@ -126,14 +164,24 @@ export function AppNavigator({
 
   const handleTutorialCompleted = useCallback(() => {
     completeClassicTutorial();
-  }, [completeClassicTutorial]);
+    // The completion card is this mode's explanation screen.
+    markModeIntroSeen(tutorialMode);
+  }, [completeClassicTutorial, markModeIntroSeen, tutorialMode]);
 
   const tutorialDestination: Screen = tutorialMode === 'endless' ? 'endless' : 'levels';
 
   const handleTutorialSkipped = useCallback(() => {
     completeClassicTutorial();
+    // Skipping the tutorial also skips this mode's explanation. The other
+    // mode still shows its own the first time it is opened.
+    markModeIntroSeen(tutorialMode);
     setScreen(tutorialDestination);
-  }, [completeClassicTutorial, tutorialDestination]);
+  }, [completeClassicTutorial, markModeIntroSeen, tutorialDestination, tutorialMode]);
+
+  const handleModeIntroContinue = useCallback(() => {
+    markModeIntroSeen(introMode);
+    setScreen(introMode === 'endless' ? 'endless' : 'levels');
+  }, [introMode, markModeIntroSeen]);
 
   const handleTutorialExit = useCallback(() => {
     setScreen(tutorialDestination);
@@ -195,6 +243,13 @@ export function AppNavigator({
             classicLoadStatus={classicLoadStatus}
             onResetProgress={onResetProgress}
           />
+        </ScreenIntro>
+      );
+      break;
+    case 'mode-intro':
+      content = (
+        <ScreenIntro key="mode-intro" durationMs={LEVEL_INTRO_MS} initialScale={1}>
+          <ModeIntroScreen mode={introMode} onContinue={handleModeIntroContinue} />
         </ScreenIntro>
       );
       break;

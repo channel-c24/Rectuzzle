@@ -84,6 +84,7 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
+    seenModeIntros: { classic: true, endless: true },
     ...overrides,
   };
 }
@@ -304,10 +305,16 @@ describe('Classic tutorial entry', () => {
     try {
       await enterClassic(mounted);
 
-      expect(findByTestID(mounted.container, 'level-progress-track')).toBeTruthy();
+      // A returning player skips the tutorial but still sees how Classic
+      // works once.
+      expect(findByTestID(mounted.container, 'mode-intro-screen')).toBeTruthy();
       expect(
         findNode(mounted.container, (node) => node.props.testID === 'tutorial-welcome'),
       ).toBeNull();
+      await press(findByTestID(mounted.container, 'mode-intro-continue-button'));
+      await flush();
+
+      expect(findByTestID(mounted.container, 'level-progress-track')).toBeTruthy();
       // The returning-player inference is persisted so it cannot be re-derived
       // from progress on a later launch.
       expect(savedSettings(storage).classicTutorialCompleted).toBe(true);
@@ -565,6 +572,43 @@ describe('Classic tutorial persistence and navigation', () => {
     }
   });
 
+  it('shows the Endless Mode explanation after a replayed Classic tutorial', async () => {
+    const storage = new MemoryStorage({
+      [SETTINGS_KEY]: serializeSettings(
+        settingsRecord({ classicTutorialCompleted: true }),
+      ),
+    });
+    const mounted = await renderApp(storage);
+
+    try {
+      await press(findByTestID(mounted.container, 'mode-settings-button'));
+      await flush();
+      await press(findByTestID(mounted.container, 'settings-replay-tutorial-button'));
+      await flush();
+      await press(findByTestID(mounted.container, 'settings-back-button'));
+      await flush();
+
+      await enterClassic(mounted);
+      await startTutorial(mounted);
+      const cellSize = boardCellSize(mounted, TUTORIAL_PUZZLE.width);
+      for (const rect of TUTORIAL_PUZZLE.solution) {
+        await placeRect(mounted, rect, cellSize);
+      }
+      await flush();
+      await press(findByTestID(mounted.container, 'tutorial-continue-button'));
+      await flush();
+      await press(findByTestID(mounted.container, 'level-modes-button'));
+      await flush();
+
+      await enterEndless(mounted);
+      expect(textsIn(findByTestID(mounted.container, 'mode-intro-card')).join(' ')).toContain(
+        'Endless Mode',
+      );
+    } finally {
+      mounted.unmount();
+    }
+  });
+
   it('keeps Skip across a relaunch', async () => {
     const storage = new MemoryStorage();
     const first = await renderApp(storage);
@@ -708,6 +752,7 @@ describe('Endless tutorial navigation', () => {
 
       expect(findByTestID(mounted.container, 'endless-game-screen')).toBeTruthy();
       expect(savedSettings(storage).classicTutorialCompleted).toBe(true);
+      expect(savedSettings(storage).seenModeIntros).toEqual({ classic: false, endless: true });
     } finally {
       mounted.unmount();
     }
@@ -715,9 +760,62 @@ describe('Endless tutorial navigation', () => {
     const relaunched = await renderApp(storage);
     try {
       await enterClassic(relaunched);
-      expect(findByTestID(relaunched.container, 'level-progress-track')).toBeTruthy();
       expect(
         findNode(relaunched.container, (node) => node.props.testID === 'tutorial-welcome'),
+      ).toBeNull();
+      // Classic still explains itself on its first visit.
+      expect(textsIn(findByTestID(relaunched.container, 'mode-intro-card')).join(' ')).toContain(
+        'Classic Mode',
+      );
+      await press(findByTestID(relaunched.container, 'mode-intro-continue-button'));
+      await flush();
+      expect(findByTestID(relaunched.container, 'level-progress-track')).toBeTruthy();
+      expect(savedSettings(storage).seenModeIntros).toEqual({ classic: true, endless: true });
+    } finally {
+      relaunched.unmount();
+    }
+  });
+
+  it('shows the Endless Mode explanation after a Classic tutorial, only once', async () => {
+    const storage = new MemoryStorage();
+    const mounted = await renderApp(storage);
+
+    try {
+      await enterClassic(mounted);
+      await startTutorial(mounted);
+      const cellSize = boardCellSize(mounted, TUTORIAL_PUZZLE.width);
+      for (const rect of TUTORIAL_PUZZLE.solution) {
+        await placeRect(mounted, rect, cellSize);
+      }
+      await flush();
+      const complete = textsIn(findByTestID(mounted.container, 'tutorial-complete')).join(' ');
+      expect(complete).toContain('Classic Mode');
+      expect(complete).toContain('lowers your stars');
+      expect(complete).not.toContain('Warm-up');
+      await press(findByTestID(mounted.container, 'tutorial-continue-button'));
+      await flush();
+      expect(findByTestID(mounted.container, 'level-progress-track')).toBeTruthy();
+
+      await press(findByTestID(mounted.container, 'level-modes-button'));
+      await flush();
+      await enterEndless(mounted);
+      const intro = textsIn(findByTestID(mounted.container, 'mode-intro-card')).join(' ');
+      expect(intro).toContain('Endless Mode');
+      expect(intro).toContain('-100');
+      await press(findByTestID(mounted.container, 'mode-intro-continue-button'));
+      await flush();
+      expect(findByTestID(mounted.container, 'endless-game-screen')).toBeTruthy();
+      expect(savedSettings(storage).seenModeIntros).toEqual({ classic: true, endless: true });
+    } finally {
+      mounted.unmount();
+    }
+
+    const relaunched = await renderApp(storage);
+    try {
+      await enterEndless(relaunched);
+      expect(findByTestID(relaunched.container, 'endless-game-screen')).toBeTruthy();
+      expect(
+        findNode(relaunched.container, (node) => node.props.testID === 'mode-intro-screen'),
       ).toBeNull();
     } finally {
       relaunched.unmount();

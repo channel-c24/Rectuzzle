@@ -11,6 +11,7 @@ import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { Board } from './Board';
 import { Button } from './components/Button';
 import { GameStatusRow, type HudTone } from './components/GameStatusRow';
+import { ModeIntroScreen } from './ModeIntroScreen';
 import { Surface } from './components/Surface';
 import type { RemovalEffect } from './endlessRemoval';
 import { feedbackText } from './gameFeedback';
@@ -41,9 +42,6 @@ type ModeTextKey =
   | 'welcome.body'
   | 'startHint'
   | 'skipHint'
-  | 'complete.body'
-  | 'goTo'
-  | 'goToHint'
   | 'playing.title'
   | 'exitHint';
 
@@ -53,9 +51,6 @@ const MODE_TEXT_KEYS = {
     'welcome.body': 'tutorial.welcome.body',
     startHint: 'tutorial.startHint',
     skipHint: 'tutorial.skipHint',
-    'complete.body': 'tutorial.complete.body',
-    goTo: 'tutorial.goToLevels',
-    goToHint: 'tutorial.goToLevelsHint',
     'playing.title': 'tutorial.playing.title',
     exitHint: 'tutorial.exitHint',
   },
@@ -64,9 +59,6 @@ const MODE_TEXT_KEYS = {
     'welcome.body': 'tutorial.endless.welcome.body',
     startHint: 'tutorial.endless.startHint',
     skipHint: 'tutorial.endless.skipHint',
-    'complete.body': 'tutorial.endless.complete.body',
-    goTo: 'tutorial.endless.goToGame',
-    goToHint: 'tutorial.endless.goToGameHint',
     'playing.title': 'tutorial.endless.playing.title',
     exitHint: 'tutorial.endless.exitHint',
   },
@@ -194,26 +186,14 @@ export function TutorialScreen({
 
   if (state.won) {
     return (
-      <View style={styles.screen} testID="tutorial-screen">
-        <Surface
-          elevated
-          padding={spacing.xxl}
-          style={styles.welcomeCard}
-          testID="tutorial-complete"
-        >
-          <Text accessibilityRole="header" style={styles.title}>
-            {t('tutorial.complete.title')}
-          </Text>
-          <Text style={styles.body}>{modeText('complete.body')}</Text>
-          <Button
-            accessibilityHint={modeText('goToHint')}
-            label={modeText('goTo')}
-            onPress={onExit}
-            style={styles.welcomeButton}
-            testID="tutorial-continue-button"
-          />
-        </Surface>
-      </View>
+      <ModeIntroScreen
+        mode={mode}
+        lead={t('tutorial.complete.lead')}
+        onContinue={onExit}
+        screenTestID="tutorial-screen"
+        cardTestID="tutorial-complete"
+        buttonTestID="tutorial-continue-button"
+      />
     );
   }
 

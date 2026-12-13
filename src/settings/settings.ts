@@ -16,7 +16,20 @@ export interface SettingsRecord {
   readonly language: AppLanguage | null;
   /** `null` follows the device appearance; otherwise the manual theme. */
   readonly theme: ThemePreference | null;
+  /**
+   * Which mode explanation screens ("Classic Mode", "Endless Mode") the
+   * player has already seen. The tutorial is shared by both modes, so the
+   * mode the player did not start it from still shows its explanation once.
+   */
+  readonly seenModeIntros: SeenModeIntros;
 }
+
+export interface SeenModeIntros {
+  readonly classic: boolean;
+  readonly endless: boolean;
+}
+
+export const NO_SEEN_MODE_INTROS: SeenModeIntros = { classic: false, endless: false };
 
 export const DEFAULT_SETTINGS: SettingsRecord = {
   version: SETTINGS_VERSION,
@@ -26,6 +39,7 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   language: null,
   // Existing players keep the original dark look until they pick another one.
   theme: 'dark',
+  seenModeIntros: NO_SEEN_MODE_INTROS,
 };
 
 export type SettingsLoad =
@@ -73,6 +87,19 @@ function parseTheme(value: unknown): ThemePreference | null {
   return value === 'light' ? 'light' : 'dark';
 }
 
+/**
+ * Normalizes the seen mode explanations. Records written before the field
+ * existed, and unusable values, mean nothing has been seen yet; like the
+ * language, a bad value never invalidates the other settings.
+ */
+function parseSeenModeIntros(value: unknown): SeenModeIntros {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return NO_SEEN_MODE_INTROS;
+  }
+  const record = value as Record<string, unknown>;
+  return { classic: record.classic === true, endless: record.endless === true };
+}
+
 export function parseSettings(raw: string | null): SettingsRecord | null {
   if (raw === null) {
     return null;
@@ -109,6 +136,7 @@ export function parseSettings(raw: string | null): SettingsRecord | null {
     classicTutorialCompleted: record.classicTutorialCompleted as boolean,
     language: parseLanguage(record.language),
     theme: parseTheme(record.theme),
+    seenModeIntros: parseSeenModeIntros(record.seenModeIntros),
   };
 }
 
@@ -129,6 +157,12 @@ export function serializeSettings(record: SettingsRecord): string {
   if (record.theme !== null && record.theme !== 'dark' && record.theme !== 'light') {
     throw new TypeError('Settings theme must be "dark", "light", or null.');
   }
+  if (
+    typeof record.seenModeIntros?.classic !== 'boolean' ||
+    typeof record.seenModeIntros?.endless !== 'boolean'
+  ) {
+    throw new TypeError('Settings seen mode intros must be booleans.');
+  }
 
   return JSON.stringify({
     version: SETTINGS_VERSION,
@@ -137,6 +171,10 @@ export function serializeSettings(record: SettingsRecord): string {
     classicTutorialCompleted: record.classicTutorialCompleted,
     language: record.language,
     theme: record.theme,
+    seenModeIntros: {
+      classic: record.seenModeIntros.classic,
+      endless: record.seenModeIntros.endless,
+    },
   });
 }
 
