@@ -305,7 +305,9 @@ describe('SettingsScreen tutorial action', () => {
       expect(savedRecord(storage).classicTutorialCompleted).toBe(false);
       expect(
         textOf(findByTestID(mounted.container, 'settings-tutorial-confirmation')),
-      ).toBe('Classic öğreticisi bir sonraki Classic girişinde gösterilecek.');
+      ).toBe(
+        "Öğretici, Classic'e ya da Endless Series'e bir sonraki girişinde başlayacak. İki modun açıklama ekranı da yeniden gösterilecek.",
+      );
     } finally {
       mounted.unmount();
     }

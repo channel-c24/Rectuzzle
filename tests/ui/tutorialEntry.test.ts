@@ -572,6 +572,43 @@ describe('Classic tutorial persistence and navigation', () => {
     }
   });
 
+  it('shows the Endless Mode explanation after a replayed Classic tutorial', async () => {
+    const storage = new MemoryStorage({
+      [SETTINGS_KEY]: serializeSettings(
+        settingsRecord({ classicTutorialCompleted: true }),
+      ),
+    });
+    const mounted = await renderApp(storage);
+
+    try {
+      await press(findByTestID(mounted.container, 'mode-settings-button'));
+      await flush();
+      await press(findByTestID(mounted.container, 'settings-replay-tutorial-button'));
+      await flush();
+      await press(findByTestID(mounted.container, 'settings-back-button'));
+      await flush();
+
+      await enterClassic(mounted);
+      await startTutorial(mounted);
+      const cellSize = boardCellSize(mounted, TUTORIAL_PUZZLE.width);
+      for (const rect of TUTORIAL_PUZZLE.solution) {
+        await placeRect(mounted, rect, cellSize);
+      }
+      await flush();
+      await press(findByTestID(mounted.container, 'tutorial-continue-button'));
+      await flush();
+      await press(findByTestID(mounted.container, 'level-modes-button'));
+      await flush();
+
+      await enterEndless(mounted);
+      expect(textsIn(findByTestID(mounted.container, 'mode-intro-card')).join(' ')).toContain(
+        'Endless Mode',
+      );
+    } finally {
+      mounted.unmount();
+    }
+  });
+
   it('keeps Skip across a relaunch', async () => {
     const storage = new MemoryStorage();
     const first = await renderApp(storage);

@@ -447,7 +447,12 @@ describe('useSettingsState persistence', () => {
 
   it('resets the Classic tutorial flag and persists it', async () => {
     const storage = new MemoryStorage({
-      [SETTINGS_KEY]: serializeSettings(record({ classicTutorialCompleted: true })),
+      [SETTINGS_KEY]: serializeSettings(
+        record({
+          classicTutorialCompleted: true,
+          seenModeIntros: { classic: true, endless: true },
+        }),
+      ),
     });
     const probe = createProbe(storage);
     const mounted = await renderTree(React.createElement(probe.Probe));
@@ -462,6 +467,10 @@ describe('useSettingsState persistence', () => {
       expect(probe.api.settings.classicTutorialCompleted).toBe(false);
       expect(probe.api.tutorialEligibility).toBe('eligible');
       expect(lastSavedSettings(storage).classicTutorialCompleted).toBe(false);
+      expect(lastSavedSettings(storage).seenModeIntros).toEqual({
+        classic: false,
+        endless: false,
+      });
     } finally {
       mounted.unmount();
     }

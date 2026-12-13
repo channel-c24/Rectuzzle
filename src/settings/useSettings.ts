@@ -366,8 +366,11 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
   );
 
   const resetClassicTutorial = useCallback(() => {
+    // Replaying the tutorial also brings back both mode explanations, so the
+    // mode the replay did not start from explains itself again.
     touchedRef.current.classicTutorialCompleted = true;
-    updateSettings({ classicTutorialCompleted: false });
+    touchedRef.current.seenModeIntros = true;
+    updateSettings({ classicTutorialCompleted: false, seenModeIntros: NO_SEEN_MODE_INTROS });
   }, [updateSettings]);
 
   const resetTutorialCompletion = useCallback(async () => {

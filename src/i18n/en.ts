@@ -174,7 +174,7 @@ export const en = {
   'settings.reducedMotion.a11y': 'Reduce Motion, {value}',
   'settings.replayTutorial': 'Replay Tutorial',
   'settings.tutorialConfirmation':
-    'The Classic tutorial will show on your next Classic entry.',
+    'The tutorial will start the next time you open Classic or Endless Series. Both mode explanations will show again too.',
   'settings.adPrivacy': 'Ad privacy options',
   'settings.adPrivacy.description': 'Change your ad personalization choices.',
   'settings.privacy': 'Privacy Policy',

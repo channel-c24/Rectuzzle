@@ -179,7 +179,7 @@ export const tr = defineDictionary({
   'settings.reducedMotion.a11y': 'Hareketi Azalt, {value}',
   'settings.replayTutorial': 'Öğreticiyi Tekrar Oynat',
   'settings.tutorialConfirmation':
-    'Classic öğreticisi bir sonraki Classic girişinde gösterilecek.',
+    "Öğretici, Classic'e ya da Endless Series'e bir sonraki girişinde başlayacak. İki modun açıklama ekranı da yeniden gösterilecek.",
   'settings.adPrivacy': 'Reklam gizlilik seçenekleri',
   'settings.adPrivacy.description': 'Reklam kişiselleştirme tercihini değiştir.',
   'settings.privacy': 'Gizlilik Politikası',
