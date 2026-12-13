@@ -49,14 +49,24 @@ let initialization: Promise<boolean> | null = null;
 /**
  * Asks for consent and starts the Google Mobile Ads SDK once per app launch.
  *
- * Order matters: Google's UMP consent form (shown only where the law requires
- * it, e.g. EU/UK) runs first, then the iOS App Tracking Transparency prompt,
- * and only then is the SDK initialized. Resolves to whether ads may be
- * requested. Any failure resolves `false`, so the game itself never breaks.
+ * Order matters: on iOS, Apple's App Tracking Transparency prompt runs first.
+ * Once the player has answered it, Google's UMP skips its own "Our app wants
+ * to stay free for you" explainer, which only shows while that answer is
+ * still open. Then the UMP consent form runs (shown only where the law
+ * requires it, e.g. EU/UK), and only then is the SDK initialized. Resolves
+ * to whether ads may be requested. Any failure resolves `false`, so the game itself never breaks.
  */
 export function initializeAds(): Promise<boolean> {
   initialization ??= (async () => {
     let canRequestAds = true;
+    if (Platform.OS === 'ios') {
+      try {
+        await requestTrackingPermissionsAsync();
+      } catch {
+        // A refused or unavailable prompt simply means no tracking.
+      }
+    }
+
     try {
       const consent = await AdsConsent.gatherConsent();
       canRequestAds = consent.canRequestAds;
@@ -66,14 +76,6 @@ export function initializeAds(): Promise<boolean> {
         canRequestAds = (await AdsConsent.getConsentInfo()).canRequestAds;
       } catch {
         canRequestAds = false;
-      }
-    }
-
-    if (Platform.OS === 'ios') {
-      try {
-        await requestTrackingPermissionsAsync();
-      } catch {
-        // A refused or unavailable prompt simply means no tracking.
       }
     }
 
