@@ -10,17 +10,30 @@ import mobileAds, {
 } from 'react-native-google-mobile-ads';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 
-import { PRODUCTION_INTERSTITIAL_AD_UNIT_IDS, PRODUCTION_REWARDED_AD_UNIT_IDS } from './adConfig';
+import { UNLOCK_ALL_LEVELS } from '../devFlags';
+import {
+  PRODUCTION_INTERSTITIAL_AD_UNIT_IDS,
+  PRODUCTION_REWARDED_AD_UNIT_IDS,
+  USE_PRODUCTION_ADS,
+  resolveAdUnitId,
+  type AdBuildFlags,
+} from './adConfig';
 import type { RewardedAdEvent, RewardedAdFactory, RewardedAdHandle } from './rewardedController';
 
 export const ADS_SUPPORTED = true;
+
+const BUILD_FLAGS: AdBuildFlags = {
+  isDev: __DEV__,
+  useProductionAds: USE_PRODUCTION_ADS,
+  unlockAllLevels: UNLOCK_ALL_LEVELS,
+};
 
 function rewardedAdUnitId(): string {
   const production =
     Platform.OS === 'ios'
       ? PRODUCTION_REWARDED_AD_UNIT_IDS.ios
       : PRODUCTION_REWARDED_AD_UNIT_IDS.android;
-  return __DEV__ || production === null ? TestIds.REWARDED : production;
+  return resolveAdUnitId(production, TestIds.REWARDED, BUILD_FLAGS);
 }
 
 function interstitialAdUnitId(): string {
@@ -28,7 +41,7 @@ function interstitialAdUnitId(): string {
     Platform.OS === 'ios'
       ? PRODUCTION_INTERSTITIAL_AD_UNIT_IDS.ios
       : PRODUCTION_INTERSTITIAL_AD_UNIT_IDS.android;
-  return __DEV__ || production === null ? TestIds.INTERSTITIAL : production;
+  return resolveAdUnitId(production, TestIds.INTERSTITIAL, BUILD_FLAGS);
 }
 
 let initialization: Promise<boolean> | null = null;
