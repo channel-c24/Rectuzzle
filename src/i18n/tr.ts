@@ -107,8 +107,13 @@ export const tr = defineDictionary({
   'tutorial.startHint': 'Beş adımlı Classic öğreticisini başlatır.',
   'tutorial.skip': 'Öğreticiyi Atla',
   'tutorial.skipHint': "Öğreticiyi tamamlandı olarak işaretler ve Bölüm Seç'e gider.",
-  'tutorial.complete.title': 'Isınma tamamlandı',
-  'tutorial.complete.body': 'Beş dikdörtgenin tamamını yerleştirdin. Classic bölümleri hazır.',
+  'tutorial.complete.lead': 'Beş dikdörtgenin tamamını yerleştirdin.',
+  'modeIntro.classic.title': 'Classic Mode',
+  'modeIntro.classic.body':
+    'Bölümleri kendi hızında çöz, süre yok. Her bölümden en fazla 3 yıldız kazanırsın. Yerleştirdiğin dikdörtgenleri kaldırdıkça yıldızın azalır, o yüzden çizmeden önce düşün. Bölümü bitirince en az 1 yıldız her zaman senin.',
+  'modeIntro.endless.title': 'Endless Mode',
+  'modeIntro.endless.body':
+    'Her bulmacanın bir süresi var: süre dolmadan çöz. Ne kadar hızlı çözersen o kadar çok puan kazanırsın. Kaldırdığın her dikdörtgen için -100 puan kaybedersin.',
   'tutorial.goToLevels': 'Bölümlere Git',
   'tutorial.goToLevelsHint': "Öğreticiden çıkar ve Bölüm Seç'i açar.",
   'tutorial.playing.title': 'Classic öğreticisi',
@@ -136,8 +141,6 @@ export const tr = defineDictionary({
     "Tek bir ipucunun etrafına dikdörtgen çiz. Alanı ipucu değerine eşit olmalı ve dikdörtgenler üst üste binemez. Önce 4×4'lük bir ısınma turu deneyelim. Burada süre yok.",
   'tutorial.endless.startHint': "Endless Series'ten önce beş adımlı öğreticiyi başlatır.",
   'tutorial.endless.skipHint': "Öğreticiyi tamamlandı olarak işaretler ve Endless Series'i başlatır.",
-  'tutorial.endless.complete.body':
-    "Beş dikdörtgenin tamamını yerleştirdin. Endless Series'te her bulmacanın bir süresi var: süre dolmadan çöz. Ne kadar hızlı çözersen o kadar çok puan kazanırsın.",
   'tutorial.endless.goToGame': 'Oynamaya Başla',
   'tutorial.endless.goToGameHint': "Öğreticiden çıkar ve Endless Series'i başlatır.",
   'tutorial.endless.playing.title': 'Endless Series öğreticisi',

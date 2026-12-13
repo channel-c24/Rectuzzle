@@ -5,6 +5,7 @@ import type { KeyValueStorage } from '../storage/keyValue';
 import type { ThemePreference } from '../ui/themeTypes';
 import {
   DEFAULT_SETTINGS,
+  NO_SEEN_MODE_INTROS,
   SETTINGS_VERSION,
   serializeSettings,
   type SettingsLoad,
@@ -22,6 +23,8 @@ export type SettingsSaveStatus = 'idle' | 'error';
 
 export type ClassicTutorialEligibility = 'eligible' | 'ineligible' | 'unresolved';
 
+export type IntroMode = 'classic' | 'endless';
+
 export interface SettingsApi {
   readonly settings: SettingsRecord;
   readonly loadStatus: SettingsLoadStatus;
@@ -37,6 +40,8 @@ export interface SettingsApi {
   /** Persists the theme preference. `null` follows the device appearance. */
   readonly setTheme: (theme: ThemePreference | null) => void;
   readonly completeClassicTutorial: () => void;
+  /** Remembers that the player has seen this mode's explanation screen. */
+  readonly markModeIntroSeen: (mode: IntroMode) => void;
   readonly resetClassicTutorial: () => void;
   /**
    * Persists `classicTutorialCompleted = false` while preserving every other
@@ -58,6 +63,7 @@ interface TouchedSettings {
   classicTutorialCompleted: boolean;
   language: boolean;
   theme: boolean;
+  seenModeIntros: boolean;
 }
 
 type SettingsPatch = Partial<Omit<SettingsRecord, 'version'>>;
@@ -69,6 +75,7 @@ function createTouchedSettings(): TouchedSettings {
     classicTutorialCompleted: false,
     language: false,
     theme: false,
+    seenModeIntros: false,
   };
 }
 
@@ -86,6 +93,7 @@ function mergeHydratedSettings(
       : loaded.classicTutorialCompleted,
     language: touched.language ? current.language : loaded.language,
     theme: touched.theme ? current.theme : loaded.theme,
+    seenModeIntros: touched.seenModeIntros ? current.seenModeIntros : loaded.seenModeIntros,
   };
 }
 
@@ -95,7 +103,9 @@ function sameValues(current: SettingsRecord, next: SettingsRecord): boolean {
     next.soundEnabled === current.soundEnabled &&
     next.classicTutorialCompleted === current.classicTutorialCompleted &&
     next.language === current.language &&
-    next.theme === current.theme
+    next.theme === current.theme &&
+    next.seenModeIntros.classic === current.seenModeIntros.classic &&
+    next.seenModeIntros.endless === current.seenModeIntros.endless
   );
 }
 
@@ -345,6 +355,16 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     updateSettings({ classicTutorialCompleted: true });
   }, [updateSettings]);
 
+  const markModeIntroSeen = useCallback(
+    (mode: IntroMode) => {
+      touchedRef.current.seenModeIntros = true;
+      updateSettings({
+        seenModeIntros: { ...settingsRef.current.seenModeIntros, [mode]: true },
+      });
+    },
+    [updateSettings],
+  );
+
   const resetClassicTutorial = useCallback(() => {
     touchedRef.current.classicTutorialCompleted = true;
     updateSettings({ classicTutorialCompleted: false });
@@ -356,14 +376,20 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     }
 
     touchedRef.current.classicTutorialCompleted = true;
+    touchedRef.current.seenModeIntros = true;
     const current = settingsRef.current;
-    if (!current.classicTutorialCompleted) {
+    if (
+      !current.classicTutorialCompleted &&
+      !current.seenModeIntros.classic &&
+      !current.seenModeIntros.endless
+    ) {
       return;
     }
 
     const next: SettingsRecord = {
       ...current,
       classicTutorialCompleted: false,
+      seenModeIntros: NO_SEEN_MODE_INTROS,
     };
     const serialized = serializeSettings(next);
 
@@ -401,6 +427,7 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     setLanguage,
     setTheme,
     completeClassicTutorial,
+    markModeIntroSeen,
     resetClassicTutorial,
     resetTutorialCompletion,
     subscribeSettings,

@@ -54,7 +54,7 @@ export function resolveAdUnitId(
 }
 
 /** A Classic interstitial ad is shown after every this many solved levels. */
-export const INTERSTITIAL_EVERY_SOLVED_LEVELS = 3;
+export const INTERSTITIAL_EVERY_SOLVED_LEVELS = 5;
 
 /** Endless runs can be continued with a rewarded ad at most this many times. */
 export const MAX_AD_CONTINUES_PER_RUN = 3;

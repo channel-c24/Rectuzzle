@@ -79,6 +79,7 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
+    seenModeIntros: { classic: true, endless: true },
     ...overrides,
   };
 }

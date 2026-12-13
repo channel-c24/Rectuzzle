@@ -69,6 +69,7 @@ function settingsRaw(classicTutorialCompleted = true): string {
     classicTutorialCompleted,
     language: null,
     theme: 'dark',
+    seenModeIntros: { classic: true, endless: true },
   });
 }
 

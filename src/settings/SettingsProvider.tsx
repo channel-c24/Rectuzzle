@@ -14,6 +14,7 @@ const fallbackSettings: SettingsApi = {
   setLanguage: () => undefined,
   setTheme: () => undefined,
   completeClassicTutorial: () => undefined,
+  markModeIntroSeen: () => undefined,
   resetClassicTutorial: () => undefined,
   resetTutorialCompletion: async () => undefined,
   subscribeSettings: (listener) => {

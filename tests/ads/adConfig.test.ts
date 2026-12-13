@@ -1,4 +1,4 @@
-import { resolveAdUnitId } from '../../src/ads/adConfig';
+import { INTERSTITIAL_EVERY_SOLVED_LEVELS, resolveAdUnitId } from '../../src/ads/adConfig';
 
 const REAL = 'ca-app-pub-7770965037882871/1046292541';
 const TEST = 'test-unit';
@@ -23,5 +23,11 @@ describe('resolveAdUnitId', () => {
 
   it('keeps test ads where no real unit exists yet (Android)', () => {
     expect(resolveAdUnitId(null, TEST, store)).toBe(TEST);
+  });
+});
+
+describe('interstitial pacing', () => {
+  it('shows a Classic interstitial after every five solved levels', () => {
+    expect(INTERSTITIAL_EVERY_SOLVED_LEVELS).toBe(5);
   });
 });
