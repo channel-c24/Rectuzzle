@@ -486,7 +486,7 @@ export function GameScreen({
                       : t('game.hintGet', { count: HINTS_PER_AD })
                 }
                 onPress={handleHint}
-                disabled={!canOfferHint || adLoading || removalEffect !== null}
+                disabled={!canOfferHint || adLoading}
                 variant="ghost"
                 accessibilityLabel={
                   hintCount !== null && hintCount > 0
