@@ -11,7 +11,7 @@ import {
   type InterstitialPacer,
   type RewardedAdController,
 } from '../ads';
-import type { Coord, Puzzle } from '../domain/types';
+import type { Coord, Puzzle, Rect } from '../domain/types';
 import { findHint } from '../domain/hint';
 import { containsCell } from '../domain/rules';
 import type { HintWallet } from '../storage/hintBalance';
@@ -221,6 +221,8 @@ export function GameScreen({
   // rectangle placed after the restart.
   const activeRemovalEffectRef = useRef<RemovalEffect | null>(null);
   const nextRemovalEffectIdRef = useRef(0);
+  // A hint waiting for its wrong rectangles' removal effect to finish.
+  const pendingHintRef = useRef<{ readonly effectId: number; readonly rect: Rect } | null>(null);
 
   const setRemovalEffect = useCallback((effect: RemovalEffect | null) => {
     activeRemovalEffectRef.current = effect;
@@ -234,6 +236,14 @@ export function GameScreen({
         return;
       }
       setRemovalEffect(null);
+      const hint = pendingHintRef.current;
+      if (hint !== null && hint.effectId === id) {
+        // The wrong rectangles have played the removal effect; the hint now
+        // takes them off (no star cost) and puts the right one in place.
+        pendingHintRef.current = null;
+        dispatch({ type: 'applyHint', rect: hint.rect });
+        return;
+      }
       dispatch({ type: 'tapCell', coord: current.rect });
     },
     [dispatch, setRemovalEffect],
@@ -295,6 +305,11 @@ export function GameScreen({
           return;
         }
         setRemovalEffect(null);
+        if (pendingHintRef.current !== null) {
+          // The hint never reached the board, so it is given back.
+          pendingHintRef.current = null;
+          hintWallet?.add(1);
+        }
         setSkipped(true);
         sound.classicCompletion();
         // Progress keeps the best rating, so a level that already has more
@@ -308,7 +323,7 @@ export function GameScreen({
         }
       },
     );
-  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound]);
+  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound, hintWallet]);
 
   const placeHint = useCallback((): boolean => {
     const current = stateRef.current;
@@ -322,12 +337,21 @@ export function GameScreen({
     if (hint === null) {
       return false;
     }
-    // Any pending removal animation is cancelled; the hint decides the board.
-    setRemovalEffect(null);
-    if (hint.conflicts.length === 0) {
-      // Same placement animation and haptic as a drawn rectangle.
-      placementFeedback.registerAttempt(hint.rect);
+    if (activeRemovalEffectRef.current !== null) {
+      return false;
     }
+    const [first, ...others] = hint.conflicts;
+    if (first !== undefined) {
+      // Wrong rectangles in the way first play the usual removal effect; the
+      // hint is placed once it finishes.
+      nextRemovalEffectIdRef.current += 1;
+      const effectId = nextRemovalEffectIdRef.current;
+      pendingHintRef.current = { effectId, rect: hint.rect };
+      setRemovalEffect({ id: effectId, rect: first, alsoRects: others });
+      return true;
+    }
+    // Same placement animation and haptic as a drawn rectangle.
+    placementFeedback.registerAttempt(hint.rect);
     dispatch({ type: 'applyHint', rect: hint.rect });
     return true;
   }, [placementFeedback, setRemovalEffect]);
@@ -388,8 +412,13 @@ export function GameScreen({
     // callback checks the ref at call time, so it becomes a no-op and cannot
     // touch a rectangle placed after the restart.
     setRemovalEffect(null);
+    if (pendingHintRef.current !== null) {
+      // The hint never reached the board, so it is given back.
+      pendingHintRef.current = null;
+      hintWallet?.add(1);
+    }
     dispatch({ type: 'restartWithRemovalPenalty' });
-  }, [dispatch, setRemovalEffect]);
+  }, [dispatch, setRemovalEffect, hintWallet]);
 
   return (
     <View style={styles.screen} testID="classic-game-screen">
