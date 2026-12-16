@@ -474,9 +474,7 @@ export function GameScreen({
             {showHint ? (
               <Button
                 label={
-                  hintAdStatus === 'loading'
-                    ? t('game.skipLoading')
-                    : hintCount === null
+                  hintCount === null
                       ? t('game.hint')
                       : hintCount > 0
                       ? t('game.hintCount', { count: hintCount })
@@ -492,7 +490,7 @@ export function GameScreen({
                 }
                 accessibilityHint={t('game.hintHint')}
                 leadingIcon={
-                  hintCount !== null && hintCount > 0 ? undefined : <AdBadge testID="classic-hint-ad-badge" />
+                  hintCount !== null && hintCount > 0 ? undefined : <AdBadge testID="classic-hint-ad-badge" loading={hintAdStatus === 'loading'} />
                 }
                 style={styles.skipButton}
                 testID="classic-hint-button"
@@ -500,18 +498,20 @@ export function GameScreen({
             ) : null}
             {showSkip ? (
               <Button
-                label={skipAdStatus === 'loading' ? t('game.skipLoading') : t('game.skip')}
+                label={t('game.skip')}
                 onPress={handleSkipWithAd}
                 disabled={!canOfferSkip || adLoading}
                 variant="ghost"
                 accessibilityLabel={t('game.skipA11y')}
                 accessibilityHint={t('game.skipHint')}
-                leadingIcon={<AdBadge testID="classic-skip-ad-badge" />}
+                leadingIcon={<AdBadge testID="classic-skip-ad-badge" loading={skipAdStatus === 'loading'} />}
                 style={styles.skipButton}
                 testID="classic-skip-button"
               />
             ) : null}
           </View>
+          {/* Room for the ad message is kept even when it is empty, so it never moves the board. */}
+          <View style={styles.skipErrorSlot}>
           {hintAdStatus === 'unavailable' || hintAdStatus === 'dismissed' ? (
             <Text
               style={styles.skipError}
@@ -529,6 +529,7 @@ export function GameScreen({
               {t(skipAdStatus === 'dismissed' ? 'game.skipDismissed' : 'game.skipUnavailable')}
             </Text>
           ) : null}
+          </View>
         </View>
       ) : null}
 
@@ -596,6 +597,10 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   skipButton: {
     minHeight: scaled(40),
     paddingHorizontal: spacing.xl,
+  },
+  skipErrorSlot: {
+    minHeight: typography.caption.lineHeight * 2,
+    justifyContent: 'flex-start',
   },
   skipError: {
     ...typography.caption,

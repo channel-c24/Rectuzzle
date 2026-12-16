@@ -87,9 +87,11 @@ describe('Classic Skip Level with a rewarded ad', () => {
 
     await press(findByTestID(mounted.container, 'classic-skip-button'));
     expect(ad.shows).toBe(1);
+    // The label stays the same while loading; only the emblem turns into a spinner.
     expect(textsIn(findByTestID(mounted.container, 'classic-skip-button'))).toContain(
-      'Loading ad…',
+      'Skip Level',
     );
+    expect(findByTestID(mounted.container, 'classic-skip-ad-badge-loading')).toBeTruthy();
 
     ad.finish('rewarded');
     await flush();
