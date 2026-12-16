@@ -392,11 +392,8 @@ export function GameScreen({
         if (!mountedRef.current) {
           return;
         }
+        // The earned hints wait on the button; the player uses them by pressing it.
         setHintAdStatus('idle');
-        // The player pressed Hint, so the first earned hint is used at once.
-        if (placeHint()) {
-          hintWallet.spend();
-        }
       },
       () => {
         hintInFlightRef.current = false;

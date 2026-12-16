@@ -90,7 +90,7 @@ describe('Classic Hint button', () => {
     expect(textsIn(button).join(' ')).not.toMatch(/ad/i);
   });
 
-  it('gives three hints for a watched ad and uses one at once', async () => {
+  it('gives three hints for a watched ad without using one', async () => {
     const ad = new FakeRewardedAd();
     const wallet = createHintWallet(emptyStorage);
     const { mounted } = await renderGame(ad, wallet);
@@ -100,18 +100,19 @@ describe('Classic Hint button', () => {
     ad.finish('rewarded');
     await flush();
 
-    expect(wallet.get()).toBe(2);
-    expect(placedCount(mounted.container)).toContain('1 placed');
+    expect(wallet.get()).toBe(3);
+    expect(placedCount(mounted.container)).toContain('0 placed');
     const button = findByTestID(mounted.container, 'classic-hint-button');
-    expect(textsIn(button)).toContain('Hint (2)');
+    expect(textsIn(button)).toContain('Hint (3)');
     expect(findNode(mounted.container, (n) => n.props.testID === 'classic-hint-ad-badge')).toBeNull();
 
     // Saved hints are used without another ad.
     await press(button);
     await flush();
     expect(ad.shows).toBe(1);
-    expect(wallet.get()).toBe(1);
-    expect(placedCount(mounted.container)).toContain('2 placed');
+    expect(wallet.get()).toBe(2);
+    expect(placedCount(mounted.container)).toContain('1 placed');
+    expect(textsIn(findByTestID(mounted.container, 'classic-hint-button'))).toContain('Hint (2)');
   });
 
   it.each<RewardedOutcome>(['dismissed', 'unavailable'])(
