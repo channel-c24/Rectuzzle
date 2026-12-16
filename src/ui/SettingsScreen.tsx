@@ -440,15 +440,15 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   sectionTitle: {
     ...typography.label,
-    color: c.primary,
+    color: c.textTertiary,
+    marginLeft: spacing.sm,
   },
   sectionRows: {
     gap: spacing.sm,
   },
   valueText: {
-    ...typography.body,
+    ...typography.bodyStrong,
     color: c.textSecondary,
-    fontWeight: '700',
   },
   linkChevron: {
     ...typography.heading,

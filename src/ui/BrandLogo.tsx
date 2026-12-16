@@ -4,7 +4,7 @@ import { useFonts } from 'expo-font';
 
 import fredokaBold from '../../assets/fonts/Fredoka_700Bold.ttf';
 import { useReducedMotion } from './useReducedMotion';
-import { twilightColors, twilightRectPalette } from './theme';
+import { twilightColors } from './theme';
 import { scaled } from './tabletScale';
 
 export const LOGO_FONT_FAMILY = 'Fredoka-Bold';
@@ -37,10 +37,12 @@ export function splitLogoWord(word: string): readonly string[] {
 }
 
 const PIECE_COLORS = [
-  twilightRectPalette[0], // sky blue
-  twilightRectPalette[2], // orange
-  twilightRectPalette[3], // mint
-  twilightRectPalette[4], // pink
+  // The logo keeps its original colors on purpose: it is the brand mark and
+  // stays exactly as approved, even though the board palette was refreshed.
+  '#5BC0FF', // sky blue
+  '#FF9E5E', // orange
+  '#58DFA6', // mint
+  '#F7A6D8', // pink
 ] as const;
 const PIECE_TILTS = [-3, 2, -2, 3] as const;
 

@@ -35,10 +35,10 @@ describe('Surface', () => {
     expect(surface.props.testID).toBe('panel');
     expect(surface.props.accessibilityRole).toBeUndefined();
     expect(style.padding).toBe(16);
-    expect(style.borderRadius).toBe(16);
+    expect(style.borderRadius).toBe(22);
     expect(style.borderWidth).toBe(1);
-    expect(style.backgroundColor).toBe('#241E3B');
-    expect(style.borderColor).toBe('#3A3157');
+    expect(style.backgroundColor).toBe('#1C1730');
+    expect(style.borderColor).toBe('#2C2545');
     expect(style.shadowOpacity).toBeUndefined();
     expect(style.elevation).toBeUndefined();
     expect(textOf(surface)).toBe('Body');
@@ -64,9 +64,9 @@ describe('Surface', () => {
     );
 
     const style = styleOf(surfaceNode(mounted.container));
-    expect(style.shadowOpacity).toBe(0.24);
-    expect(style.shadowRadius).toBe(12);
-    expect(style.elevation).toBe(4);
+    expect(style.shadowOpacity).toBe(0.28);
+    expect(style.shadowRadius).toBe(18);
+    expect(style.elevation).toBe(5);
 
     mounted.unmount();
   });
@@ -103,8 +103,8 @@ describe('Surface', () => {
     await pressIn(surfaceNode(mounted.container));
 
     const style = styleOf(surfaceNode(mounted.container));
-    expect(style.backgroundColor).toBe('#2E2749');
-    expect(style.borderColor).toBe('#4B4070');
+    expect(style.backgroundColor).toBe('#262040');
+    expect(style.borderColor).toBe('#41376A');
 
     mounted.unmount();
   });
@@ -133,7 +133,7 @@ describe('Surface', () => {
 
     const surface = surfaceNode(mounted.container);
     expect(surface.props.accessibilityState).toEqual({ disabled: true });
-    expect(styleOf(surface).backgroundColor).toBe('#1A1530');
+    expect(styleOf(surface).backgroundColor).toBe('#161226');
 
     await press(surface);
 

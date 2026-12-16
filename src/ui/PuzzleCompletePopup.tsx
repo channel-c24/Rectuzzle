@@ -4,10 +4,12 @@ import { useTranslation } from '../i18n';
 import type { ScoreBreakdown } from '../state/endlessScore';
 import type { PersonalBest } from '../storage/personalBest';
 import { Button } from './components/Button';
+import { BottomSheet } from './components/BottomSheet';
 import { Surface } from './components/Surface';
+import { fontFamilies } from './fonts';
 import { formatPersonalBestValue } from './endlessPresentation';
 import type { BestLoadStatus } from './endlessResultState';
-import { radii, shadows, spacing, typography, type ThemeColors } from './theme';
+import { radii, spacing, typography, type ThemeColors } from './theme';
 import { useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
 import { scaled } from './tabletScale';
@@ -82,13 +84,11 @@ export function PuzzleCompletePopup({
       animationType={reduceMotion ? 'none' : 'fade'}
       onRequestClose={onHome}
     >
-      <View style={styles.backdrop} testID="puzzle-complete-backdrop">
-        <Surface
-          padding={spacing.xxl}
-          radius={radii.lg}
-          style={[styles.popup, shadows.modal]}
-          testID="puzzle-complete-card"
-        >
+      <BottomSheet
+        backdropTestID="puzzle-complete-backdrop"
+        style={styles.popup}
+        testID="puzzle-complete-card"
+      >
           <Text style={styles.title}>
             {t('endless.popup.title', { number: puzzleNumber })}
           </Text>
@@ -169,8 +169,7 @@ export function PuzzleCompletePopup({
               {t('endless.popup.homeSaveError')}
             </Text>
           ) : null}
-        </Surface>
-      </View>
+      </BottomSheet>
     </Modal>
   );
 }
@@ -223,16 +222,7 @@ function Stat({ label, value }: StatProps) {
 }
 
 const createStyles = (c: ThemeColors) => StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: c.modalBackdrop,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xxl,
-  },
   popup: {
-    width: '100%',
-    maxWidth: scaled(380),
     gap: spacing.lg,
   },
   title: {
@@ -250,14 +240,13 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: spacing.md,
   },
   breakdownLabel: {
-    ...typography.caption,
+    ...typography.label,
     color: c.textSecondary,
-    fontWeight: '600',
   },
   breakdownValue: {
     ...typography.body,
+    fontFamily: fontFamilies.numeral,
     color: c.text,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   penaltyValue: {
@@ -277,9 +266,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     color: c.text,
   },
   capNote: {
-    ...typography.caption,
+    ...typography.label,
     color: c.error,
-    fontWeight: '600',
     textAlign: 'right',
   },
   runScoreRow: {
@@ -288,15 +276,15 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
     backgroundColor: c.surfaceSunken,
+    borderTopColor: c.wellShade,
   },
   runScoreLabel: {
     ...typography.label,
     color: c.textTertiary,
   },
   runScoreValue: {
-    ...typography.heading,
-    color: c.text,
-    fontVariant: ['tabular-nums'],
+    ...typography.stat,
+    color: c.primary,
   },
   statsRow: {
     flexDirection: 'row',
@@ -309,11 +297,9 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: spacing.xs,
   },
   statLabel: {
-    ...typography.label,
+    ...typography.caption,
     color: c.textTertiary,
-    fontSize: scaled(11),
-    lineHeight: scaled(14),
-    letterSpacing: scaled(1),
+    textAlign: 'center',
   },
   statValue: {
     ...typography.heading,
@@ -327,9 +313,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     marginTop: spacing.xs,
   },
   homeError: {
-    ...typography.caption,
+    ...typography.label,
     color: c.error,
-    fontWeight: '600',
     textAlign: 'center',
   },
   actionButton: {

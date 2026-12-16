@@ -45,9 +45,8 @@ describe('Turkish screen rendering', () => {
           'Endless Series',
           'Süresiz',
           'Süreli',
-          'Oyna →',
-          'Acele etme',
-          'Süreye karşı yarış',
+          // The card's call to action is shown without the arrow.
+          'Oyna',
         ]),
       );
 

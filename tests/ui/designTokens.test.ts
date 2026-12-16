@@ -8,6 +8,7 @@ import {
   twilightRectPalette,
   typography,
 } from '../../src/ui/theme';
+import { tileInkColor } from '../../src/ui/colorShade';
 
 const NORMAL_TEXT_MINIMUM = 4.5;
 const LARGE_TEXT_MINIMUM = 3;
@@ -73,52 +74,62 @@ describe('WCAG contrast helper', () => {
 describe('Twilight token contract', () => {
   it('exposes the approved core, semantic, board, and overlay tokens', () => {
     expect(twilightColors).toEqual({
-      background: '#141024',
-      backgroundTop: '#1B1533',
-      surface: '#241E3B',
-      surfaceRaised: '#2E2749',
-      surfaceSunken: '#1A1530',
-      borderSubtle: '#3A3157',
-      borderStrong: '#4B4070',
-      text: '#F4F1FA',
-      textSecondary: '#B9B2CE',
-      textTertiary: '#8C84A6',
+      background: '#120E1F',
+      backgroundTop: '#1E1733',
+      surface: '#1C1730',
+      surfaceRaised: '#262040',
+      surfaceSunken: '#161226',
+      surfaceHighlight: 'rgba(255, 255, 255, 0.07)',
+      surfaceEdge: 'rgba(0, 0, 0, 0.32)',
+      borderSubtle: '#2C2545',
+      borderStrong: '#41376A',
+      text: '#F5F1FA',
+      textSecondary: '#B4ACC9',
+      textTertiary: '#8F86A8',
       textOnAccent: '#1A1024',
       primary: '#FFB26B',
       primaryPressed: '#F09A52',
-      success: '#58DFA6',
+      primaryEdge: '#C9773A',
+      primaryHighlight: '#FFE2C4',
+      success: '#43C998',
       error: '#F2707E',
       warning: '#F2C94C',
       info: '#8FB8FF',
-      boardFrame: '#2B2347',
-      boardBackground: '#0E0A1C',
-      emptyCell: '#1E1836',
-      clueCell: '#4A3D6E',
-      cellBorder: '#3B3159',
+      gold: '#F5BE3D',
+      goldEdge: '#9A6510',
+      starEmpty: 'rgba(255, 255, 255, 0.16)',
+      boardFrame: '#2C2545',
+      boardBackground: '#0B0817',
+      emptyCell: '#1A1530',
+      wellShade: '#0E0A1B',
+      clueCell: '#3B3060',
+      clueRing: '#56488C',
+      cellBorder: '#2C2545',
       clueTextOnCell: '#FFF7E8',
       clueTextOnFill: '#1A1024',
-      previewBorder: '#FFE3A3',
-      previewFill: 'rgba(255, 209, 102, 0.20)',
-      successFill: 'rgba(88, 223, 166, 0.16)',
+      previewBorder: '#FFB26B',
+      previewFill: 'rgba(255, 178, 107, 0.24)',
+      successFill: 'rgba(67, 201, 152, 0.16)',
       errorFill: 'rgba(242, 112, 126, 0.16)',
-      modalBackdrop: 'rgba(11, 8, 20, 0.78)',
+      modalBackdrop: 'rgba(8, 6, 16, 0.72)',
+      shadow: '#000000',
     });
   });
 
   it('exposes the approved Twilight rectangle palette', () => {
     expect(twilightRectPalette).toEqual([
-      '#5BC0FF',
-      '#A78BFA',
-      '#FF9E5E',
-      '#58DFA6',
-      '#F7A6D8',
-      '#F2C94C',
-      '#4C8DFF',
-      '#F2707E',
-      '#3FD6C4',
-      '#C4E76A',
-      '#E57BFF',
-      '#D9C7AE',
+      '#4AA8F0',
+      '#9B7BF0',
+      '#F59152',
+      '#43C998',
+      '#EE8FC6',
+      '#EDBE3E',
+      '#3F7BEA',
+      '#E8606F',
+      '#2FC0AE',
+      '#AED65A',
+      '#D46CF0',
+      '#CDB894',
     ]);
   });
 });
@@ -202,6 +213,14 @@ describe('Twilight clue contrast', () => {
   }
 });
 
+describe('tile clue ink contrast', () => {
+  for (const color of rectPalette) {
+    it(`prints readable clue numerals in a deep shade of ${color}`, () => {
+      expectNormalTextContrast(tileInkColor(color), color);
+    });
+  }
+});
+
 describe('live board palette contrast', () => {
   it('keeps every live rectangle color readable behind clue numerals', () => {
     for (const color of rectPalette) {
@@ -279,90 +298,79 @@ describe('design scales', () => {
   it('exposes the approved radius scale', () => {
     expect(radii).toEqual({
       sm: 8,
-      md: 12,
-      lg: 16,
-      xl: 20,
+      md: 14,
+      lg: 18,
+      xl: 22,
+      sheet: 30,
       pill: 999,
     });
   });
 
   it('exposes the approved typography roles', () => {
     expect(Object.keys(typography).sort()).toEqual(
-      ['body', 'button', 'caption', 'display', 'heading', 'hero', 'label', 'stat', 'title'].sort(),
+      [
+        'body',
+        'bodyStrong',
+        'button',
+        'caption',
+        'display',
+        'heading',
+        'hero',
+        'label',
+        'stat',
+        'title',
+      ].sort(),
     );
 
-    expect(typography.display).toMatchObject({
-      fontSize: 30,
-      lineHeight: 36,
-      fontWeight: '800',
-    });
-    expect(typography.title).toMatchObject({
-      fontSize: 26,
-      lineHeight: 32,
-      fontWeight: '800',
-    });
-    expect(typography.heading).toMatchObject({
-      fontSize: 20,
-      lineHeight: 26,
-      fontWeight: '800',
-    });
-    expect(typography.body).toMatchObject({
-      fontSize: 15,
-      lineHeight: 22,
-      fontWeight: '400',
-    });
-    expect(typography.label).toMatchObject({
-      fontSize: 12,
-      lineHeight: 16,
-      fontWeight: '700',
-      letterSpacing: 1.2,
-      textTransform: 'uppercase',
-    });
-    expect(typography.caption).toMatchObject({
-      fontSize: 12,
-      lineHeight: 16,
-      fontWeight: '500',
-    });
-    expect(typography.button).toMatchObject({
-      fontSize: 16,
-      lineHeight: 20,
-      fontWeight: '700',
-    });
+    expect(typography.display).toMatchObject({ fontSize: 30, lineHeight: 38, fontFamily: 'Nunito-ExtraBold' });
+    expect(typography.title).toMatchObject({ fontSize: 27, lineHeight: 34, fontFamily: 'Nunito-ExtraBold' });
+    expect(typography.heading).toMatchObject({ fontSize: 20, lineHeight: 26, fontFamily: 'Nunito-ExtraBold' });
+    expect(typography.body).toMatchObject({ fontSize: 16, lineHeight: 23, fontFamily: 'Figtree-Regular' });
+    expect(typography.bodyStrong).toMatchObject({ fontSize: 16, lineHeight: 23, fontFamily: 'Figtree-SemiBold' });
+    expect(typography.label).toMatchObject({ fontSize: 13, lineHeight: 17, fontFamily: 'Figtree-SemiBold' });
+    expect(typography.caption).toMatchObject({ fontSize: 13, lineHeight: 17, fontFamily: 'Figtree-Medium' });
+    expect(typography.button).toMatchObject({ fontSize: 17, lineHeight: 22, fontFamily: 'Nunito-ExtraBold' });
     expect(typography.stat).toMatchObject({
-      fontSize: 24,
+      fontSize: 22,
       lineHeight: 28,
-      fontWeight: '800',
+      fontFamily: 'Fredoka-SemiBold',
       fontVariant: ['tabular-nums'],
     });
     expect(typography.hero).toMatchObject({
       fontSize: 44,
-      lineHeight: 48,
-      fontWeight: '800',
+      lineHeight: 52,
+      fontFamily: 'Fredoka-SemiBold',
       fontVariant: ['tabular-nums'],
     });
+  });
+
+  it('never sets a font weight, since each weight is its own font family', () => {
+    for (const role of Object.values(typography)) {
+      expect(role).not.toHaveProperty('fontWeight');
+    }
   });
 
   it('exposes iOS and Android compatible shadow presets', () => {
     expect(shadows.card).toEqual({
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.24,
-      shadowRadius: 12,
-      elevation: 4,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.28,
+      shadowRadius: 18,
+      elevation: 5,
     });
     expect(shadows.modal).toEqual({
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.32,
-      shadowRadius: 24,
-      elevation: 10,
+      shadowOffset: { width: 0, height: -12 },
+      shadowOpacity: 0.4,
+      shadowRadius: 28,
+      elevation: 12,
     });
     expect(shadows.board).toEqual({
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.28,
-      shadowRadius: 16,
-      elevation: 6,
+      shadowOffset: { width: 0, height: 16 },
+      shadowOpacity: 0.4,
+      shadowRadius: 22,
+      elevation: 8,
     });
   });
 });

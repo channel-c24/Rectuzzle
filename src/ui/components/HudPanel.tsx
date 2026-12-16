@@ -31,7 +31,7 @@ export function HudPanel({ children, style, testID }: HudPanelProps) {
       >
         <Surface
           padding={0}
-          radius={radii.md}
+          radius={radii.lg}
           style={styles.backdrop}
           testID={testID === undefined ? undefined : `${testID}-backdrop`}
         >
@@ -49,15 +49,16 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   backdropSlot: {
     position: 'absolute',
-    top: -spacing.xs,
-    right: -spacing.sm,
-    bottom: -spacing.xs,
-    left: -spacing.sm,
+    top: -spacing.sm,
+    right: -spacing.md,
+    bottom: -spacing.sm,
+    left: -spacing.md,
   },
   backdrop: {
     flex: 1,
-    backgroundColor: c.surfaceSunken,
+    backgroundColor: c.surface,
     borderColor: c.borderSubtle,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderTopColor: c.borderStrong,
+    borderWidth: 1,
   },
 });

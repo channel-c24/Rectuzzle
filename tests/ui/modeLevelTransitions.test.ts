@@ -168,7 +168,6 @@ describe('Mode Select entrance render', () => {
     const html = renderModes();
 
     expect(html).toContain('Rectuzzle');
-    expect(html).toContain('Rectangle Puzzle');
     expect(html).toContain('Classic');
     expect(html).toContain('Endless Series');
     expect(html).toContain('999 Levels');

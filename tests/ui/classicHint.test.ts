@@ -103,7 +103,8 @@ describe('Classic Hint button', () => {
     expect(wallet.get()).toBe(3);
     expect(placedCount(mounted.container)).toContain('0 placed');
     const button = findByTestID(mounted.container, 'classic-hint-button');
-    expect(textsIn(button)).toContain('Hint (3)');
+    // The saved count sits in a small pill beside the word.
+    expect(textsIn(button)).toEqual(expect.arrayContaining(['Hint', '3']));
     expect(findNode(mounted.container, (n) => n.props.testID === 'classic-hint-ad-badge')).toBeNull();
 
     // Saved hints are used without another ad.
@@ -112,7 +113,9 @@ describe('Classic Hint button', () => {
     expect(ad.shows).toBe(1);
     expect(wallet.get()).toBe(2);
     expect(placedCount(mounted.container)).toContain('1 placed');
-    expect(textsIn(findByTestID(mounted.container, 'classic-hint-button'))).toContain('Hint (2)');
+    expect(textsIn(findByTestID(mounted.container, 'classic-hint-button'))).toEqual(
+      expect.arrayContaining(['Hint', '2']),
+    );
   });
 
   it.each<RewardedOutcome>(['dismissed', 'unavailable'])(
@@ -219,9 +222,12 @@ describe('Classic Hint button', () => {
     await press(findByTestID(mounted.container, 'classic-hint-button'));
     await flush();
 
-    // The wrong rectangle is still there, playing the removal effect.
+    // The wrong rectangle is still placed, drawn by the removal effect while
+    // it shakes (its resting tile is hidden meanwhile).
     expect(findByTestID(mounted.container, 'board-removal-1')).toBeTruthy();
-    expect(findByTestID(mounted.container, 'board-seam-0-0-4x1')).toBeTruthy();
+    expect(
+      findNode(mounted.container, (n) => n.props.testID === 'board-tile-0-0-4x1'),
+    ).toBeNull();
     expect(placedCount(mounted.container)).toContain('1 placed');
     expect(wallet.get()).toBe(0);
 
@@ -235,9 +241,9 @@ describe('Classic Hint button', () => {
       findNode(mounted.container, (n) => n.props.testID === 'board-removal-1'),
     ).toBeNull();
     expect(placedCount(mounted.container)).toContain('1 placed');
-    expect(findByTestID(mounted.container, 'board-seam-0-0-2x2')).toBeTruthy();
+    expect(findByTestID(mounted.container, 'board-tile-0-0-2x2')).toBeTruthy();
     expect(
-      findNode(mounted.container, (n) => n.props.testID === 'board-seam-0-0-4x1'),
+      findNode(mounted.container, (n) => n.props.testID === 'board-tile-0-0-4x1'),
     ).toBeNull();
     expect(findByTestID(mounted.container, 'classic-stars').props.accessibilityLabel).toContain(
       '3',

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import { HudPanel } from '../../src/ui/components/HudPanel';
 import { radii, spacing, twilightColors } from '../../src/ui/theme';
@@ -39,17 +39,18 @@ describe('HudPanel', () => {
     const slot = findByTestID(mounted.container, 'hud-panel-backdrop-slot');
     const slotStyle = styleOf(slot);
     expect(slotStyle.position).toBe('absolute');
-    expect(slotStyle.top).toBe(-spacing.xs);
-    expect(slotStyle.right).toBe(-spacing.sm);
-    expect(slotStyle.bottom).toBe(-spacing.xs);
-    expect(slotStyle.left).toBe(-spacing.sm);
+    expect(slotStyle.top).toBe(-spacing.sm);
+    expect(slotStyle.right).toBe(-spacing.md);
+    expect(slotStyle.bottom).toBe(-spacing.sm);
+    expect(slotStyle.left).toBe(-spacing.md);
 
     const backdrop = findByTestID(mounted.container, 'hud-panel-backdrop');
     const backdropStyle = styleOf(backdrop);
-    expect(backdropStyle.backgroundColor).toBe(twilightColors.surfaceSunken);
+    expect(backdropStyle.backgroundColor).toBe(twilightColors.surface);
     expect(backdropStyle.borderColor).toBe(twilightColors.borderSubtle);
-    expect(backdropStyle.borderWidth).toBe(StyleSheet.hairlineWidth);
-    expect(backdropStyle.borderRadius).toBe(radii.md);
+    expect(backdropStyle.borderTopColor).toBe(twilightColors.borderStrong);
+    expect(backdropStyle.borderWidth).toBe(1);
+    expect(backdropStyle.borderRadius).toBe(radii.lg);
 
     mounted.unmount();
   });

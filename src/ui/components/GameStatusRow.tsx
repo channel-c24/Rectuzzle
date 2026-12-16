@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
 
 import { useTranslation } from '../../i18n';
 import { spacing, typography, type ThemeColors } from '../theme';
+import { fontFamilies } from '../fonts';
 import { useThemedStyles } from '../ThemeProvider';
 import { HudPanel } from './HudPanel';
 import { scaled } from '../tabletScale';
@@ -86,14 +87,13 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: spacing.md,
   },
   placedCount: {
-    ...typography.caption,
-    color: c.textTertiary,
-    fontWeight: '600',
+    ...typography.label,
+    fontSize: scaled(14),
+    color: c.textSecondary,
   },
   feedback: {
     flex: 1,
-    ...typography.caption,
-    fontWeight: '600',
+    ...typography.label,
     textAlign: 'right',
   },
   penaltyOverlay: {
@@ -108,6 +108,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   penaltyNotice: {
     color: c.error,
     fontSize: scaled(16),
-    fontWeight: '800',
+    fontFamily: fontFamilies.display,
   },
 });

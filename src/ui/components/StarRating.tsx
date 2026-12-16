@@ -59,12 +59,16 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   star: {
-    fontWeight: '700',
+    marginHorizontal: 1,
   },
+  // Flat gold with a thin darker rim below, like a stamped coin.
   filledStar: {
-    color: c.warning,
+    color: c.gold,
+    textShadowColor: c.goldEdge,
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 0,
   },
   emptyStar: {
-    color: c.textTertiary,
+    color: c.starEmpty,
   },
 });

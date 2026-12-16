@@ -20,18 +20,26 @@ const createVariantStyles = (c: ThemeColors) => StyleSheet.create({
     backgroundColor: c.surfaceRaised,
     borderColor: c.borderSubtle,
   },
+  // Soft tags: a thin tinted outline and colored words, no solid fill.
   primary: {
-    backgroundColor: c.primary,
-    borderColor: c.primary,
+    backgroundColor: `${c.primary}14`,
+    borderColor: `${c.primary}66`,
   },
   success: {
-    backgroundColor: c.success,
-    borderColor: c.success,
+    backgroundColor: `${c.success}14`,
+    borderColor: `${c.success}66`,
   },
 });
 
 function textColorFor(variant: BadgeVariant, colors: ThemeColors): string {
-  return variant === 'neutral' ? colors.textSecondary : colors.textOnAccent;
+  switch (variant) {
+    case 'neutral':
+      return colors.textSecondary;
+    case 'primary':
+      return colors.primary;
+    case 'success':
+      return colors.success;
+  }
 }
 
 export function Badge({ label, variant = 'neutral', icon, style, testID }: BadgeProps) {
@@ -60,7 +68,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     ...typography.label,
     fontSize: scaled(11),
     lineHeight: scaled(14),
-    letterSpacing: scaled(0.8),
     // Badges receive human-authored labels; keep their original casing.
     textTransform: 'none',
   },

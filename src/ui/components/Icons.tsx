@@ -1,0 +1,104 @@
+import { StyleSheet, View } from 'react-native';
+
+import { scaled } from '../tabletScale';
+
+/**
+ * Small line icons drawn with plain views, so the game needs no icon font or
+ * image files and nothing can turn into an emoji. Each icon fits a square of
+ * `size` points and takes its color from the caller.
+ */
+interface IconProps {
+  readonly color: string;
+  readonly size?: number;
+}
+
+/** Four rounded squares: the level list. */
+export function GridIcon({ color, size = scaled(18) }: IconProps) {
+  const cell = size * 0.42;
+  const gap = size - cell * 2;
+  const square = { width: cell, height: cell, borderRadius: cell * 0.28, backgroundColor: color };
+  return (
+    <View style={{ width: size, height: size, flexDirection: 'row', flexWrap: 'wrap', gap }}>
+      <View style={square} />
+      <View style={square} />
+      <View style={square} />
+      <View style={square} />
+    </View>
+  );
+}
+
+/** An open circle with an arrowhead: start the level again. */
+export function RestartIcon({ color, size = scaled(18) }: IconProps) {
+  const stroke = Math.max(2, size * 0.13);
+  const head = size * 0.26;
+  return (
+    <View style={{ width: size, height: size }}>
+      <View
+        style={{
+          ...StyleSheet.absoluteFill,
+          borderRadius: size / 2,
+          borderWidth: stroke,
+          borderColor: color,
+          borderTopColor: 'transparent',
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: -head * 0.05,
+          right: size * 0.02,
+          width: 0,
+          height: 0,
+          borderLeftWidth: head,
+          borderTopWidth: head * 0.75,
+          borderBottomWidth: head * 0.75,
+          borderLeftColor: color,
+          borderTopColor: 'transparent',
+          borderBottomColor: 'transparent',
+          transform: [{ rotate: '20deg' }],
+        }}
+      />
+    </View>
+  );
+}
+
+/** Three slider lines of different lengths: settings. */
+export function SettingsIcon({ color, size = scaled(20) }: IconProps) {
+  const stroke = Math.max(2, size * 0.12);
+  const line = (width: number) => ({
+    width,
+    height: stroke,
+    borderRadius: stroke / 2,
+    backgroundColor: color,
+  });
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'center', gap: size * 0.18 }}>
+      <View style={line(size)} />
+      <View style={line(size * 0.62)} />
+      <View style={line(size * 0.84)} />
+    </View>
+  );
+}
+
+/** A left-pointing chevron: go back. */
+export function BackIcon({ color, size = scaled(18) }: IconProps) {
+  const stroke = Math.max(2, size * 0.14);
+  const arm = size * 0.5;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: arm,
+          height: arm,
+          marginLeft: arm * 0.4,
+          borderLeftWidth: stroke,
+          borderBottomWidth: stroke,
+          borderColor: color,
+          borderBottomLeftRadius: stroke / 2,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+    </View>
+  );
+}

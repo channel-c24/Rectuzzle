@@ -50,9 +50,9 @@ describe('StarRating', () => {
       const texts = findNodes(root, (node) => node.type === 'Text');
       expect(texts).toHaveLength(3);
       expect(texts.map((node) => styleOf(node).color)).toEqual([
-        stars >= 1 ? twilightColors.warning : twilightColors.textTertiary,
-        stars >= 2 ? twilightColors.warning : twilightColors.textTertiary,
-        stars >= 3 ? twilightColors.warning : twilightColors.textTertiary,
+        stars >= 1 ? twilightColors.gold : twilightColors.starEmpty,
+        stars >= 2 ? twilightColors.gold : twilightColors.starEmpty,
+        stars >= 3 ? twilightColors.gold : twilightColors.starEmpty,
       ]);
     } finally {
       mounted.unmount();

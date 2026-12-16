@@ -32,23 +32,23 @@ const VARIANT_CASES: readonly VariantCase[] = [
   },
   {
     variant: 'secondary',
-    background: '#241E3B',
-    border: '#3A3157',
-    text: '#F4F1FA',
-    pressedBackground: '#2E2749',
-    pressedBorder: '#4B4070',
+    background: '#1C1730',
+    border: '#2C2545',
+    text: '#F5F1FA',
+    pressedBackground: '#262040',
+    pressedBorder: '#41376A',
   },
   {
     variant: 'ghost',
     background: 'transparent',
     border: 'transparent',
-    text: '#F4F1FA',
-    pressedBackground: '#241E3B',
-    pressedBorder: '#241E3B',
+    text: '#F5F1FA',
+    pressedBackground: '#1C1730',
+    pressedBorder: '#1C1730',
   },
   {
     variant: 'destructive',
-    background: '#241E3B',
+    background: '#1C1730',
     border: '#F2707E',
     text: '#F2707E',
     pressedBackground: 'rgba(242, 112, 126, 0.16)',
@@ -85,9 +85,9 @@ describe('Button', () => {
 
       const button = buttonNode(mounted.container);
       const style = styleOf(button);
-      expect(style.minHeight).toBe(48);
+      expect(style.minHeight).toBe(52);
       expect(style.paddingHorizontal).toBe(20);
-      expect(style.borderRadius).toBe(12);
+      expect(style.borderRadius).toBe(14);
       expect(style.backgroundColor).toBe(entry.background);
       expect(style.borderColor).toBe(entry.border);
 
@@ -147,9 +147,9 @@ describe('Button', () => {
     const button = buttonNode(mounted.container);
     const style = styleOf(button);
     expect(button.props.accessibilityState).toEqual({ disabled: true });
-    expect(style.backgroundColor).toBe('#1A1530');
-    expect(style.borderColor).toBe('#3A3157');
-    expect(styleOf(labelNode(button)).color).toBe('#8C84A6');
+    expect(style.backgroundColor).toBe('#161226');
+    expect(style.borderColor).toBe('#2C2545');
+    expect(styleOf(labelNode(button)).color).toBe('#8F86A8');
 
     await press(button);
 
@@ -170,9 +170,9 @@ describe('Button', () => {
 
     const button = buttonNode(mounted.container);
     const style = styleOf(button);
-    expect(style.backgroundColor).toBe('#1A1530');
-    expect(style.borderColor).toBe('#3A3157');
-    expect(styleOf(labelNode(button)).color).toBe('#8C84A6');
+    expect(style.backgroundColor).toBe('#161226');
+    expect(style.borderColor).toBe('#2C2545');
+    expect(styleOf(labelNode(button)).color).toBe('#8F86A8');
 
     mounted.unmount();
   });

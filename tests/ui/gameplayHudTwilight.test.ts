@@ -30,7 +30,7 @@ import {
   type RendererNode,
 } from '../support/testRenderer';
 
-const CLASSIC_CHROME_HEIGHT = 300;
+const CLASSIC_CHROME_HEIGHT = 260;
 const ENDLESS_CHROME_HEIGHT = 360;
 const SCREEN_HORIZONTAL_PADDING = 32;
 const MIN_BOARD_SIZE = 160;
@@ -79,15 +79,18 @@ describe('Classic gameplay HUD', () => {
     expect(styleOf(findByTestID(mounted.container, 'classic-game-screen')).backgroundColor).toBe(
       twilightColors.background,
     );
-    expect(styleOf(exactText(mounted.container, 'Rectuzzle')).color).toBe(
+    // The brand title is left to the menu; the level title leads the top bar.
+    expect(
+      findNode(mounted.container, (node) => node.type === 'Text' && textOf(node) === 'Rectuzzle'),
+    ).toBeNull();
+    expect(styleOf(exactText(mounted.container, DEFAULT_PUZZLE.id)).color).toBe(
       twilightColors.text,
     );
-    expect(styleOf(exactText(mounted.container, 'Rectangle Puzzle')).color).toBe(
-      twilightColors.textTertiary,
-    );
-    expect(styleOf(exactText(mounted.container, DEFAULT_PUZZLE.id)).color).toBe(
-      twilightColors.primary,
-    );
+    expect(
+      textOf(
+        exactText(mounted.container, `${DEFAULT_PUZZLE.width} × ${DEFAULT_PUZZLE.height}`),
+      ),
+    ).toBe(`${DEFAULT_PUZZLE.width} × ${DEFAULT_PUZZLE.height}`);
     expect(textOf(exactText(mounted.container, DEFAULT_PUZZLE.id))).toBe(DEFAULT_PUZZLE.id);
 
     // Classic no longer shows the gameplay instruction sentences above the board.
@@ -104,7 +107,8 @@ describe('Classic gameplay HUD', () => {
 
     const status = findByTestID(mounted.container, 'classic-status');
     expect(styleOf(status).width).toBe('100%');
-    expect(styleOf(status).maxWidth).toBe(460);
+    const boardSize = expectedBoardSize(CLASSIC_CHROME_HEIGHT);
+    expect(styleOf(status).maxWidth).toBe(boardSize - 24);
     expect(textOf(exactText(mounted.container, '0 placed'))).toBe('0 placed');
     // The top row carries only progress and stars: no instructional or
     // placement-status text (and no empty message container).
@@ -114,7 +118,7 @@ describe('Classic gameplay HUD', () => {
     expect(statusTexts).not.toContain('Drag to draw a rectangle around a single clue.');
     expect(
       styleOf(findByTestID(mounted.container, 'classic-status-backdrop')).backgroundColor,
-    ).toBe(twilightColors.surfaceSunken);
+    ).toBe(twilightColors.surface);
 
     const stars = findByTestID(mounted.container, 'classic-stars');
     expect(textOf(stars)).toBe('★★★');
@@ -126,8 +130,9 @@ describe('Classic gameplay HUD', () => {
     expect(levels.props.accessibilityLabel).toBe('Levels');
     expect(restart.props.accessibilityRole).toBe('button');
     expect(restart.props.accessibilityLabel).toBe('Restart');
-    expect(styleOf(levels).minHeight).toBe(44);
-    expect(styleOf(restart).minHeight).toBe(44);
+    // Both are square icon buttons in the top bar, beside the level title.
+    expect(styleOf(levels).width).toBe(46);
+    expect(styleOf(restart).height).toBe(46);
 
     await press(levels);
     expect(onExit).toHaveBeenCalledTimes(1);
@@ -172,7 +177,7 @@ describe('Endless gameplay HUD', () => {
       expect(styleOf(subtitle).color).toBe(twilightColors.textTertiary);
 
       const best = textStartingWith(mounted.container, 'Best:');
-      expect(styleOf(best).color).toBe(twilightColors.textTertiary);
+      expect(styleOf(best).color).toBe(twilightColors.textSecondary);
       const bestValue = findNodes(best, (node) => node.type === 'Text')[1];
       expect(bestValue).toBeDefined();
       expect(styleOf(bestValue!).color).toBe(twilightColors.primary);
@@ -180,7 +185,7 @@ describe('Endless gameplay HUD', () => {
       const stats = findByTestID(mounted.container, 'endless-stats');
       expect(styleOf(stats).flexDirection).toBe('row');
       expect(styleOf(findByTestID(mounted.container, 'endless-stats-backdrop')).backgroundColor).toBe(
-        twilightColors.surfaceSunken,
+        twilightColors.surface,
       );
       expect(textOf(exactText(mounted.container, 'Time'))).toBe('Time');
       expect(textOf(exactText(mounted.container, 'Score'))).toBe('Score');
