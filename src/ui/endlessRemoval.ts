@@ -17,6 +17,12 @@ export interface PendingRemoval {
 export interface RemovalEffect {
   readonly id: number;
   readonly rect: Rect;
+  /**
+   * More rectangles that play the same removal effect at the same time (a
+   * Classic hint clearing several wrong rectangles). `rect` stays the one
+   * whose animation reports the finish.
+   */
+  readonly alsoRects?: readonly Rect[];
 }
 
 export interface RemovalSession {

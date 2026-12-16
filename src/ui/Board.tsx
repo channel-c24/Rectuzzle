@@ -410,7 +410,8 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
               const backgroundColor =
                 removalEffect !== null &&
                 owner !== undefined &&
-                rectsEqual(owner.rect, removalEffect.rect)
+                (rectsEqual(owner.rect, removalEffect.rect) ||
+                  (removalEffect.alsoRects ?? []).some((rect) => rectsEqual(owner.rect, rect)))
                   ? colors.error
                   : owner !== undefined
                     ? rectPalette[owner.colorIndex % rectPalette.length]!
@@ -527,6 +528,18 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
             onFinished={onRemovalEffectFinished}
           />
         ) : null}
+        {removalEffect !== null
+          ? (removalEffect.alsoRects ?? []).map((rect, index) => (
+              <RemovalEffectOverlay
+                key={`${removalEffect.id}-also-${index}`}
+                effect={{ id: removalEffect.id, rect }}
+                testIDSuffix={`-also-${index}`}
+                cellSize={cellSize}
+                reduceMotion={reduceMotion}
+                onFinished={undefined}
+              />
+            ))
+          : null}
       </View>
     </Animated.View>
   );
@@ -602,6 +615,7 @@ interface RemovalEffectOverlayProps {
   readonly cellSize: number;
   readonly reduceMotion: boolean;
   readonly onFinished: ((id: number) => void) | undefined;
+  readonly testIDSuffix?: string;
 }
 
 /**
@@ -618,6 +632,7 @@ function RemovalEffectOverlay({
   cellSize,
   reduceMotion,
   onFinished,
+  testIDSuffix = '',
 }: RemovalEffectOverlayProps) {
   const styles = useThemedStyles(createStyles);
   const progress = useRef(new Animated.Value(0)).current;
@@ -656,7 +671,7 @@ function RemovalEffectOverlay({
 
   return (
     <Animated.View
-      testID={`board-removal-${effect.id}`}
+      testID={`board-removal-${effect.id}${testIDSuffix}`}
       pointerEvents="none"
       style={[
         styles.effect,

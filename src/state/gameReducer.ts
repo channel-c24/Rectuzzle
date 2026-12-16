@@ -1,5 +1,5 @@
 import type { Coord, Puzzle, Rect } from '../domain/types';
-import { rectsEqual, rectsShareEdge } from '../domain/geometry';
+import { rectsEqual, rectsOverlap, rectsShareEdge } from '../domain/geometry';
 import {
   containsCell,
   validateMove,
@@ -54,7 +54,12 @@ export type GameAction =
   | { readonly type: 'placeRect'; readonly rect: Rect }
   | { readonly type: 'tapCell'; readonly coord: Coord }
   | { readonly type: 'restart' }
-  | { readonly type: 'restartWithRemovalPenalty' };
+  | { readonly type: 'restartWithRemovalPenalty' }
+  /**
+   * Places a hinted solution rectangle. Wrong rectangles in its way are taken
+   * off first; those are not the player's removals, so they never cost stars.
+   */
+  | { readonly type: 'applyHint'; readonly rect: Rect };
 
 export function createInitialState(puzzle: Puzzle): GameState {
   return {
@@ -117,6 +122,34 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         feedback: won
           ? { kind: 'success', key: 'feedback.solved' }
           : { kind: 'success', key: 'feedback.placed' },
+      };
+    }
+
+    case 'applyHint': {
+      if (state.won) {
+        return state;
+      }
+      const kept = state.placed.filter(
+        (entry) => rectsEqual(entry.rect, action.rect) || !rectsOverlap(entry.rect, action.rect),
+      );
+      if (kept.some((entry) => rectsEqual(entry.rect, action.rect))) {
+        return state;
+      }
+      const placed = [
+        ...kept,
+        { rect: action.rect, colorIndex: chooseColorIndex(kept, action.rect) },
+      ];
+      const won = validatePartition(
+        state.puzzle,
+        placed.map((entry) => entry.rect),
+      ).valid;
+      return {
+        ...state,
+        placed,
+        won,
+        feedback: won
+          ? { kind: 'success', key: 'feedback.solved' }
+          : { kind: 'success', key: 'feedback.hintPlaced' },
       };
     }
 

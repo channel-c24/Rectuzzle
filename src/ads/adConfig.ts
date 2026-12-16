@@ -58,3 +58,6 @@ export const INTERSTITIAL_EVERY_SOLVED_LEVELS = 5;
 
 /** Endless runs can be continued with a rewarded ad at most this many times. */
 export const MAX_AD_CONTINUES_PER_RUN = 3;
+
+/** Hints the player gets for each rewarded ad watched from the Hint button. */
+export const HINTS_PER_AD = 3;

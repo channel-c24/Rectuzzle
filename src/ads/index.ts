@@ -11,7 +11,11 @@ import { createInterstitialPacer } from './interstitialPacer';
 import { createRewardedAdController, type RewardedAdController } from './rewardedController';
 
 export { ADS_SUPPORTED, initializeAds, isAdPrivacyOptionsRequired, showAdPrivacyOptions };
-export { INTERSTITIAL_EVERY_SOLVED_LEVELS, MAX_AD_CONTINUES_PER_RUN } from './adConfig';
+export {
+  HINTS_PER_AD,
+  INTERSTITIAL_EVERY_SOLVED_LEVELS,
+  MAX_AD_CONTINUES_PER_RUN,
+} from './adConfig';
 export { createInterstitialPacer, type InterstitialPacer } from './interstitialPacer';
 export type { RewardedAdController, RewardedOutcome } from './rewardedController';
 
@@ -49,6 +53,9 @@ export const continueRewardedAd: RewardedAdController = gatedBehindConsent(contr
  * Endless Continue button; only one of them is ever on screen.
  */
 export const skipLevelRewardedAd: RewardedAdController = continueRewardedAd;
+
+/** The Classic Hint button earns hints from the same rewarded ad slot. */
+export const hintRewardedAd: RewardedAdController = continueRewardedAd;
 
 /**
  * The interstitial shown between Classic levels. It is only shown when it is

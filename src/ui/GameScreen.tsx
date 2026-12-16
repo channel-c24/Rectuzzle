@@ -3,14 +3,19 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import {
   ADS_SUPPORTED,
+  HINTS_PER_AD,
+  hintRewardedAd,
   levelInterstitialAd,
   levelInterstitialPacer,
   skipLevelRewardedAd,
   type InterstitialPacer,
   type RewardedAdController,
 } from '../ads';
-import type { Coord, Puzzle } from '../domain/types';
+import type { Coord, Puzzle, Rect } from '../domain/types';
+import { findHint } from '../domain/hint';
 import { containsCell } from '../domain/rules';
+import type { HintWallet } from '../storage/hintBalance';
+import { useHintCount } from '../state/hintWallet';
 import { useTranslation } from '../i18n';
 import { createInitialState, gameReducer } from '../state/gameReducer';
 import { starsForRemovals, type StarRating } from '../state/starRating';
@@ -49,6 +54,13 @@ interface GameScreenProps {
    */
   readonly interstitialAd?: RewardedAdController | null;
   readonly interstitialPacer?: InterstitialPacer;
+  /**
+   * Rewarded ad behind the Hint button when no hints are left; each watched
+   * ad gives HINTS_PER_AD hints. `null` hides the button. Tests inject fakes.
+   */
+  readonly hintAd?: RewardedAdController | null;
+  /** The player's saved hints. `null` (the default) hides the Hint button. */
+  readonly hintWallet?: HintWallet | null;
 }
 
 type SkipAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
@@ -79,6 +91,8 @@ export function GameScreen({
   rewardedAd = ADS_SUPPORTED ? skipLevelRewardedAd : null,
   interstitialAd = ADS_SUPPORTED ? levelInterstitialAd : null,
   interstitialPacer = levelInterstitialPacer,
+  hintAd = ADS_SUPPORTED ? hintRewardedAd : null,
+  hintWallet = null,
 }: GameScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
@@ -102,6 +116,11 @@ export function GameScreen({
   const [skipped, setSkipped] = useState(false);
   const [skipAdStatus, setSkipAdStatus] = useState<SkipAdStatus>('idle');
   const skipInFlightRef = useRef(false);
+  const [hintAdStatus, setHintAdStatus] = useState<SkipAdStatus>('idle');
+  const hintInFlightRef = useRef(false);
+  const hintCount = useHintCount(hintWallet);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const mountedRef = useRef(true);
   const wonRef = useRef(state.won);
   wonRef.current = state.won;
@@ -116,6 +135,9 @@ export function GameScreen({
   // jump behind the completion card; it is only disabled then.
   const showSkip = !isEndless && rewardedAd !== null;
   const canOfferSkip = showSkip && !state.won && !skipped;
+  const showHint = !isEndless && hintAd !== null && hintWallet !== null;
+  const canOfferHint = showHint && hintCount !== null && !state.won && !skipped;
+  const adLoading = skipAdStatus === 'loading' || hintAdStatus === 'loading';
 
   // Warm up an ad while the level is being played, so pressing Skip Level
   // usually shows the ad without a loading wait.
@@ -139,7 +161,7 @@ export function GameScreen({
   }, [useInterstitial, state.won, interstitialAd, interstitialPacer]);
 
   const { width, height } = useWindowDimensions();
-  const chromeHeight = CHROME_HEIGHT + (showSkip ? SKIP_CHROME_HEIGHT : 0);
+  const chromeHeight = CHROME_HEIGHT + (showSkip || showHint ? SKIP_CHROME_HEIGHT : 0);
   const boardSize = Math.max(
     MIN_BOARD_SIZE,
     Math.min(width - SCREEN_HORIZONTAL_PADDING, height - chromeHeight, MAX_BOARD_SIZE),
@@ -199,6 +221,8 @@ export function GameScreen({
   // rectangle placed after the restart.
   const activeRemovalEffectRef = useRef<RemovalEffect | null>(null);
   const nextRemovalEffectIdRef = useRef(0);
+  // A hint waiting for its wrong rectangles' removal effect to finish.
+  const pendingHintRef = useRef<{ readonly effectId: number; readonly rect: Rect } | null>(null);
 
   const setRemovalEffect = useCallback((effect: RemovalEffect | null) => {
     activeRemovalEffectRef.current = effect;
@@ -212,6 +236,14 @@ export function GameScreen({
         return;
       }
       setRemovalEffect(null);
+      const hint = pendingHintRef.current;
+      if (hint !== null && hint.effectId === id) {
+        // The wrong rectangles have played the removal effect; the hint now
+        // takes them off (no star cost) and puts the right one in place.
+        pendingHintRef.current = null;
+        dispatch({ type: 'applyHint', rect: hint.rect });
+        return;
+      }
       dispatch({ type: 'tapCell', coord: current.rect });
     },
     [dispatch, setRemovalEffect],
@@ -245,10 +277,16 @@ export function GameScreen({
   );
 
   const handleSkipWithAd = useCallback(() => {
-    if (rewardedAd === null || skipInFlightRef.current || wonRef.current) {
+    if (
+      rewardedAd === null ||
+      skipInFlightRef.current ||
+      hintInFlightRef.current ||
+      wonRef.current
+    ) {
       return;
     }
     skipInFlightRef.current = true;
+    setHintAdStatus('idle');
     setSkipAdStatus('loading');
 
     rewardedAd.show().then(
@@ -267,6 +305,11 @@ export function GameScreen({
           return;
         }
         setRemovalEffect(null);
+        if (pendingHintRef.current !== null) {
+          // The hint never reached the board, so it is given back.
+          pendingHintRef.current = null;
+          hintWallet?.add(1);
+        }
         setSkipped(true);
         sound.classicCompletion();
         // Progress keeps the best rating, so a level that already has more
@@ -280,15 +323,99 @@ export function GameScreen({
         }
       },
     );
-  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound]);
+  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound, hintWallet]);
+
+  const placeHint = useCallback((): boolean => {
+    const current = stateRef.current;
+    if (current.won) {
+      return false;
+    }
+    const hint = findHint(
+      current.puzzle,
+      current.placed.map((entry) => entry.rect),
+    );
+    if (hint === null) {
+      return false;
+    }
+    if (activeRemovalEffectRef.current !== null) {
+      return false;
+    }
+    const [first, ...others] = hint.conflicts;
+    if (first !== undefined) {
+      // Wrong rectangles in the way first play the usual removal effect; the
+      // hint is placed once it finishes.
+      nextRemovalEffectIdRef.current += 1;
+      const effectId = nextRemovalEffectIdRef.current;
+      pendingHintRef.current = { effectId, rect: hint.rect };
+      setRemovalEffect({ id: effectId, rect: first, alsoRects: others });
+      return true;
+    }
+    // Same placement animation and haptic as a drawn rectangle.
+    placementFeedback.registerAttempt(hint.rect);
+    dispatch({ type: 'applyHint', rect: hint.rect });
+    return true;
+  }, [placementFeedback, setRemovalEffect]);
+
+  const handleHint = useCallback(() => {
+    if (
+      hintWallet === null ||
+      !hintWallet.isLoaded() ||
+      hintInFlightRef.current ||
+      skipInFlightRef.current ||
+      wonRef.current
+    ) {
+      return;
+    }
+    if (hintWallet.get() > 0) {
+      if (placeHint()) {
+        hintWallet.spend();
+      }
+      return;
+    }
+    if (hintAd === null) {
+      return;
+    }
+    hintInFlightRef.current = true;
+    setSkipAdStatus('idle');
+    setHintAdStatus('loading');
+    hintAd.show().then(
+      (outcome) => {
+        hintInFlightRef.current = false;
+        if (outcome !== 'rewarded') {
+          if (mountedRef.current) {
+            setHintAdStatus(outcome === 'dismissed' ? 'dismissed' : 'unavailable');
+          }
+          return;
+        }
+        // The hints are earned even if the player left the level meanwhile.
+        hintWallet.add(HINTS_PER_AD);
+        if (!mountedRef.current) {
+          return;
+        }
+        // The earned hints wait on the button; the player uses them by pressing it.
+        setHintAdStatus('idle');
+      },
+      () => {
+        hintInFlightRef.current = false;
+        if (mountedRef.current) {
+          setHintAdStatus('unavailable');
+        }
+      },
+    );
+  }, [hintAd, hintWallet, placeHint]);
 
   const handleRestart = useCallback(() => {
     // Invalidate any in-flight removal before the board resets. The completion
     // callback checks the ref at call time, so it becomes a no-op and cannot
     // touch a rectangle placed after the restart.
     setRemovalEffect(null);
+    if (pendingHintRef.current !== null) {
+      // The hint never reached the board, so it is given back.
+      pendingHintRef.current = null;
+      hintWallet?.add(1);
+    }
     dispatch({ type: 'restartWithRemovalPenalty' });
-  }, [dispatch, setRemovalEffect]);
+  }, [dispatch, setRemovalEffect, hintWallet]);
 
   return (
     <View style={styles.screen} testID="classic-game-screen">
@@ -316,7 +443,7 @@ export function GameScreen({
         onPlacementEffectFinished={placementFeedback.removeEffect}
         removalEffect={removalEffect}
         onRemovalEffectFinished={handleRemovalEffectFinished}
-        interactionDisabled={removalEffect !== null || skipped || skipAdStatus === 'loading'}
+        interactionDisabled={removalEffect !== null || skipped || adLoading}
         onPlaceRect={(rect) => {
           placementFeedback.registerAttempt(rect);
           dispatch({ type: 'placeRect', rect });
@@ -341,20 +468,59 @@ export function GameScreen({
         />
       </View>
 
-      {showSkip ? (
+      {showSkip || showHint ? (
         <View style={styles.skipGroup}>
-          <Button
-            label={skipAdStatus === 'loading' ? t('game.skipLoading') : t('game.skip')}
-            onPress={handleSkipWithAd}
-            disabled={!canOfferSkip || skipAdStatus === 'loading'}
-            variant="ghost"
-            accessibilityLabel={t('game.skipA11y')}
-            accessibilityHint={t('game.skipHint')}
-            leadingIcon={<AdBadge testID="classic-skip-ad-badge" />}
-            style={styles.skipButton}
-            testID="classic-skip-button"
-          />
-          {skipAdStatus === 'unavailable' || skipAdStatus === 'dismissed' ? (
+          <View style={styles.extraActions}>
+            {showHint ? (
+              <Button
+                label={
+                  hintAdStatus === 'loading'
+                    ? t('game.skipLoading')
+                    : hintCount === null
+                      ? t('game.hint')
+                      : hintCount > 0
+                      ? t('game.hintCount', { count: hintCount })
+                      : t('game.hintGet', { count: HINTS_PER_AD })
+                }
+                onPress={handleHint}
+                disabled={!canOfferHint || adLoading}
+                variant="ghost"
+                accessibilityLabel={
+                  hintCount !== null && hintCount > 0
+                    ? t('game.hintA11y', { count: hintCount })
+                    : t('game.hintGetA11y', { count: HINTS_PER_AD })
+                }
+                accessibilityHint={t('game.hintHint')}
+                leadingIcon={
+                  hintCount !== null && hintCount > 0 ? undefined : <AdBadge testID="classic-hint-ad-badge" />
+                }
+                style={styles.skipButton}
+                testID="classic-hint-button"
+              />
+            ) : null}
+            {showSkip ? (
+              <Button
+                label={skipAdStatus === 'loading' ? t('game.skipLoading') : t('game.skip')}
+                onPress={handleSkipWithAd}
+                disabled={!canOfferSkip || adLoading}
+                variant="ghost"
+                accessibilityLabel={t('game.skipA11y')}
+                accessibilityHint={t('game.skipHint')}
+                leadingIcon={<AdBadge testID="classic-skip-ad-badge" />}
+                style={styles.skipButton}
+                testID="classic-skip-button"
+              />
+            ) : null}
+          </View>
+          {hintAdStatus === 'unavailable' || hintAdStatus === 'dismissed' ? (
+            <Text
+              style={styles.skipError}
+              accessibilityLiveRegion="polite"
+              testID="classic-hint-ad-error"
+            >
+              {t(hintAdStatus === 'dismissed' ? 'game.hintDismissed' : 'game.skipUnavailable')}
+            </Text>
+          ) : skipAdStatus === 'unavailable' || skipAdStatus === 'dismissed' ? (
             <Text
               style={styles.skipError}
               accessibilityLiveRegion="polite"
@@ -420,6 +586,12 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     marginTop: -spacing.sm,
+  },
+  extraActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   skipButton: {
     minHeight: scaled(40),
