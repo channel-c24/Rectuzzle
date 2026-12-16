@@ -101,6 +101,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   optionUnchecked: {
     backgroundColor: c.surfaceSunken,
     borderColor: c.borderSubtle,
+    borderTopColor: c.wellShade,
   },
   optionPressed: {
     backgroundColor: c.surfaceRaised,
@@ -110,8 +111,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     opacity: 0.5,
   },
   optionLabel: {
-    ...typography.caption,
-    fontWeight: '700',
+    ...typography.label,
     textAlign: 'center',
   },
   optionLabelChecked: {

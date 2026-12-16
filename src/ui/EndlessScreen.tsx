@@ -60,6 +60,7 @@ import {
 import { quitResultIntroTiming } from './endlessQuitTransition';
 import { ScreenIntro } from './ScreenIntro';
 import { spacing, twilightColors, typography, type ThemeColors } from './theme';
+import { fontFamilies } from './fonts';
 import { useThemeColors, useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
@@ -933,19 +934,17 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   subtitle: {
     ...typography.caption,
     color: c.textTertiary,
-    fontSize: scaled(13),
-    fontWeight: '700',
-    letterSpacing: scaled(1),
     textAlign: 'center',
+    marginTop: -spacing.sm,
   },
   personalBest: {
-    ...typography.caption,
-    color: c.textTertiary,
-    fontWeight: '600',
+    ...typography.label,
+    color: c.textSecondary,
     textAlign: 'center',
   },
   personalBestValue: {
     color: c.primary,
+    fontFamily: fontFamilies.display,
     fontVariant: ['tabular-nums'],
   },
   message: {
@@ -965,16 +964,11 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: scaled(2),
   },
   statLabel: {
-    ...typography.label,
+    ...typography.caption,
     color: c.textTertiary,
-    fontSize: scaled(11),
-    lineHeight: scaled(14),
-    letterSpacing: scaled(1),
   },
   statValue: {
-    ...typography.heading,
-    lineHeight: scaled(24),
-    fontVariant: ['tabular-nums'],
+    ...typography.stat,
   },
   quitButton: {
     minHeight: scaled(44),

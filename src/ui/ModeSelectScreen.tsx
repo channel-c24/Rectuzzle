@@ -4,10 +4,11 @@ import { PUZZLES } from '../data';
 import { useTranslation } from '../i18n';
 import { BrandLogo } from './BrandLogo';
 import { Badge } from './components/Badge';
+import { SettingsIcon } from './components/Icons';
 import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, typography, type ThemeColors } from './theme';
-import { useThemedStyles } from './ThemeProvider';
+import { useThemeColors, useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
 interface ModeSelectScreenProps {
@@ -21,7 +22,6 @@ export const MODE_CARD_FADE_MS = 160;
 export const MODE_CARD_MAX_DELAY_MS = 40;
 
 const GRID_CELLS = Array.from({ length: 9 }, (_, index) => index);
-const GEAR_TEETH = Array.from({ length: 8 }, (_, index) => index);
 const SETTINGS_BUTTON_SIZE = scaled(48);
 // The app does not use a safe-area library. Keep the gear clear of the system
 // status bar/notch area while preserving the existing spacing scale.
@@ -41,7 +41,7 @@ function ClassicGlyph() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={styles.glyph}
+      style={[styles.glyph, styles.glyphClassic]}
     >
       <View style={styles.glyphGrid}>
         {GRID_CELLS.map((cell) => (
@@ -62,7 +62,7 @@ function EndlessGlyph() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={styles.glyph}
+      style={[styles.glyph, styles.glyphEndless]}
     >
       <View style={styles.endlessStack}>
         <View style={styles.endlessBar} />
@@ -73,25 +73,34 @@ function EndlessGlyph() {
   );
 }
 
-function GearGlyph() {
-  const styles = useThemedStyles(createStyles);
+function SettingsGlyph() {
+  const colors = useThemeColors();
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={styles.gear}
       testID="mode-settings-icon"
     >
-      {GEAR_TEETH.map((tooth) => (
-        <View
-          key={tooth}
-          style={[styles.gearToothWrapper, { transform: [{ rotate: `${tooth * 45}deg` }] }]}
-        >
-          <View style={styles.gearTooth} />
-        </View>
-      ))}
-      <View style={styles.gearHub} />
+      <SettingsIcon color={colors.textSecondary} />
+    </View>
+  );
+}
+
+/** The card's call to action, without the arrow some translations carry. */
+function ctaLabel(text: string): string {
+  return text.replace(/\s*[→>]\s*$/u, '');
+}
+
+function PlayCue({ label }: { readonly label: string }) {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <View
+      style={styles.playCue}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text style={styles.playCueText}>{ctaLabel(label)}</Text>
     </View>
   );
 }
@@ -121,7 +130,7 @@ export function ModeSelectScreen({
             ]}
             testID="mode-settings-button"
           >
-            <GearGlyph />
+            <SettingsGlyph />
           </Pressable>
         </View>
       )}
@@ -129,7 +138,6 @@ export function ModeSelectScreen({
       <View style={styles.content}>
         <View style={styles.header}>
           <BrandLogo name={t('app.name')} />
-          <Text style={styles.brandSubtitle}>{t('brand.subtitle')}</Text>
           <Text style={styles.subtitle}>{t('mode.title')}</Text>
         </View>
 
@@ -158,10 +166,7 @@ export function ModeSelectScreen({
               <Text style={styles.optionDescription}>{t('mode.classic.description', { count: PUZZLES.length })}</Text>
             </View>
 
-            <View style={styles.cardFooter}>
-              <Text style={styles.optionMeta}>{t('mode.classic.meta')}</Text>
-              <Text style={styles.optionCue}>{t('mode.classic.cta')}</Text>
-            </View>
+            <PlayCue label={t('mode.classic.cta')} />
           </Surface>
 
           <Surface
@@ -183,10 +188,7 @@ export function ModeSelectScreen({
               <Text style={styles.optionDescription}>{t('mode.endless.description')}</Text>
             </View>
 
-            <View style={styles.cardFooter}>
-              <Text style={styles.optionMeta}>{t('mode.endless.meta')}</Text>
-              <Text style={styles.optionCue}>{t('mode.endless.cta')}</Text>
-            </View>
+            <PlayCue label={t('mode.endless.cta')} />
           </Surface>
         </StaggerGroup>
       </View>
@@ -202,33 +204,25 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.xxl,
   },
-  // The gear gets its own row in normal flow, so it can never overlap the
-  // centered title/cards regardless of screen height.
+  // The settings button gets its own row in normal flow, so it can never
+  // overlap the centered title/cards regardless of screen height.
   settingsBar: {
     width: '100%',
     height: SETTINGS_BUTTON_SIZE,
     marginTop: SETTINGS_TOP_INSET,
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     justifyContent: 'center',
-    // Visually offset the gear without reflowing the centered menu content.
-    transform: [{ translateY: spacing.xxxl + spacing.lg }],
   },
   content: {
     flex: 1,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xl,
+    gap: spacing.xxl,
   },
   header: {
     alignItems: 'center',
-    gap: spacing.xs,
-  },
-  brandSubtitle: {
-    ...typography.label,
-    color: c.textTertiary,
-    textAlign: 'center',
-    marginTop: spacing.xs,
+    gap: spacing.md,
   },
   subtitle: {
     ...typography.body,
@@ -238,28 +232,35 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   options: {
     width: '100%',
     maxWidth: scaled(420),
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   settingsButton: {
     width: SETTINGS_BUTTON_SIZE,
     height: SETTINGS_BUTTON_SIZE,
-    borderRadius: radii.pill,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: c.surface,
     borderWidth: 1,
     borderColor: c.borderSubtle,
+    borderTopColor: c.borderStrong,
+    borderBottomColor: c.surfaceEdge,
+    borderBottomWidth: 3,
   },
   settingsButtonPressed: {
     backgroundColor: c.surfaceRaised,
-    borderColor: c.borderStrong,
+    borderBottomWidth: 1,
+    transform: [{ translateY: 2 }],
   },
   card: {
-    gap: spacing.sm,
+    gap: spacing.md,
+    padding: spacing.xl,
+    borderRadius: radii.xl,
   },
   cardPressed: {
     backgroundColor: c.surfaceRaised,
     borderColor: c.borderStrong,
+    transform: [{ scale: 0.985 }],
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -270,38 +271,43 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   cardBody: {
     gap: scaled(2),
   },
-  cardFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    marginTop: spacing.xs,
-  },
   optionTitle: {
-    ...typography.heading,
+    ...typography.title,
     color: c.text,
   },
   optionDescription: {
     ...typography.body,
     color: c.textSecondary,
   },
-  optionMeta: {
-    ...typography.caption,
-    color: c.textTertiary,
-  },
-  optionCue: {
-    ...typography.button,
-    color: c.primary,
-  },
-  glyph: {
-    width: scaled(40),
-    height: scaled(40),
+  playCue: {
+    minHeight: scaled(50),
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: c.borderSubtle,
     borderRadius: radii.md,
-    backgroundColor: c.surfaceRaised,
+    backgroundColor: c.primary,
+    borderWidth: 1,
+    borderColor: c.primary,
+    borderTopColor: c.primaryHighlight,
+    borderBottomColor: c.primaryEdge,
+    borderBottomWidth: 4,
+  },
+  playCueText: {
+    ...typography.button,
+    fontSize: scaled(18),
+    color: c.textOnAccent,
+  },
+  glyph: {
+    width: scaled(48),
+    height: scaled(48),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.md,
+  },
+  glyphClassic: {
+    backgroundColor: `${c.success}2E`,
+  },
+  glyphEndless: {
+    backgroundColor: `${c.primary}2E`,
   },
   glyphGrid: {
     width: scaled(24),
@@ -318,44 +324,18 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   glyphCellClassic: {
     backgroundColor: c.success,
   },
-  gear: {
-    width: scaled(22),
-    height: scaled(22),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gearToothWrapper: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-  },
-  gearTooth: {
-    width: scaled(3),
-    height: scaled(5),
-    borderRadius: scaled(1),
-    backgroundColor: c.text,
-  },
-  gearHub: {
-    width: scaled(10),
-    height: scaled(10),
-    borderRadius: scaled(5),
-    borderWidth: 2,
-    borderColor: c.text,
-  },
   endlessStack: {
     width: scaled(24),
     gap: scaled(3),
   },
   endlessBar: {
-    width: scaled(24),
+    width: scaled(22),
     height: scaled(5),
     borderRadius: scaled(2.5),
     backgroundColor: c.borderStrong,
   },
   endlessBarPrimary: {
+    width: scaled(28),
     backgroundColor: c.primary,
   },
   endlessBarShort: {

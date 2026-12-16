@@ -1,79 +1,54 @@
-import type { Coord, Rect } from '../domain/types';
-
-/** Radius of the four outermost corners of the whole puzzle grid. */
-export const BOARD_CORNER_RADIUS = 10;
-
-/** Radius of the true exterior corners of a placed rectangle (and its overlays). */
-export const RECT_CORNER_RADIUS = 6;
-
-export interface CellCornerRadii {
-  readonly borderTopLeftRadius?: number;
-  readonly borderTopRightRadius?: number;
-  readonly borderBottomLeftRadius?: number;
-  readonly borderBottomRightRadius?: number;
-}
+import type { Rect } from '../domain/types';
 
 /**
- * Returns the corner radii a single cell needs so that only the *actual*
- * exterior corners of its owning rectangle are rounded.
+ * Geometry of the premium board: a rounded tray holding recessed wells, with
+ * placed rectangles drawn as raised tiles (like the logo pieces).
  *
- * A cell corner is exterior only when it lies on both the rectangle's outer
- * row edge and its outer column edge. Interior cells and edge-centre cells
- * therefore return `null`, which keeps shared edges square and seamless.
- *
- * `radius` is clamped to at most half the cell size so a small cell can never
- * be rounded past its own centre.
+ * Every cell keeps its full `cellSize` footprint, so touch math is unchanged.
+ * Wells and tiles are inset by half a gap on each side, which leaves an even
+ * gap between neighbours.
  */
-export function cellCornerRadii(
-  rect: Rect,
-  cell: Coord,
-  radius: number,
-  cellSize: number,
-): CellCornerRadii | null {
-  const inside =
-    cell.row >= rect.row &&
-    cell.row < rect.row + rect.height &&
-    cell.col >= rect.col &&
-    cell.col < rect.col + rect.width;
 
-  if (!inside) {
-    return null;
-  }
+/** Radius of the tray's outer corners. */
+export const BOARD_CORNER_RADIUS = 18;
 
-  const isTop = cell.row === rect.row;
-  const isBottom = cell.row === rect.row + rect.height - 1;
-  const isLeft = cell.col === rect.col;
-  const isRight = cell.col === rect.col + rect.width - 1;
+/** Space between the tray's edge and the first row/column of cells. */
+export const TRAY_PADDING = 5;
 
-  const topLeft = isTop && isLeft;
-  const topRight = isTop && isRight;
-  const bottomLeft = isBottom && isLeft;
-  const bottomRight = isBottom && isRight;
+/** Gap between neighbouring wells/tiles; scales down on dense boards. */
+export function cellGap(cellSize: number): number {
+  return Math.max(2, Math.min(4, cellSize * 0.07));
+}
 
-  if (!topLeft && !topRight && !bottomLeft && !bottomRight) {
-    return null;
-  }
+/** Corner radius of an empty well. */
+export function wellRadius(cellSize: number): number {
+  return Math.max(3, Math.min(7, cellSize * 0.12));
+}
 
-  const clamped = Math.max(0, Math.min(radius, cellSize / 2));
-  const radii: {
-    borderTopLeftRadius?: number;
-    borderTopRightRadius?: number;
-    borderBottomLeftRadius?: number;
-    borderBottomRightRadius?: number;
-  } = {};
+/** Corner radius of a placed tile (and of overlays that trace it). */
+export function tileRadius(cellSize: number): number {
+  return Math.max(4, Math.min(9, cellSize * 0.15));
+}
 
-  if (topLeft) {
-    radii.borderTopLeftRadius = clamped;
-  }
-  if (topRight) {
-    radii.borderTopRightRadius = clamped;
-  }
-  if (bottomLeft) {
-    radii.borderBottomLeftRadius = clamped;
-  }
-  if (bottomRight) {
-    radii.borderBottomRightRadius = clamped;
-  }
+/** Height of the darker "thickness" edge under a tile. */
+export function tileEdgeWidth(cellSize: number): number {
+  return Math.max(2, Math.min(4, Math.round(cellSize * 0.07)));
+}
 
-  return radii;
+export interface InsetFrame {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Frame of a rectangle in board pixels, inset by half a gap on every side. */
+export function insetRectFrame(rect: Rect, cellSize: number, extra = 0): InsetFrame {
+  const half = cellGap(cellSize) / 2 - extra;
+  return {
+    left: rect.col * cellSize + half,
+    top: rect.row * cellSize + half,
+    width: rect.width * cellSize - half * 2,
+    height: rect.height * cellSize - half * 2,
+  };
 }

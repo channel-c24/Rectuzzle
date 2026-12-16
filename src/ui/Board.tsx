@@ -15,9 +15,15 @@ import { normalizeRect, rectCells, rectsEqual } from '../domain/geometry';
 import type { PlacedRect } from '../state/gameReducer';
 import {
   BOARD_CORNER_RADIUS,
-  RECT_CORNER_RADIUS,
-  cellCornerRadii,
+  TRAY_PADDING,
+  cellGap,
+  insetRectFrame,
+  tileEdgeWidth,
+  tileRadius,
+  wellRadius,
 } from './boardCorners';
+import { tileEdgeColor, tileHighlightColor, tileInkColor } from './colorShade';
+import { fontFamilies } from './fonts';
 import { removalFeedbackDurationMs, type RemovalEffect } from './endlessRemoval';
 import { cellFromPoint, resolveGesture } from './gesture';
 import {
@@ -56,10 +62,10 @@ interface BoardProps {
   readonly entranceKey?: string | number;
 }
 
-const BORDER = 2;
+const BORDER = 1;
 const DRAG_THRESHOLD_RATIO = 0.25;
 const PREVIEW_SNAP_MS = 100;
-const CLUE_FONT_RATIO = 0.42;
+const CLUE_FONT_RATIO = 0.44;
 const MIN_CLUE_FONT_SIZE = 10;
 const MAX_CLUE_FONT_SIZE = 28;
 
@@ -153,11 +159,15 @@ const IDLE_DRAG: DragState = { start: null, current: null, moved: false, startX:
 export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, placementEffects = [], onPlacementEffectFinished, removalEffect = null, onRemovalEffectFinished, interactionDisabled = false, hintRect = null, entranceKey }: BoardProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
-  const innerSize = boardSize - BORDER * 2;
+  const innerSize = boardSize - (BORDER + TRAY_PADDING) * 2;
   // P1 keeps the existing square board container. P3 owns the true
   // rectangular aspect-ratio layout, centering and responsive measurements.
   const cellSize = innerSize / Math.max(puzzle.width, puzzle.height);
   const clueFontSize = clueFontSizeFor(cellSize);
+  const gap = cellGap(cellSize);
+  const edgeWidth = tileEdgeWidth(cellSize);
+  const tileCorner = tileRadius(cellSize);
+  const wellCorner = wellRadius(cellSize);
   const [preview, setPreview] = useState<Rect | null>(null);
 
   const previewLeft = useRef(new Animated.Value(0)).current;
@@ -217,11 +227,12 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
 
   const animatePreviewTo = useCallback(
     (target: Rect, cs: number, animate: boolean) => {
+      const frame = insetRectFrame(target, cs, 1);
       const entries: readonly (readonly [Animated.Value, number])[] = [
-        [previewLeft, target.col * cs],
-        [previewTop, target.row * cs],
-        [previewWidth, target.width * cs],
-        [previewHeight, target.height * cs],
+        [previewLeft, frame.left],
+        [previewTop, frame.top],
+        [previewWidth, frame.width],
+        [previewHeight, frame.height],
       ];
 
       if (!animate || reduceMotionRef.current) {
@@ -396,6 +407,26 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
         style={{ width: innerSize, height: innerSize }}
         {...panResponder.panHandlers}
       >
+        {placed.map(({ rect, colorIndex }) => {
+          const removing =
+            removalEffect !== null &&
+            (rectsEqual(rect, removalEffect.rect) ||
+              (removalEffect.alsoRects ?? []).some((other) => rectsEqual(rect, other)));
+          if (removing) {
+            // The removal overlay draws this tile in red while it shakes.
+            return null;
+          }
+          return (
+            <PlacedTile
+              key={`tile:${rect.row}:${rect.col}:${rect.width}:${rect.height}`}
+              rect={rect}
+              color={rectPalette[colorIndex % rectPalette.length]!}
+              cellSize={cellSize}
+              reduceMotion={reduceMotion}
+            />
+          );
+        })}
+
         {rowIndices.map((row) => (
           <Animated.View
             key={row}
@@ -407,48 +438,58 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
               const key = cellKey(coord);
               const owner = owners.get(key);
               const clue = clueValues.get(key);
-              const backgroundColor =
+              const ownerColor =
+                owner !== undefined ? rectPalette[owner.colorIndex % rectPalette.length]! : null;
+              const removing =
                 removalEffect !== null &&
                 owner !== undefined &&
                 (rectsEqual(owner.rect, removalEffect.rect) ||
-                  (removalEffect.alsoRects ?? []).some((rect) => rectsEqual(owner.rect, rect)))
-                  ? colors.error
-                  : owner !== undefined
-                    ? rectPalette[owner.colorIndex % rectPalette.length]!
-                    : clue !== undefined
-                      ? colors.clueCell
-                      : colors.emptyCell;
-              const cornerRadii =
-                owner !== undefined
-                  ? cellCornerRadii(owner.rect, coord, RECT_CORNER_RADIUS, cellSize)
-                  : null;
+                  (removalEffect.alsoRects ?? []).some((rect) => rectsEqual(owner.rect, rect)));
 
               return (
                 <View
                   key={col}
                   testID={`board-cell-${row}-${col}`}
-                  style={[
-                    styles.cell,
-                    {
-                      width: cellSize,
-                      height: cellSize,
-                      backgroundColor,
-                      borderColor: colors.cellBorder,
-                      borderWidth: StyleSheet.hairlineWidth,
-                    },
-                    cornerRadii,
-                  ]}
+                  style={[styles.cell, { width: cellSize, height: cellSize, padding: gap / 2 }]}
                 >
-                  {clue !== undefined ? (
+                  {owner === undefined ? (
+                    <View
+                      testID={`board-well-${row}-${col}`}
+                      style={[
+                        styles.well,
+                        { borderRadius: wellCorner },
+                        clue !== undefined ? styles.clueWell : styles.emptyWell,
+                      ]}
+                    >
+                      {clue !== undefined ? (
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.clueText,
+                            {
+                              fontSize: clueFontSize,
+                              lineHeight: clueFontSize * 1.2,
+                              color: colors.clueTextOnCell,
+                            },
+                          ]}
+                        >
+                          {clue}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : clue !== undefined ? (
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.clueText,
                         {
                           fontSize: clueFontSize,
-                          color:
-                            owner !== undefined
-                              ? colors.clueTextOnFill
-                              : colors.clueTextOnCell,
+                          lineHeight: clueFontSize * 1.2,
+                          color: removing
+                            ? colors.clueTextOnFill
+                            : tileInkColor(ownerColor!),
+                          // Sit centred on the tile's face, above its edge.
+                          marginBottom: removing ? 0 : edgeWidth,
                         },
                       ]}
                     >
@@ -461,22 +502,6 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
           </Animated.View>
         ))}
 
-        {placed.map(({ rect }) => (
-          <View
-            key={`seam:${rect.row}:${rect.col}:${rect.width}:${rect.height}`}
-            testID={`board-seam-${rect.row}-${rect.col}-${rect.width}x${rect.height}`}
-            pointerEvents="none"
-            style={[
-              styles.rectSeam,
-              {
-                left: rect.col * cellSize,
-                top: rect.row * cellSize,
-                width: rect.width * cellSize,
-                height: rect.height * cellSize,
-              },
-            ]}
-          />
-        ))}
 
         {hintRect !== null ? (
           <View
@@ -484,12 +509,8 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
             pointerEvents="none"
             style={[
               styles.hint,
-              {
-                left: hintRect.col * cellSize,
-                top: hintRect.row * cellSize,
-                width: hintRect.width * cellSize,
-                height: hintRect.height * cellSize,
-              },
+              insetRectFrame(hintRect, cellSize),
+              { borderRadius: tileCorner },
             ]}
           />
         ) : null}
@@ -501,6 +522,7 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
             style={[
               styles.preview,
               {
+                borderRadius: tileCorner + 1,
                 left: previewLeft,
                 top: previewTop,
                 width: previewWidth,
@@ -545,6 +567,74 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
   );
 }
 
+interface PlacedTileProps {
+  readonly rect: Rect;
+  readonly color: string;
+  readonly cellSize: number;
+  readonly reduceMotion: boolean;
+}
+
+const TILE_SETTLE_MS = 140;
+
+/**
+ * A placed rectangle drawn as a raised tile, like the logo pieces: flat face,
+ * a light line along the top and a darker "thickness" edge below. It settles
+ * in with a tiny press so placing feels physical.
+ */
+function PlacedTile({ rect, color, cellSize, reduceMotion }: PlacedTileProps) {
+  const styles = useThemedStyles(createStyles);
+  const settle = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      settle.setValue(1);
+      return;
+    }
+    const animation = Animated.timing(settle, {
+      toValue: 1,
+      duration: TILE_SETTLE_MS,
+      easing: Easing.out(Easing.back(2)),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [reduceMotion, settle]);
+
+  const corner = tileRadius(cellSize);
+  const scale = settle.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] });
+
+  return (
+    <Animated.View
+      testID={`board-tile-${rect.row}-${rect.col}-${rect.width}x${rect.height}`}
+      pointerEvents="none"
+      style={[
+        styles.tile,
+        insetRectFrame(rect, cellSize),
+        {
+          backgroundColor: color,
+          borderRadius: corner,
+          borderBottomWidth: tileEdgeWidth(cellSize),
+          borderBottomColor: tileEdgeColor(color),
+          transform: [{ scale }],
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.tileHighlight,
+          {
+            borderTopLeftRadius: corner,
+            borderTopRightRadius: corner,
+            borderTopColor: tileHighlightColor(color),
+          },
+        ]}
+      />
+    </Animated.View>
+  );
+}
+
 interface PlacementEffectOverlayProps {
   readonly effect: PlacementEffect;
   readonly cellSize: number;
@@ -582,12 +672,12 @@ function PlacementEffectOverlay({ effect, cellSize, onFinished }: PlacementEffec
 
   const opacity =
     effect.kind === 'accepted'
-      ? progress.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.55, 0.32, 0] })
+      ? progress.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.5, 0.3, 0] })
       : progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
 
   const scale =
     effect.kind === 'accepted'
-      ? progress.interpolate({ inputRange: [0, 1], outputRange: [1.06, 1] })
+      ? progress.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1] })
       : progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.94] });
 
   return (
@@ -597,11 +687,9 @@ function PlacementEffectOverlay({ effect, cellSize, onFinished }: PlacementEffec
       style={[
         styles.effect,
         effect.kind === 'accepted' ? styles.effectAccepted : styles.effectRejected,
+        insetRectFrame(effect.rect, cellSize),
         {
-          left: effect.rect.col * cellSize,
-          top: effect.rect.row * cellSize,
-          width: effect.rect.width * cellSize,
-          height: effect.rect.height * cellSize,
+          borderRadius: tileRadius(cellSize),
           opacity,
           transform: [{ scale }],
         },
@@ -666,8 +754,8 @@ function RemovalEffectOverlay({
     outputRange: [0, -shakeDistance, shakeDistance * 0.8, -shakeDistance * 0.6, shakeDistance * 0.4, 0],
   });
   const opacity = reduceMotion
-    ? 0.92
-    : progress.interpolate({ inputRange: [0, 1], outputRange: [0.95, 0.72] });
+    ? 1
+    : progress.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 0.9, 0.6] });
 
   return (
     <Animated.View
@@ -676,11 +764,10 @@ function RemovalEffectOverlay({
       style={[
         styles.effect,
         styles.effectRemoval,
+        insetRectFrame(effect.rect, cellSize),
         {
-          left: effect.rect.col * cellSize,
-          top: effect.rect.row * cellSize,
-          width: effect.rect.width * cellSize,
-          height: effect.rect.height * cellSize,
+          borderRadius: tileRadius(cellSize),
+          borderBottomWidth: tileEdgeWidth(cellSize),
           opacity,
           transform: reduceMotion ? [] : [{ translateX }],
         },
@@ -695,7 +782,12 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderColor: c.boardFrame,
     borderWidth: BORDER,
     borderRadius: BOARD_CORNER_RADIUS,
-    overflow: 'hidden',
+    padding: TRAY_PADDING,
+    shadowColor: c.shadow,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.38,
+    shadowRadius: 22,
+    elevation: 8,
   },
   row: {
     flexDirection: 'row',
@@ -704,44 +796,68 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  clueText: {
-    fontWeight: '700',
+  well: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderTopWidth: 2,
+    borderTopColor: c.wellShade,
   },
-  rectSeam: {
+  emptyWell: {
+    backgroundColor: c.emptyCell,
+  },
+  clueWell: {
+    backgroundColor: c.clueCell,
+    borderWidth: 1,
+    borderColor: c.clueRing,
+    borderTopWidth: 2,
+    borderTopColor: c.wellShade,
+  },
+  clueText: {
+    fontFamily: fontFamilies.numeral,
+    textAlign: 'center',
+  },
+  tile: {
     position: 'absolute',
-    borderColor: c.boardBackground,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RECT_CORNER_RADIUS,
+    overflow: 'hidden',
+  },
+  tileHighlight: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    height: 6,
+    borderTopWidth: 1.5,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   hint: {
     position: 'absolute',
     borderColor: c.primary,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderRadius: RECT_CORNER_RADIUS,
   },
   preview: {
     position: 'absolute',
     backgroundColor: c.previewFill,
     borderColor: c.previewBorder,
-    borderWidth: 2,
-    borderRadius: RECT_CORNER_RADIUS,
+    borderWidth: 2.5,
   },
   effect: {
     position: 'absolute',
-    borderRadius: RECT_CORNER_RADIUS,
     borderWidth: 2,
   },
   effectAccepted: {
-    backgroundColor: c.successFill,
-    borderColor: c.success,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+    borderColor: 'rgba(255, 255, 255, 0.9)',
   },
   effectRejected: {
     backgroundColor: c.errorFill,
     borderColor: c.error,
   },
   effectRemoval: {
-    backgroundColor: 'transparent',
-    borderColor: c.boardBackground,
+    backgroundColor: c.error,
+    borderWidth: 0,
+    borderBottomColor: '#A8414D',
   },
 });

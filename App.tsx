@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -29,6 +30,7 @@ import { ScreenIntro } from './src/ui/ScreenIntro';
 import { SettingsScreen } from './src/ui/SettingsScreen';
 import { TutorialScreen, type TutorialMode } from './src/ui/TutorialScreen';
 import { Button } from './src/ui/components/Button';
+import { FONT_ASSETS } from './src/ui/fonts';
 import { LEVEL_INTRO_MS, modeIntroTiming } from './src/ui/screenTransitions';
 import { spacing, typography, type ThemeColors } from './src/ui/theme';
 import { ThemeProvider, useTheme, useThemeColors, useThemedStyles } from './src/ui/ThemeProvider';
@@ -341,8 +343,12 @@ function AppShell({ storage }: AppShellProps) {
   const colors = useThemeColors();
   const { t } = useTranslation();
   const { loadStatus } = useSettings();
+  // Bundled fonts load in a few milliseconds. A font error must never block
+  // the game, so it falls back to the system font instead of waiting forever.
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
+  const fontsReady = fontsLoaded || fontError !== null;
 
-  if (loadStatus === 'loading') {
+  if (loadStatus === 'loading' || !fontsReady) {
     return (
       <View style={styles.classicEntry} testID="app-loading-gate">
         <ActivityIndicator color={colors.primary} />

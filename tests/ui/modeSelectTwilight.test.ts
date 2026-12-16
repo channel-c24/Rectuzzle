@@ -51,7 +51,6 @@ describe('ModeSelectScreen Twilight layout', () => {
     const texts = textsIn(mounted.container);
     expect(findByTestID(mounted.container, 'brand-logo').props.accessibilityLabel).toBe('Rectuzzle');
     for (const label of [
-      'Rectangle Puzzle',
       'Choose a mode',
       'Classic',
       'Endless Series',
@@ -59,8 +58,7 @@ describe('ModeSelectScreen Twilight layout', () => {
       'Solve puzzles before time runs out.',
       'No timer',
       'Timed',
-      'Take your time',
-      'Beat the clock',
+      'Play',
     ]) {
       expect(texts).toContain(label);
     }
@@ -123,13 +121,13 @@ describe('ModeSelectScreen Twilight layout', () => {
 
     for (const testID of ['mode-classic-card', 'mode-endless-card']) {
       const style = styleOf(findByTestID(mounted.container, testID));
-      expect(style.padding).toBe(16);
-      expect(style.borderRadius).toBe(16);
+      expect(style.padding).toBe(20);
+      expect(style.borderRadius).toBe(22);
       expect(style.borderWidth).toBe(1);
-      expect(style.backgroundColor).toBe('#241E3B');
-      expect(style.borderColor).toBe('#3A3157');
-      expect(style.shadowOpacity).toBe(0.24);
-      expect(style.elevation).toBe(4);
+      expect(style.backgroundColor).toBe('#1C1730');
+      expect(style.borderColor).toBe('#2C2545');
+      expect(style.shadowOpacity).toBe(0.28);
+      expect(style.elevation).toBe(5);
     }
 
     mounted.unmount();
@@ -139,12 +137,12 @@ describe('ModeSelectScreen Twilight layout', () => {
     const mounted = await renderModes();
 
     const classicBadge = styleOf(findByTestID(mounted.container, 'mode-classic-badge'));
-    expect(classicBadge.backgroundColor).toBe('#58DFA6');
+    expect(classicBadge.borderColor).toBe('#43C99866');
     expect(classicBadge.borderRadius).toBe(999);
     expect(textOf(findByTestID(mounted.container, 'mode-classic-badge'))).toBe('No timer');
 
     const endlessBadge = styleOf(findByTestID(mounted.container, 'mode-endless-badge'));
-    expect(endlessBadge.backgroundColor).toBe('#FFB26B');
+    expect(endlessBadge.borderColor).toBe('#FFB26B66');
     expect(endlessBadge.borderRadius).toBe(999);
     expect(textOf(findByTestID(mounted.container, 'mode-endless-badge'))).toBe('Timed');
 
@@ -155,16 +153,15 @@ describe('ModeSelectScreen Twilight layout', () => {
     const mounted = await renderModes();
 
     const screen = styleOf(mounted.container.children[0] as RendererNode);
-    expect(screen.backgroundColor).toBe('#141024');
+    expect(screen.backgroundColor).toBe('#120E1F');
 
     for (const letter of ['R', 'E', 'C', 'T', 'U', 'Z', 'L']) {
       expect(styleOf(textNode(mounted.container, letter)).color).toBe('#1A1024');
     }
-    expect(styleOf(textNode(mounted.container, 'Rectangle Puzzle')).color).toBe('#8C84A6');
-    expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B9B2CE');
-    expect(styleOf(textNode(mounted.container, '999 Levels · No Timer')).color).toBe('#B9B2CE');
-    expect(styleOf(textNode(mounted.container, 'Take your time')).color).toBe('#8C84A6');
-    expect(styleOf(textNode(mounted.container, 'Play →')).color).toBe('#FFB26B');
+    expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B4ACC9');
+    expect(styleOf(textNode(mounted.container, '999 Levels · No Timer')).color).toBe('#B4ACC9');
+    // The play cue is a raised apricot tile with dark words, arrow dropped.
+    expect(styleOf(textNode(mounted.container, 'Play')).color).toBe('#1A1024');
 
     mounted.unmount();
   });
@@ -188,8 +185,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     await pressIn(findByTestID(mounted.container, 'mode-classic-card'));
 
     const style = styleOf(findByTestID(mounted.container, 'mode-classic-card'));
-    expect(style.backgroundColor).toBe('#2E2749');
-    expect(style.borderColor).toBe('#4B4070');
+    expect(style.backgroundColor).toBe('#262040');
+    expect(style.borderColor).toBe('#41376A');
 
     mounted.unmount();
   });
@@ -210,7 +207,7 @@ describe('ModeSelectScreen Twilight layout', () => {
     mounted.unmount();
   });
 
-  it('renders the Settings entry as a circular top-left gear button', async () => {
+  it('renders the Settings entry as a raised top-right button', async () => {
     const mounted = await renderModes(jest.fn(), jest.fn(), jest.fn());
 
     // The gear lives in a real top row (not an absolute overlay), so the
@@ -221,7 +218,7 @@ describe('ModeSelectScreen Twilight layout', () => {
     const barStyle = styleOf(bar);
     expect(barStyle.width).toBe('100%');
     expect(barStyle.height).toBe(48);
-    expect(barStyle.alignItems).toBe('flex-start');
+    expect(barStyle.alignItems).toBe('flex-end');
     expect(barStyle.marginTop).toBeGreaterThan(0);
 
     const settings = findByTestID(mounted.container, 'mode-settings-button');
@@ -230,10 +227,11 @@ describe('ModeSelectScreen Twilight layout', () => {
     const style = styleOf(settings);
     expect(style.width).toBe(48);
     expect(style.height).toBe(48);
-    expect(style.borderRadius).toBe(999);
-    expect(style.backgroundColor).toBe('#241E3B');
-    expect(style.borderColor).toBe('#3A3157');
+    expect(style.borderRadius).toBe(14);
+    expect(style.backgroundColor).toBe('#1C1730');
+    expect(style.borderColor).toBe('#2C2545');
     expect(style.borderWidth).toBe(1);
+    expect(style.borderBottomWidth).toBe(3);
     expect(settings.props.hitSlop).toBe(8);
 
     expect(settings.props.accessibilityRole).toBe('button');
@@ -259,8 +257,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     await pressIn(settings);
 
     const style = styleOf(settings);
-    expect(style.backgroundColor).toBe('#2E2749');
-    expect(style.borderColor).toBe('#4B4070');
+    expect(style.backgroundColor).toBe('#262040');
+    expect(style.borderBottomWidth).toBe(1);
 
     mounted.unmount();
   });

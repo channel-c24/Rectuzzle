@@ -270,14 +270,16 @@ describe('PuzzleCompletePopup Twilight presentation', () => {
         twilightColors.modalBackdrop,
       );
 
+      // A bottom sheet: raised surface, rounded top corners only.
       const cardStyle = styleOf(findByTestID(mounted.container, 'puzzle-complete-card'));
-      expect(cardStyle.backgroundColor).toBe(twilightColors.surface);
+      expect(cardStyle.backgroundColor).toBe(twilightColors.surfaceRaised);
       expect(cardStyle.borderColor).toBe(twilightColors.borderSubtle);
       expect(cardStyle.padding).toBe(spacing.xxl);
-      expect(cardStyle.borderRadius).toBe(radii.lg);
-      expect(cardStyle.maxWidth).toBe(380);
+      expect(cardStyle.borderRadius).toBe(radii.sheet);
+      expect(cardStyle.borderBottomLeftRadius).toBe(0);
+      expect(cardStyle.borderBottomRightRadius).toBe(0);
       expect(cardStyle.width).toBe('100%');
-      expect(cardStyle.shadowColor).toBe(shadows.modal.shadowColor);
+      expect(cardStyle.shadowColor).toBe(twilightColors.shadow);
       expect(cardStyle.shadowOffset).toEqual(shadows.modal.shadowOffset);
       expect(cardStyle.shadowOpacity).toBe(shadows.modal.shadowOpacity);
       expect(cardStyle.shadowRadius).toBe(shadows.modal.shadowRadius);
@@ -294,7 +296,7 @@ describe('PuzzleCompletePopup Twilight presentation', () => {
       const title = styleOf(textNode(mounted.container, 'Puzzle 4 Complete!'));
       expect(title.color).toBe(twilightColors.text);
       expect(title.fontSize).toBe(typography.title.fontSize);
-      expect(title.fontWeight).toBe(typography.title.fontWeight);
+      expect(title.fontFamily).toBe(typography.title.fontFamily);
 
       const total = styleOf(textNode(mounted.container, '900'));
       expect(total.color).toBe(twilightColors.text);
@@ -338,7 +340,8 @@ describe('PuzzleCompletePopup Twilight presentation', () => {
         twilightColors.textTertiary,
       );
       const runScore = styleOf(textNode(mounted.container, '1800'));
-      expect(runScore.fontSize).toBe(typography.heading.fontSize);
+      expect(runScore.fontSize).toBe(typography.stat.fontSize);
+      expect(runScore.color).toBe(twilightColors.primary);
       expect(runScore.fontVariant).toEqual(['tabular-nums']);
     } finally {
       mounted.unmount();
@@ -357,12 +360,12 @@ describe('PuzzleCompletePopup Twilight presentation', () => {
       expect(nextStyle.backgroundColor).toBe(twilightColors.primary);
       expect(nextStyle.backgroundColor).not.toBe(twilightColors.success);
       expect(nextStyle.borderColor).toBe(twilightColors.primary);
-      expect(nextStyle.minHeight).toBe(48);
+      expect(nextStyle.minHeight).toBe(52);
 
       const homeStyle = styleOf(findByTestID(mounted.container, 'puzzle-complete-home-button'));
       expect(homeStyle.backgroundColor).toBe(twilightColors.surface);
       expect(homeStyle.borderColor).toBe(twilightColors.borderSubtle);
-      expect(homeStyle.minHeight).toBe(48);
+      expect(homeStyle.minHeight).toBe(52);
 
       expect(styleOf(textNode(mounted.container, 'Next')).color).toBe(
         twilightColors.textOnAccent,

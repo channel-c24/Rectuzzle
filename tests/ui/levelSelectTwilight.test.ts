@@ -127,24 +127,24 @@ describe('Level Select tile visuals', () => {
     const { mounted } = await renderLevels({ unlockedCount: 3, completedIndices: [0, 1] });
 
     const completed = styleOf(tile(mounted.container, 1));
-    expect(completed.backgroundColor).toBe('#241E3B');
-    expect(completed.borderColor).toBe('#58DFA6');
-    expect(styleOf(tileNumberText(tile(mounted.container, 1))).color).toBe('#58DFA6');
+    expect(completed.backgroundColor).toBe('#1C1730');
+    expect(completed.borderBottomColor).toBe('rgba(0, 0, 0, 0.32)');
+    expect(styleOf(tileNumberText(tile(mounted.container, 1))).color).toBe('#F5F1FA');
 
     const current = styleOf(tile(mounted.container, 3));
-    expect(current.backgroundColor).toBe('#2E2749');
-    expect(current.borderColor).toBe('#FFB26B');
+    expect(current.backgroundColor).toBe('#FFB26B');
+    expect(current.borderBottomColor).toBe('#C9773A');
 
     const accent = findByTestID(tile(mounted.container, 3), 'level-current-accent');
     const accentStyle = styleOf(accent);
-    expect(accentStyle.backgroundColor).toBe('#FFB26B');
+    expect(accentStyle.backgroundColor).toBe('#C9773A');
     expect(accentStyle.height).toBe(3);
     expect(accentStyle.borderRadius).toBe(999);
 
     const locked = styleOf(tile(mounted.container, 4));
-    expect(locked.backgroundColor).toBe('#1A1530');
-    expect(locked.borderColor).toBe('#3A3157');
-    expect(styleOf(tileNumberText(tile(mounted.container, 4))).color).toBe('#8C84A6');
+    expect(locked.backgroundColor).toBe('#161226');
+    expect(locked.borderTopColor).toBe('#0E0A1B');
+    expect(styleOf(tileNumberText(tile(mounted.container, 4))).color).toBe('#8F86A8');
 
     mounted.unmount();
   });
@@ -153,9 +153,9 @@ describe('Level Select tile visuals', () => {
     const { mounted } = await renderLevels({ unlockedCount: 5, completedIndices: [0] });
 
     const available = styleOf(tile(mounted.container, 2));
-    expect(available.backgroundColor).toBe('#241E3B');
-    expect(available.borderColor).toBe('#4B4070');
-    expect(styleOf(tileNumberText(tile(mounted.container, 2))).color).toBe('#F4F1FA');
+    expect(available.backgroundColor).toBe('#262040');
+    expect(available.borderColor).toBe('#41376A');
+    expect(styleOf(tileNumberText(tile(mounted.container, 2))).color).toBe('#F5F1FA');
 
     mounted.unmount();
   });
@@ -172,8 +172,8 @@ describe('Level Select tile visuals', () => {
 
     for (let levelNumber = 1; levelNumber <= SIX_LEVELS.length; levelNumber += 1) {
       const style = styleOf(tile(mounted.container, levelNumber));
-      expect(style.borderColor).toBe('#58DFA6');
-      expect(style.backgroundColor).toBe('#241E3B');
+      expect(style.borderBottomColor).toBe('rgba(0, 0, 0, 0.32)');
+      expect(style.backgroundColor).toBe('#1C1730');
     }
 
     mounted.unmount();
@@ -190,7 +190,7 @@ describe('Level Select tile visuals', () => {
       const node = tile(mounted.container, levelNumber);
       expect(node.props.accessibilityLabel).toBe(`Level ${levelNumber}, locked`);
       expect(node.props.accessibilityState).toEqual({ disabled: true });
-      expect(styleOf(node).backgroundColor).toBe('#1A1530');
+      expect(styleOf(node).backgroundColor).toBe('#161226');
     }
 
     mounted.unmount();
@@ -204,8 +204,8 @@ describe('Level Select tile visuals', () => {
       expect(style.width).toBe(style.height);
       expect(style.width).toBeGreaterThan(0);
       expect(style.width).toBeLessThanOrEqual(LEVEL_TILE_SIZE);
-      expect(style.borderRadius).toBe(12);
-      expect(style.borderWidth).toBe(2);
+      expect(style.borderRadius).toBe(14);
+      expect(style.borderWidth).toBe(1);
     }
 
     mounted.unmount();
@@ -311,9 +311,9 @@ describe('Level Select selection', () => {
     expect(textOf(modes)).toBe('Modes');
 
     const style = styleOf(modes);
-    expect(style.minHeight).toBe(48);
-    expect(style.backgroundColor).toBe('#241E3B');
-    expect(style.borderColor).toBe('#3A3157');
+    expect(style.minHeight).toBe(52);
+    expect(style.backgroundColor).toBe('#1C1730');
+    expect(style.borderColor).toBe('#2C2545');
 
     await press(modes);
 

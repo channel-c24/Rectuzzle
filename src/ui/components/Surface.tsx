@@ -8,13 +8,13 @@ import {
 } from 'react-native';
 
 import { radii, shadows, spacing, type ThemeColors } from '../theme';
-import { useThemedStyles } from '../ThemeProvider';
+import { useThemeColors, useThemedStyles } from '../ThemeProvider';
 
 export interface SurfaceProps {
   readonly children: ReactNode;
   /** Inner padding. Defaults to the `lg` spacing token (16). */
   readonly padding?: number;
-  /** Corner radius. Defaults to the `lg` radius token (16). */
+  /** Corner radius. Defaults to the `xl` radius token. */
   readonly radius?: number;
   /** Applies the shared card elevation preset. */
   readonly elevated?: boolean;
@@ -34,7 +34,7 @@ export interface SurfaceProps {
 export function Surface({
   children,
   padding = spacing.lg,
-  radius = radii.lg,
+  radius = radii.xl,
   elevated = false,
   onPress,
   disabled = false,
@@ -45,10 +45,11 @@ export function Surface({
   testID,
 }: SurfaceProps) {
   const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const baseStyle: StyleProp<ViewStyle> = [
     styles.surface,
     { padding, borderRadius: radius },
-    elevated ? shadows.card : null,
+    elevated ? [shadows.card, { shadowColor: colors.shadow }] : null,
   ];
 
   if (onPress === undefined) {
@@ -85,6 +86,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     backgroundColor: c.surface,
     borderWidth: 1,
     borderColor: c.borderSubtle,
+    // A slightly lighter top edge reads as light catching a lacquered panel.
+    borderTopColor: c.borderStrong,
   },
   pressed: {
     backgroundColor: c.surfaceRaised,

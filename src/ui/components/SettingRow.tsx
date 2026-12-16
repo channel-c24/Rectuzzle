@@ -64,9 +64,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: scaled(2),
   },
   label: {
-    ...typography.body,
+    ...typography.bodyStrong,
     color: c.text,
-    fontWeight: '700',
   },
   description: {
     ...typography.caption,

@@ -220,7 +220,7 @@ export function TutorialScreen({
         message={feedbackMessage}
         tone={feedbackTone}
         width="100%"
-        maxWidth={MAX_BOARD_SIZE}
+        maxWidth={boardSize - spacing.md * 2}
         testID="tutorial-status"
       />
 

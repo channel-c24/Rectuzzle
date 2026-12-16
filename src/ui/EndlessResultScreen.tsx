@@ -154,7 +154,7 @@ export function EndlessResultScreen({
               variant="primary"
               accessibilityLabel={t('endless.result.continueA11y')}
               accessibilityHint={t('endless.result.continueHint')}
-              leadingIcon={<AdBadge testID="endless-result-ad-badge" />}
+              leadingIcon={<AdBadge testID="endless-result-ad-badge" onAccent />}
               style={styles.actionButton}
               testID="endless-result-continue"
             />
@@ -250,17 +250,23 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   scoreValue: {
     ...typography.hero,
-    color: c.text,
+    fontSize: scaled(64),
+    lineHeight: scaled(74),
+    color: c.primary,
     textAlign: 'center',
   },
   statsRowOuter: {
     width: '100%',
-    maxWidth: scaled(460),
+    maxWidth: scaled(380),
   },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     gap: spacing.md,
+    paddingVertical: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: c.borderStrong,
   },
   stat: {
     flex: 1,
@@ -268,11 +274,9 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: spacing.xs,
   },
   statLabel: {
-    ...typography.label,
+    ...typography.caption,
     color: c.textTertiary,
-    fontSize: scaled(11),
-    lineHeight: scaled(14),
-    letterSpacing: scaled(1),
+    textAlign: 'center',
   },
   statValue: {
     ...typography.heading,
@@ -280,9 +284,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   status: {
-    ...typography.caption,
+    ...typography.label,
     color: c.textSecondary,
-    fontWeight: '600',
     textAlign: 'center',
   },
   errorStatus: {

@@ -1,19 +1,20 @@
 // Single source of truth for the live rectangle colors, shared by the UI layer
 // and the game state (which needs the palette size to resolve adjacency
-// conflicts). The values mirror the approved Twilight rectangle palette.
+// conflicts). The values mirror the approved Twilight rectangle palette (premium
+// jewel-tone refresh, same twelve slots and order).
 export const rectPalette = [
-  '#5BC0FF',
-  '#A78BFA',
-  '#FF9E5E',
-  '#58DFA6',
-  '#F7A6D8',
-  '#F2C94C',
-  '#4C8DFF',
-  '#F2707E',
-  '#3FD6C4',
-  '#C4E76A',
-  '#E57BFF',
-  '#D9C7AE',
+  '#4AA8F0',
+  '#9B7BF0',
+  '#F59152',
+  '#43C998',
+  '#EE8FC6',
+  '#EDBE3E',
+  '#3F7BEA',
+  '#E8606F',
+  '#2FC0AE',
+  '#AED65A',
+  '#D46CF0',
+  '#CDB894',
 ];
 
 export const PALETTE_SIZE = rectPalette.length;

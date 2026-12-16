@@ -231,7 +231,7 @@ async function tapCell(mounted: MountedTree, point: Point, cellSize: number): Pr
 function placedSeamCount(mounted: MountedTree): number {
   return findNodes(
     mounted.container,
-    (node) => typeof node.props.testID === 'string' && node.props.testID.startsWith('board-seam-'),
+    (node) => typeof node.props.testID === 'string' && node.props.testID.startsWith('board-tile-'),
   ).length;
 }
 

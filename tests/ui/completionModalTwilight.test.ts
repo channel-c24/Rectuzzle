@@ -80,14 +80,16 @@ describe('CompletionModal Twilight presentation', () => {
       );
       expect(backdrop).not.toBeNull();
 
+      // A bottom sheet: raised surface, rounded top corners only.
       const cardStyle = styleOf(findByTestID(mounted.container, 'completion-modal-card'));
-      expect(cardStyle.backgroundColor).toBe(twilightColors.surface);
+      expect(cardStyle.backgroundColor).toBe(twilightColors.surfaceRaised);
       expect(cardStyle.borderColor).toBe(twilightColors.borderSubtle);
       expect(cardStyle.padding).toBe(spacing.xxl);
-      expect(cardStyle.borderRadius).toBe(radii.lg);
-      expect(cardStyle.maxWidth).toBe(380);
+      expect(cardStyle.borderRadius).toBe(radii.sheet);
+      expect(cardStyle.borderBottomLeftRadius).toBe(0);
+      expect(cardStyle.borderBottomRightRadius).toBe(0);
       expect(cardStyle.width).toBe('100%');
-      expect(cardStyle.shadowColor).toBe(shadows.modal.shadowColor);
+      expect(cardStyle.shadowColor).toBe(twilightColors.shadow);
       expect(cardStyle.shadowOffset).toEqual(shadows.modal.shadowOffset);
       expect(cardStyle.shadowOpacity).toBe(shadows.modal.shadowOpacity);
       expect(cardStyle.shadowRadius).toBe(shadows.modal.shadowRadius);
@@ -109,7 +111,7 @@ describe('CompletionModal Twilight presentation', () => {
       expect(title.color).toBe(twilightColors.text);
       expect(title.fontSize).toBe(typography.title.fontSize);
       expect(title.lineHeight).toBe(typography.title.lineHeight);
-      expect(title.fontWeight).toBe(typography.title.fontWeight);
+      expect(title.fontFamily).toBe(typography.title.fontFamily);
 
       const message = styleOf(textNode(mounted.container, NEXT_LEVEL_MESSAGE));
       expect(message.color).toBe(twilightColors.textSecondary);
@@ -132,12 +134,12 @@ describe('CompletionModal Twilight presentation', () => {
       const nextStyle = styleOf(findByTestID(mounted.container, 'completion-next-button'));
       expect(nextStyle.backgroundColor).toBe(twilightColors.primary);
       expect(nextStyle.borderColor).toBe(twilightColors.primary);
-      expect(nextStyle.minHeight).toBe(48);
+      expect(nextStyle.minHeight).toBe(52);
 
+      // With a next level waiting, Levels steps back as a quiet text button.
       const levelsStyle = styleOf(findByTestID(mounted.container, 'completion-levels-button'));
-      expect(levelsStyle.backgroundColor).toBe(twilightColors.surface);
-      expect(levelsStyle.borderColor).toBe(twilightColors.borderSubtle);
-      expect(levelsStyle.minHeight).toBe(48);
+      expect(levelsStyle.backgroundColor).toBe('transparent');
+      expect(levelsStyle.minHeight).toBe(52);
 
       const nextLabel = styleOf(textNode(mounted.container, NEXT_LEVEL_LABEL));
       expect(nextLabel.color).toBe(twilightColors.textOnAccent);

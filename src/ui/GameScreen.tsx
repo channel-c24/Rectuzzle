@@ -23,14 +23,17 @@ import { Board } from './Board';
 import { AdBadge } from './components/AdBadge';
 import { Button } from './components/Button';
 import { GameStatusRow } from './components/GameStatusRow';
+import { IconButton } from './components/IconButton';
+import { GridIcon, RestartIcon } from './components/Icons';
 import { StarRating as StarRatingView } from './components/StarRating';
 import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { CompletionModal } from './CompletionModal';
 import { shouldReportCompletion } from './completion';
 import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
 import { usePlacementFeedback } from './placementFeedback';
-import { spacing, typography, type ThemeColors } from './theme';
-import { useThemedStyles } from './ThemeProvider';
+import { fontFamilies } from './fonts';
+import { radii, spacing, typography, type ThemeColors } from './theme';
+import { useThemeColors, useThemedStyles } from './ThemeProvider';
 import type { RemovalEffect } from './endlessRemoval';
 import { scaled } from './tabletScale';
 
@@ -69,7 +72,7 @@ type SkipAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
 const SKIPPED_LEVEL_STARS: StarRating = 1;
 
 const SCREEN_HORIZONTAL_PADDING = scaled(32);
-const CHROME_HEIGHT = scaled(300);
+const CHROME_HEIGHT = scaled(260);
 // Extra vertical room taken by the Skip Level button and its status line.
 const SKIP_CHROME_HEIGHT = scaled(72);
 const MIN_BOARD_SIZE = 160;
@@ -95,6 +98,7 @@ export function GameScreen({
   hintWallet = null,
 }: GameScreenProps) {
   const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, puzzle, createInitialState);
   const haptics = useHapticFeedback();
@@ -419,18 +423,33 @@ export function GameScreen({
 
   return (
     <View style={styles.screen} testID="classic-game-screen">
-      <View style={styles.titleGroup}>
-        <Text style={styles.title}>{t('app.name')}</Text>
-        <Text style={styles.brandSubtitle}>{t('brand.subtitle')}</Text>
+      <View style={[styles.topBar, { width: boardSize }]}>
+        <IconButton
+          icon={<GridIcon color={colors.text} />}
+          onPress={onExit}
+          accessibilityLabel={t('common.levels')}
+          testID="classic-levels-button"
+        />
+        <View style={styles.titleGroup}>
+          <Text style={styles.level} numberOfLines={1} adjustsFontSizeToFit>
+            {levelNumber === undefined ? puzzle.id : t('game.levelTitle', { number: levelNumber })}
+          </Text>
+          <Text style={styles.boardDimensions}>
+            {`${puzzle.width} × ${puzzle.height}`}
+          </Text>
+        </View>
+        <IconButton
+          icon={<RestartIcon color={colors.text} />}
+          onPress={handleRestart}
+          accessibilityLabel={t('common.restart')}
+          testID="classic-restart-button"
+        />
       </View>
-      <Text style={styles.level}>
-        {levelNumber === undefined ? puzzle.id : t('game.levelTitle', { number: levelNumber })}
-      </Text>
 
       <GameStatusRow
         placedCount={state.placed.length}
         width="100%"
-        maxWidth={MAX_BOARD_SIZE}
+        maxWidth={boardSize - spacing.md * 2}
         accessory={isEndless ? undefined : <StarRatingView stars={stars} testID="classic-stars" />}
         testID="classic-status"
       />
@@ -451,38 +470,19 @@ export function GameScreen({
         onTapCell={handleTapCell}
       />
 
-      <View style={styles.actions}>
-        <Button
-          label={t('common.levels')}
-          onPress={onExit}
-          variant="secondary"
-          style={styles.actionButton}
-          testID="classic-levels-button"
-        />
-        <Button
-          label={t('common.restart')}
-          onPress={handleRestart}
-          variant="secondary"
-          style={styles.actionButton}
-          testID="classic-restart-button"
-        />
-      </View>
-
       {showSkip || showHint ? (
-        <View style={styles.skipGroup}>
-          <View style={styles.extraActions}>
+        <View style={[styles.skipGroup, { width: boardSize }]}>
+          <View style={[styles.extraActions, { width: boardSize }]}>
             {showHint ? (
               <Button
                 label={
-                  hintCount === null
-                      ? t('game.hint')
-                      : hintCount > 0
-                      ? t('game.hintCount', { count: hintCount })
-                      : t('game.hintGet', { count: HINTS_PER_AD })
+                  hintCount !== null && hintCount <= 0
+                    ? t('game.hintGet', { count: HINTS_PER_AD })
+                    : t('game.hint')
                 }
                 onPress={handleHint}
                 disabled={!canOfferHint || adLoading}
-                variant="ghost"
+                variant="secondary"
                 accessibilityLabel={
                   hintCount !== null && hintCount > 0
                     ? t('game.hintA11y', { count: hintCount })
@@ -490,7 +490,18 @@ export function GameScreen({
                 }
                 accessibilityHint={t('game.hintHint')}
                 leadingIcon={
-                  hintCount !== null && hintCount > 0 ? undefined : <AdBadge testID="classic-hint-ad-badge" loading={hintAdStatus === 'loading'} />
+                  hintCount !== null && hintCount > 0 ? (
+                    <View style={styles.hintDot} />
+                  ) : (
+                    <AdBadge testID="classic-hint-ad-badge" loading={hintAdStatus === 'loading'} />
+                  )
+                }
+                trailingIcon={
+                  hintCount !== null && hintCount > 0 ? (
+                    <View style={styles.hintCountPill} testID="classic-hint-count">
+                      <Text style={styles.hintCountText}>{hintCount}</Text>
+                    </View>
+                  ) : undefined
                 }
                 style={styles.skipButton}
                 testID="classic-hint-button"
@@ -501,7 +512,7 @@ export function GameScreen({
                 label={t('game.skip')}
                 onPress={handleSkipWithAd}
                 disabled={!canOfferSkip || adLoading}
-                variant="ghost"
+                variant="secondary"
                 accessibilityLabel={t('game.skipA11y')}
                 accessibilityHint={t('game.skipHint')}
                 leadingIcon={<AdBadge testID="classic-skip-ad-badge" loading={skipAdStatus === 'loading'} />}
@@ -554,49 +565,57 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     paddingVertical: spacing.xxl,
     gap: spacing.lg,
   },
-  titleGroup: {
+  topBar: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    justifyContent: 'space-between',
+    gap: spacing.md,
   },
-  title: {
+  titleGroup: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  level: {
     ...typography.title,
     color: c.text,
     textAlign: 'center',
   },
-  brandSubtitle: {
+  boardDimensions: {
     ...typography.caption,
     color: c.textTertiary,
     textAlign: 'center',
   },
-  level: {
-    ...typography.caption,
-    color: c.primary,
-    fontSize: scaled(13),
-    fontWeight: '700',
-    letterSpacing: scaled(1),
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  actionButton: {
-    minHeight: scaled(44),
-    paddingHorizontal: spacing.xxl,
-  },
   skipGroup: {
     alignItems: 'center',
     gap: spacing.xs,
-    marginTop: -spacing.sm,
   },
   extraActions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   skipButton: {
-    minHeight: scaled(40),
-    paddingHorizontal: spacing.xl,
+    flex: 1,
+    minHeight: scaled(50),
+    paddingHorizontal: spacing.md,
+  },
+  hintDot: {
+    width: scaled(9),
+    height: scaled(9),
+    borderRadius: scaled(5),
+    backgroundColor: c.primary,
+  },
+  hintCountPill: {
+    minWidth: scaled(22),
+    paddingHorizontal: scaled(7),
+    borderRadius: radii.pill,
+    backgroundColor: c.primary,
+    alignItems: 'center',
+  },
+  hintCountText: {
+    ...typography.label,
+    fontFamily: fontFamilies.numeral,
+    color: c.textOnAccent,
   },
   skipErrorSlot: {
     minHeight: typography.caption.lineHeight * 2,

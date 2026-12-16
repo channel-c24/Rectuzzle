@@ -158,10 +158,10 @@ describe('EndlessResultScreen Twilight layout', () => {
       const scoreStyle = styleOf(scoreNode);
 
       expect(textOf(scoreNode)).toBe('1234');
-      expect(scoreStyle.color).toBe(twilightColors.text);
-      expect(scoreStyle.fontSize).toBe(44);
-      expect(scoreStyle.lineHeight).toBe(48);
-      expect(scoreStyle.fontWeight).toBe('800');
+      expect(scoreStyle.color).toBe(twilightColors.primary);
+      expect(scoreStyle.fontSize).toBe(64);
+      expect(scoreStyle.lineHeight).toBe(74);
+      expect(scoreStyle.fontFamily).toBe('Fredoka-SemiBold');
       expect(scoreStyle.fontVariant).toEqual(['tabular-nums']);
       expect(scoreStyle.textAlign).toBe('center');
       expect(scoreNode.props.numberOfLines).toBe(1);
@@ -243,11 +243,11 @@ describe('EndlessResultScreen personal best badge', () => {
       const badge = findByTestID(mounted.container, 'endless-result-new-best');
       const badgeStyle = styleOf(badge);
 
-      expect(badgeStyle.backgroundColor).toBe(twilightColors.success);
-      expect(badgeStyle.borderColor).toBe(twilightColors.success);
+      expect(badgeStyle.backgroundColor).toBe(`${twilightColors.success}14`);
+      expect(badgeStyle.borderColor).toBe(`${twilightColors.success}66`);
       expect(textOf(badge)).toBe('New Personal Best');
       expect(styleOf(findNode(badge, (node) => node.type === 'Text') as RendererNode).color).toBe(
-        twilightColors.textOnAccent,
+        twilightColors.success,
       );
     } finally {
       mounted.unmount();
@@ -317,12 +317,12 @@ describe('EndlessResultScreen save status and actions', () => {
       expect(playAgainStyle.backgroundColor).toBe(twilightColors.primary);
       expect(playAgainStyle.backgroundColor).not.toBe(twilightColors.success);
       expect(playAgainStyle.borderColor).toBe(twilightColors.primary);
-      expect(playAgainStyle.minHeight).toBe(48);
+      expect(playAgainStyle.minHeight).toBe(52);
 
       const modesStyle = styleOf(findByTestID(mounted.container, 'endless-result-modes'));
       expect(modesStyle.backgroundColor).toBe(twilightColors.surface);
       expect(modesStyle.borderColor).toBe(twilightColors.borderSubtle);
-      expect(modesStyle.minHeight).toBe(48);
+      expect(modesStyle.minHeight).toBe(52);
 
       expect(styleOf(textNode(mounted.container, 'Play Again')).color).toBe(
         twilightColors.textOnAccent,
@@ -424,7 +424,7 @@ describe('EndlessResultScreen statistics layout structure', () => {
       const outer = parentOf(mounted.container, wrapper);
       expect(outer).not.toBeNull();
       expect(styleOf(outer as RendererNode).width).toBe('100%');
-      expect(styleOf(outer as RendererNode).maxWidth).toBe(460);
+      expect(styleOf(outer as RendererNode).maxWidth).toBe(380);
       expect(styleOf(outer as RendererNode).opacity).toBeUndefined();
     } finally {
       mounted.unmount();
@@ -446,7 +446,7 @@ describe('EndlessResultScreen statistics layout structure', () => {
       // The flat path has no reveal wrapper at all.
       expect(styleOf(rowParent as RendererNode).opacity).toBeUndefined();
       expect(styleOf(rowParent as RendererNode).width).toBe('100%');
-      expect(styleOf(rowParent as RendererNode).maxWidth).toBe(460);
+      expect(styleOf(rowParent as RendererNode).maxWidth).toBe(380);
 
       const cells = elementChildren(statsRow);
       expect(cells).toHaveLength(2);

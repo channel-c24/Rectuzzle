@@ -1,144 +1,68 @@
-import type { Coord, Rect } from '../../src/domain/types';
+import type { Rect } from '../../src/domain/types';
 import {
   BOARD_CORNER_RADIUS,
-  RECT_CORNER_RADIUS,
-  cellCornerRadii,
+  TRAY_PADDING,
+  cellGap,
+  insetRectFrame,
+  tileEdgeWidth,
+  tileRadius,
+  wellRadius,
 } from '../../src/ui/boardCorners';
 
-const CELL = 40;
-
-function radii(rect: Rect, cell: Coord, radius = RECT_CORNER_RADIUS, cellSize = CELL) {
-  return cellCornerRadii(rect, cell, radius, cellSize);
-}
-
-describe('corner radius constants', () => {
-  it('exposes the approved board and rectangle radii', () => {
-    expect(BOARD_CORNER_RADIUS).toBe(10);
-    expect(RECT_CORNER_RADIUS).toBe(6);
+describe('board geometry constants', () => {
+  it('exposes the tray radius and padding', () => {
+    expect(BOARD_CORNER_RADIUS).toBe(18);
+    expect(TRAY_PADDING).toBe(5);
   });
 });
 
-describe('cellCornerRadii', () => {
-  it('rounds one distinct corner on each cell of a 2x2 rectangle', () => {
-    const rect: Rect = { row: 0, col: 0, width: 2, height: 2 };
-
-    expect(radii(rect, { row: 0, col: 0 })).toEqual({ borderTopLeftRadius: 6 });
-    expect(radii(rect, { row: 0, col: 1 })).toEqual({ borderTopRightRadius: 6 });
-    expect(radii(rect, { row: 1, col: 0 })).toEqual({ borderBottomLeftRadius: 6 });
-    expect(radii(rect, { row: 1, col: 1 })).toEqual({ borderBottomRightRadius: 6 });
+describe('size-dependent board geometry', () => {
+  it('keeps the gap between 2 and 4 points', () => {
+    expect(cellGap(10)).toBe(2);
+    expect(cellGap(40)).toBeCloseTo(2.8);
+    expect(cellGap(200)).toBe(4);
   });
 
-  it('rounds only the four corner cells of a 3x3 rectangle', () => {
-    const rect: Rect = { row: 1, col: 1, width: 3, height: 3 };
-
-    expect(radii(rect, { row: 1, col: 1 })).toEqual({ borderTopLeftRadius: 6 });
-    expect(radii(rect, { row: 1, col: 3 })).toEqual({ borderTopRightRadius: 6 });
-    expect(radii(rect, { row: 3, col: 1 })).toEqual({ borderBottomLeftRadius: 6 });
-    expect(radii(rect, { row: 3, col: 3 })).toEqual({ borderBottomRightRadius: 6 });
-
-    // Edge-centre and centre cells keep square corners.
-    const interior: Coord[] = [
-      { row: 1, col: 2 },
-      { row: 2, col: 1 },
-      { row: 2, col: 2 },
-      { row: 2, col: 3 },
-      { row: 3, col: 2 },
-    ];
-    for (const cell of interior) {
-      expect(radii(rect, cell)).toBeNull();
+  it('keeps radii and the tile edge within their bounds', () => {
+    for (const size of [10, 28, 40, 70, 200]) {
+      expect(wellRadius(size)).toBeGreaterThanOrEqual(3);
+      expect(wellRadius(size)).toBeLessThanOrEqual(7);
+      expect(tileRadius(size)).toBeGreaterThanOrEqual(4);
+      expect(tileRadius(size)).toBeLessThanOrEqual(9);
+      expect(tileEdgeWidth(size)).toBeGreaterThanOrEqual(2);
+      expect(tileEdgeWidth(size)).toBeLessThanOrEqual(4);
     }
   });
+});
 
-  it('rounds both corners on the ends of a 1x3 horizontal rectangle', () => {
-    const rect: Rect = { row: 2, col: 0, width: 3, height: 1 };
+describe('insetRectFrame', () => {
+  it('insets a rectangle by half a gap on every side', () => {
+    const rect: Rect = { row: 1, col: 2, width: 3, height: 2 };
+    const cell = 50;
+    const half = cellGap(cell) / 2;
 
-    expect(radii(rect, { row: 2, col: 0 })).toEqual({
-      borderTopLeftRadius: 6,
-      borderBottomLeftRadius: 6,
-    });
-    expect(radii(rect, { row: 2, col: 1 })).toBeNull();
-    expect(radii(rect, { row: 2, col: 2 })).toEqual({
-      borderTopRightRadius: 6,
-      borderBottomRightRadius: 6,
-    });
-  });
-
-  it('rounds both corners on the ends of a 3x1 vertical rectangle', () => {
-    const rect: Rect = { row: 0, col: 4, width: 1, height: 3 };
-
-    expect(radii(rect, { row: 0, col: 4 })).toEqual({
-      borderTopLeftRadius: 6,
-      borderTopRightRadius: 6,
-    });
-    expect(radii(rect, { row: 1, col: 4 })).toBeNull();
-    expect(radii(rect, { row: 2, col: 4 })).toEqual({
-      borderBottomLeftRadius: 6,
-      borderBottomRightRadius: 6,
+    expect(insetRectFrame(rect, cell)).toEqual({
+      left: 100 + half,
+      top: 50 + half,
+      width: 150 - half * 2,
+      height: 100 - half * 2,
     });
   });
 
-  it('rounds both cells of a 1x2 rectangle', () => {
-    const rect: Rect = { row: 5, col: 0, width: 2, height: 1 };
-
-    expect(radii(rect, { row: 5, col: 0 })).toEqual({
-      borderTopLeftRadius: 6,
-      borderBottomLeftRadius: 6,
-    });
-    expect(radii(rect, { row: 5, col: 1 })).toEqual({
-      borderTopRightRadius: 6,
-      borderBottomRightRadius: 6,
-    });
-  });
-
-  it('returns null for a cell outside the owning rectangle', () => {
-    const rect: Rect = { row: 1, col: 1, width: 2, height: 2 };
-
-    expect(radii(rect, { row: 0, col: 0 })).toBeNull();
-    expect(radii(rect, { row: 1, col: 0 })).toBeNull();
-    expect(radii(rect, { row: 0, col: 1 })).toBeNull();
-    expect(radii(rect, { row: 3, col: 3 })).toBeNull();
-    expect(radii(rect, { row: 1, col: 3 })).toBeNull();
-    expect(radii(rect, { row: 3, col: 1 })).toBeNull();
-  });
-
-  it('clamps the radius to at most half the cell size', () => {
+  it('can grow the frame outward for outlines', () => {
     const rect: Rect = { row: 0, col: 0, width: 1, height: 1 };
-    const cell: Coord = { row: 0, col: 0 };
+    const tight = insetRectFrame(rect, 40);
+    const outline = insetRectFrame(rect, 40, 1);
 
-    expect(radii(rect, cell, 6, 40)).toEqual({
-      borderTopLeftRadius: 6,
-      borderTopRightRadius: 6,
-      borderBottomLeftRadius: 6,
-      borderBottomRightRadius: 6,
-    });
-    expect(radii(rect, cell, 6, 8)).toEqual({
-      borderTopLeftRadius: 4,
-      borderTopRightRadius: 4,
-      borderBottomLeftRadius: 4,
-      borderBottomRightRadius: 4,
-    });
-    expect(radii(rect, cell, 6, 4)).toEqual({
-      borderTopLeftRadius: 2,
-      borderTopRightRadius: 2,
-      borderBottomLeftRadius: 2,
-      borderBottomRightRadius: 2,
-    });
-    expect(radii(rect, cell, 100, 40)).toEqual({
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      borderBottomLeftRadius: 20,
-      borderBottomRightRadius: 20,
-    });
+    expect(outline.left).toBeCloseTo(tight.left - 1);
+    expect(outline.width).toBeCloseTo(tight.width + 2);
   });
 
-  it('never returns a negative radius', () => {
-    const rect: Rect = { row: 0, col: 0, width: 1, height: 1 };
+  it('leaves an even gap between neighbouring rectangles', () => {
+    const cell = 40;
+    const left = insetRectFrame({ row: 0, col: 0, width: 2, height: 1 }, cell);
+    const right = insetRectFrame({ row: 0, col: 2, width: 1, height: 1 }, cell);
 
-    expect(radii(rect, { row: 0, col: 0 }, -5, 40)).toEqual({
-      borderTopLeftRadius: 0,
-      borderTopRightRadius: 0,
-      borderBottomLeftRadius: 0,
-      borderBottomRightRadius: 0,
-    });
+    expect(right.left - (left.left + left.width)).toBeCloseTo(cellGap(cell));
   });
 });

@@ -20,6 +20,7 @@ import { Button } from './components/Button';
 import { StarRating as StarRatingView } from './components/StarRating';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, typography, type ThemeColors } from './theme';
+import { fontFamilies } from './fonts';
 import { useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
@@ -529,6 +530,7 @@ export function LevelSelectScreen({
                     style={[
                       styles.tileText,
                       isCompleted ? styles.tileTextCompleted : null,
+                      state === 'current' ? styles.tileTextCurrent : null,
                       state === 'locked' ? styles.tileTextLocked : null,
                     ]}
                   >
@@ -563,6 +565,8 @@ export function LevelSelectScreen({
   );
 }
 
+const TILE_EDGE = 3;
+
 const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
@@ -588,15 +592,17 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     textAlign: 'center',
   },
   progressTrack: {
-    width: scaled(160),
-    height: scaled(4),
-    marginTop: spacing.xs,
+    width: scaled(180),
+    height: scaled(6),
+    marginTop: spacing.sm,
     borderRadius: radii.pill,
     backgroundColor: c.surfaceSunken,
+    borderTopWidth: 1,
+    borderTopColor: c.wellShade,
     overflow: 'hidden',
   },
   progressFill: {
-    height: scaled(4),
+    height: scaled(6),
     borderRadius: radii.pill,
     backgroundColor: c.success,
   },
@@ -612,31 +618,43 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
     gap: LEVEL_TILE_GAP,
   },
+  // Level tiles share the board's language: open levels are raised tiles
+  // with a thickness edge, locked ones are recessed wells.
   tile: {
     borderRadius: radii.md,
-    borderWidth: 2,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileCompleted: {
     backgroundColor: c.surface,
-    borderColor: c.success,
+    borderColor: c.borderSubtle,
+    borderTopColor: c.borderStrong,
+    borderBottomColor: c.surfaceEdge,
+    borderBottomWidth: TILE_EDGE,
   },
   tileCurrent: {
-    backgroundColor: c.surfaceRaised,
+    backgroundColor: c.primary,
     borderColor: c.primary,
+    borderTopColor: c.primaryHighlight,
+    borderBottomColor: c.primaryEdge,
+    borderBottomWidth: TILE_EDGE + 1,
   },
   tileAvailable: {
-    backgroundColor: c.surface,
+    backgroundColor: c.surfaceRaised,
     borderColor: c.borderStrong,
+    borderBottomColor: c.surfaceEdge,
+    borderBottomWidth: TILE_EDGE,
   },
   tileLocked: {
     backgroundColor: c.surfaceSunken,
-    borderColor: c.borderSubtle,
+    borderColor: c.surfaceSunken,
+    borderTopColor: c.wellShade,
+    borderTopWidth: 2,
   },
   tilePressed: {
-    backgroundColor: c.surfaceRaised,
-    opacity: 0.9,
+    borderBottomWidth: 1,
+    transform: [{ translateY: TILE_EDGE - 1 }],
   },
   tileContent: {
     alignItems: 'center',
@@ -647,19 +665,23 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   currentAccent: {
     position: 'absolute',
-    left: scaled(12),
-    right: scaled(12),
-    bottom: scaled(8),
+    left: scaled(14),
+    right: scaled(14),
+    bottom: scaled(7),
     height: scaled(3),
     borderRadius: radii.pill,
-    backgroundColor: c.primary,
+    backgroundColor: c.primaryEdge,
   },
   tileText: {
     ...typography.heading,
+    fontFamily: fontFamilies.numeral,
     color: c.text,
   },
   tileTextCompleted: {
-    color: c.success,
+    color: c.text,
+  },
+  tileTextCurrent: {
+    color: c.textOnAccent,
   },
   tileTextLocked: {
     color: c.textTertiary,

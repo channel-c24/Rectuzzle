@@ -149,13 +149,13 @@ describe('Level Select best-star display', () => {
       const texts = starTexts(row!);
       expect(texts).toHaveLength(3);
       expect(texts.map((text) => styleOf(text).color)).toEqual([
-        stars >= 1 ? twilightColors.warning : twilightColors.textTertiary,
-        stars >= 2 ? twilightColors.warning : twilightColors.textTertiary,
-        stars >= 3 ? twilightColors.warning : twilightColors.textTertiary,
+        stars >= 1 ? twilightColors.gold : twilightColors.starEmpty,
+        stars >= 2 ? twilightColors.gold : twilightColors.starEmpty,
+        stars >= 3 ? twilightColors.gold : twilightColors.starEmpty,
       ]);
       expect(texts.map((text) => styleOf(text).fontSize)).toEqual([10, 10, 10]);
-      expect(styleOf(first).borderColor).toBe(twilightColors.success);
-      expect(styleOf(tileNumeral(first)).color).toBe(twilightColors.success);
+      expect(styleOf(first).borderBottomColor).toBe(twilightColors.surfaceEdge);
+      expect(styleOf(tileNumeral(first)).color).toBe(twilightColors.text);
     } finally {
       mounted.unmount();
     }
@@ -226,7 +226,7 @@ describe('Level Select best-star display', () => {
       expect(locked.props.accessibilityLabel).toBe('Level 4, locked');
       expect(locked.props.accessibilityState).toEqual({ disabled: true });
       expect(styleOf(locked).backgroundColor).toBe(twilightColors.surfaceSunken);
-      expect(styleOf(locked).borderColor).toBe(twilightColors.borderSubtle);
+      expect(styleOf(locked).borderTopColor).toBe(twilightColors.wellShade);
     } finally {
       mounted.unmount();
     }
@@ -424,8 +424,8 @@ describe('Level Select star layout', () => {
       const style = styleOf(first);
       expect(style.width).toBe(style.height);
       expect(style.width).toBeLessThanOrEqual(LEVEL_TILE_SIZE);
-      expect(style.borderRadius).toBe(12);
-      expect(style.borderWidth).toBe(2);
+      expect(style.borderRadius).toBe(14);
+      expect(style.borderWidth).toBe(1);
       expect(styleOf(starRow(first, 1)!).position).toBeUndefined();
       expect(styleOf(starRow(first, 1)!).alignItems).toBe('center');
     } finally {
@@ -497,8 +497,8 @@ describe('Level Select best-star overflow guard', () => {
       expect(first.props.accessibilityLabel).toBe(
         'Level 1, completed, best rating 2 of 3 stars',
       );
-      expect(styleOf(first).borderColor).toBe(twilightColors.success);
-      expect(styleOf(tileNumeral(first)).color).toBe(twilightColors.success);
+      expect(styleOf(first).borderBottomColor).toBe(twilightColors.surfaceEdge);
+      expect(styleOf(tileNumeral(first)).color).toBe(twilightColors.text);
     } finally {
       mounted.unmount();
       spy.mockRestore();

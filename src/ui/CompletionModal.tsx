@@ -4,12 +4,11 @@ import type { StarRating as StarRatingValue } from '../state/starRating';
 import { useTranslation } from '../i18n';
 import { completionModalContent } from './completion';
 import { Button } from './components/Button';
-import { StarRating } from './components/StarRating';
-import { Surface } from './components/Surface';
-import { radii, shadows, spacing, typography, type ThemeColors } from './theme';
+import { BottomSheet } from './components/BottomSheet';
+import { CelebrationStars } from './components/CelebrationStars';
+import { spacing, typography, type ThemeColors } from './theme';
 import { useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
-import { scaled } from './tabletScale';
 
 interface CompletionModalProps {
   readonly visible: boolean;
@@ -38,53 +37,43 @@ export function CompletionModal({
       animationType={reduceMotion ? 'none' : 'fade'}
       onRequestClose={onLevels}
     >
-      <View style={styles.backdrop}>
-        <Surface
-          padding={spacing.xxl}
-          radius={radii.lg}
-          style={[styles.card, shadows.modal]}
-          testID="completion-modal-card"
-        >
+      <BottomSheet style={styles.card} testID="completion-modal-card">
+        <CelebrationStars stars={stars} testID="completion-stars" />
+        <View style={styles.copy}>
           <Text style={styles.title}>{content.title}</Text>
           <Text style={styles.message}>{content.message}</Text>
-          <StarRating stars={stars} size={scaled(30)} testID="completion-stars" />
-          <View style={styles.actions}>
-            {content.showNextLevel ? (
-              <Button
-                label={t('completion.nextLevel')}
-                onPress={onNextLevel}
-                variant="primary"
-                style={styles.actionButton}
-                testID="completion-next-button"
-              />
-            ) : null}
+        </View>
+        <View style={styles.actions}>
+          {content.showNextLevel ? (
             <Button
-              label={t('common.levels')}
-              onPress={onLevels}
-              variant="secondary"
+              label={t('completion.nextLevel')}
+              onPress={onNextLevel}
+              variant="primary"
               style={styles.actionButton}
-              testID="completion-levels-button"
+              testID="completion-next-button"
             />
-          </View>
-        </Surface>
-      </View>
+          ) : null}
+          <Button
+            label={t('common.levels')}
+            onPress={onLevels}
+            variant={content.showNextLevel ? 'ghost' : 'secondary'}
+            style={styles.actionButton}
+            testID="completion-levels-button"
+          />
+        </View>
+      </BottomSheet>
     </Modal>
   );
 }
 
 const createStyles = (c: ThemeColors) => StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: c.modalBackdrop,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xxl,
-  },
   card: {
-    width: '100%',
-    maxWidth: scaled(380),
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.lg,
+  },
+  copy: {
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   title: {
     ...typography.title,
@@ -99,7 +88,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   actions: {
     marginTop: spacing.xs,
     width: '100%',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   actionButton: {
     alignSelf: 'stretch',

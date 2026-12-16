@@ -18,9 +18,9 @@ interface BadgeCase {
 }
 
 const BADGE_CASES: readonly BadgeCase[] = [
-  { variant: 'neutral', background: '#2E2749', border: '#3A3157', text: '#B9B2CE' },
-  { variant: 'primary', background: '#FFB26B', border: '#FFB26B', text: '#1A1024' },
-  { variant: 'success', background: '#58DFA6', border: '#58DFA6', text: '#1A1024' },
+  { variant: 'neutral', background: '#262040', border: '#2C2545', text: '#B4ACC9' },
+  { variant: 'primary', background: '#FFB26B14', border: '#FFB26B66', text: '#FFB26B' },
+  { variant: 'success', background: '#43C99814', border: '#43C99866', text: '#43C998' },
 ];
 
 function badgeNode(root: RendererNode): RendererNode {
@@ -65,7 +65,7 @@ describe('Badge', () => {
   it('defaults to the neutral variant', async () => {
     const mounted = await renderTree(React.createElement(Badge, { label: 'Timed' }));
 
-    expect(styleOf(badgeNode(mounted.container)).backgroundColor).toBe('#2E2749');
+    expect(styleOf(badgeNode(mounted.container)).backgroundColor).toBe('#262040');
 
     mounted.unmount();
   });

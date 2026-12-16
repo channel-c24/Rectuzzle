@@ -83,7 +83,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     width: '100%',
     maxWidth: scaled(420),
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   title: {
     ...typography.title,

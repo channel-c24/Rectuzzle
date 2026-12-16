@@ -1,5 +1,6 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
+import { fontFamilies } from './fonts';
 import { scaled } from './tabletScale';
 
 export { rectPalette } from '../palette';
@@ -36,35 +37,45 @@ export const colors = {
  * phase does not change any current screen.
  */
 export const twilightColors = {
-  background: '#141024',
-  backgroundTop: '#1B1533',
-  surface: '#241E3B',
-  surfaceRaised: '#2E2749',
-  surfaceSunken: '#1A1530',
-  borderSubtle: '#3A3157',
-  borderStrong: '#4B4070',
-  text: '#F4F1FA',
-  textSecondary: '#B9B2CE',
-  textTertiary: '#8C84A6',
+  background: '#120E1F',
+  backgroundTop: '#1E1733',
+  surface: '#1C1730',
+  surfaceRaised: '#262040',
+  surfaceSunken: '#161226',
+  surfaceHighlight: 'rgba(255, 255, 255, 0.07)',
+  surfaceEdge: 'rgba(0, 0, 0, 0.32)',
+  borderSubtle: '#2C2545',
+  borderStrong: '#41376A',
+  text: '#F5F1FA',
+  textSecondary: '#B4ACC9',
+  textTertiary: '#8F86A8',
   textOnAccent: '#1A1024',
   primary: '#FFB26B',
   primaryPressed: '#F09A52',
-  success: '#58DFA6',
+  primaryEdge: '#C9773A',
+  primaryHighlight: '#FFE2C4',
+  success: '#43C998',
   error: '#F2707E',
   warning: '#F2C94C',
   info: '#8FB8FF',
-  boardFrame: '#2B2347',
-  boardBackground: '#0E0A1C',
-  emptyCell: '#1E1836',
-  clueCell: '#4A3D6E',
-  cellBorder: '#3B3159',
+  gold: '#F5BE3D',
+  goldEdge: '#9A6510',
+  starEmpty: 'rgba(255, 255, 255, 0.16)',
+  boardFrame: '#2C2545',
+  boardBackground: '#0B0817',
+  emptyCell: '#1A1530',
+  wellShade: '#0E0A1B',
+  clueCell: '#3B3060',
+  clueRing: '#56488C',
+  cellBorder: '#2C2545',
   clueTextOnCell: '#FFF7E8',
   clueTextOnFill: '#1A1024',
-  previewBorder: '#FFE3A3',
-  previewFill: 'rgba(255, 209, 102, 0.20)',
-  successFill: 'rgba(88, 223, 166, 0.16)',
+  previewBorder: '#FFB26B',
+  previewFill: 'rgba(255, 178, 107, 0.24)',
+  successFill: 'rgba(67, 201, 152, 0.16)',
   errorFill: 'rgba(242, 112, 126, 0.16)',
-  modalBackdrop: 'rgba(11, 8, 20, 0.78)',
+  modalBackdrop: 'rgba(8, 6, 16, 0.72)',
+  shadow: '#000000',
 } as const;
 
 /** Shape shared by every theme palette (dark Twilight and light Daylight). */
@@ -76,35 +87,45 @@ export type ThemeColors = { readonly [K in keyof typeof twilightColors]: string 
  * neutrals instead of near-black ones.
  */
 export const daylightColors: ThemeColors = {
-  background: '#F5F1FB',
-  backgroundTop: '#FBF9FE',
+  background: '#F4F0F9',
+  backgroundTop: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceRaised: '#EEE8F7',
+  surfaceRaised: '#F1ECF8',
   surfaceSunken: '#ECE6F5',
-  borderSubtle: '#DCD3EA',
-  borderStrong: '#BCB0D2',
+  surfaceHighlight: 'rgba(255, 255, 255, 0.9)',
+  surfaceEdge: '#DDD3EC',
+  borderSubtle: '#E0D8EC',
+  borderStrong: '#C4B8DA',
   text: '#1E1833',
   textSecondary: '#514770',
-  textTertiary: '#776D92',
+  textTertiary: '#6F6589',
   textOnAccent: '#1A1024',
   primary: '#F28C3C',
   primaryPressed: '#DE7628',
+  primaryEdge: '#B65E1E',
+  primaryHighlight: '#FFC08A',
   success: '#17A36B',
   error: '#D6455A',
   warning: '#C2900A',
   info: '#3A78DE',
-  boardFrame: '#E2D9EF',
-  boardBackground: '#D3C8E5',
-  emptyCell: '#FFFFFF',
-  clueCell: '#E3DAF2',
-  cellBorder: '#D3C8E5',
+  gold: '#F2B532',
+  goldEdge: '#A8700F',
+  starEmpty: 'rgba(30, 24, 51, 0.14)',
+  boardFrame: '#D2C6E4',
+  boardBackground: '#DCD2EA',
+  emptyCell: '#F9F6FD',
+  wellShade: '#CDC1E0',
+  clueCell: '#E8DFF6',
+  clueRing: '#C2B1E0',
+  cellBorder: '#D2C6E4',
   clueTextOnCell: '#1E1833',
   clueTextOnFill: '#1A1024',
   previewBorder: '#DE7628',
-  previewFill: 'rgba(242, 140, 60, 0.24)',
+  previewFill: 'rgba(242, 140, 60, 0.22)',
   successFill: 'rgba(23, 163, 107, 0.14)',
   errorFill: 'rgba(214, 69, 90, 0.12)',
   modalBackdrop: 'rgba(30, 24, 51, 0.45)',
+  shadow: '#4A3A78',
 };
 
 /**
@@ -114,18 +135,18 @@ export const daylightColors: ThemeColors = {
  * with the same order and indices, so color assignment remains stable.
  */
 export const twilightRectPalette = [
-  '#5BC0FF',
-  '#A78BFA',
-  '#FF9E5E',
-  '#58DFA6',
-  '#F7A6D8',
-  '#F2C94C',
-  '#4C8DFF',
-  '#F2707E',
-  '#3FD6C4',
-  '#C4E76A',
-  '#E57BFF',
-  '#D9C7AE',
+  '#4AA8F0',
+  '#9B7BF0',
+  '#F59152',
+  '#43C998',
+  '#EE8FC6',
+  '#EDBE3E',
+  '#3F7BEA',
+  '#E8606F',
+  '#2FC0AE',
+  '#AED65A',
+  '#D46CF0',
+  '#CDB894',
 ] as const;
 
 /** Approved spacing scale, in React Native logical pixels. */
@@ -139,65 +160,67 @@ export const spacing = {
   xxxl: scaled(32),
 } as const;
 
-/** Approved corner-radius scale. */
+/**
+ * Corner-radius scale. Different elements get different radii on purpose:
+ * small tiles are tight, controls are medium, cards and sheets are soft.
+ */
 export const radii = {
   sm: scaled(8),
-  md: scaled(12),
-  lg: scaled(16),
-  xl: scaled(20),
+  md: scaled(14),
+  lg: scaled(18),
+  xl: scaled(22),
+  sheet: scaled(30),
   pill: 999,
 } as const;
 
 /** Reusable typography roles that can be spread into React Native Text styles. */
 export const typography = {
-  display: { fontSize: scaled(30), lineHeight: scaled(36), fontWeight: '800', letterSpacing: scaled(-0.3) },
-  title: { fontSize: scaled(26), lineHeight: scaled(32), fontWeight: '800' },
-  heading: { fontSize: scaled(20), lineHeight: scaled(26), fontWeight: '800' },
-  body: { fontSize: scaled(15), lineHeight: scaled(22), fontWeight: '400' },
-  label: {
-    fontSize: scaled(12),
-    lineHeight: scaled(16),
-    fontWeight: '700',
-    letterSpacing: scaled(1.2),
-    textTransform: 'uppercase',
-  },
-  caption: { fontSize: scaled(12), lineHeight: scaled(16), fontWeight: '500' },
-  button: { fontSize: scaled(16), lineHeight: scaled(20), fontWeight: '700' },
+  display: { fontSize: scaled(30), lineHeight: scaled(38), fontFamily: fontFamilies.display, letterSpacing: scaled(-0.2) },
+  title: { fontSize: scaled(27), lineHeight: scaled(34), fontFamily: fontFamilies.display },
+  heading: { fontSize: scaled(20), lineHeight: scaled(26), fontFamily: fontFamilies.display },
+  body: { fontSize: scaled(16), lineHeight: scaled(23), fontFamily: fontFamilies.body },
+  bodyStrong: { fontSize: scaled(16), lineHeight: scaled(23), fontFamily: fontFamilies.bodySemiBold },
+  label: { fontSize: scaled(13), lineHeight: scaled(17), fontFamily: fontFamilies.bodySemiBold },
+  caption: { fontSize: scaled(13), lineHeight: scaled(17), fontFamily: fontFamilies.bodyMedium },
+  button: { fontSize: scaled(17), lineHeight: scaled(22), fontFamily: fontFamilies.display },
   stat: {
-    fontSize: scaled(24),
+    fontSize: scaled(22),
     lineHeight: scaled(28),
-    fontWeight: '800',
+    fontFamily: fontFamilies.numeral,
     fontVariant: ['tabular-nums'],
   },
   hero: {
     fontSize: scaled(44),
-    lineHeight: scaled(48),
-    fontWeight: '800',
+    lineHeight: scaled(52),
+    fontFamily: fontFamilies.numeral,
     fontVariant: ['tabular-nums'],
   },
 } satisfies Record<string, TextStyle>;
 
-/** Reusable elevation presets. They are not applied in this phase. */
+/**
+ * Elevation presets. Spread one into a style and set `shadowColor` from the
+ * theme's `shadow` token, so the light theme gets a soft violet shadow.
+ */
 export const shadows = {
   card: {
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.24,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.28,
+    shadowRadius: 18,
+    elevation: 5,
   },
   modal: {
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.32,
-    shadowRadius: 24,
-    elevation: 10,
+    shadowOffset: { width: 0, height: -12 },
+    shadowOpacity: 0.4,
+    shadowRadius: 28,
+    elevation: 12,
   },
   board: {
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.28,
-    shadowRadius: 16,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.4,
+    shadowRadius: 22,
+    elevation: 8,
   },
 } satisfies Record<string, ViewStyle>;
