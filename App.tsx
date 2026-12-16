@@ -14,6 +14,7 @@ import { UNLOCK_ALL_LEVELS } from './src/devFlags';
 import { useClassicProgress, type ClassicProgressApi } from './src/state/useClassicProgress';
 import type { KeyValueStorage } from './src/storage/keyValue';
 import { asyncStorageAdapter } from './src/storage/asyncStorageAdapter';
+import { hintWalletFor } from './src/state/hintWallet';
 import {
   resolveClassicEntry,
   resolveEndlessEntry,
@@ -291,6 +292,7 @@ export function AppNavigator({
           onSolved={handleSolved}
           hasNextLevel={hasNextLevel}
           onNextLevel={handleNextLevel}
+          hintWallet={hintWalletFor(storage)}
         />
       );
       break;
