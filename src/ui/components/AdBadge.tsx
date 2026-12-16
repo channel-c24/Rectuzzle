@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { scaled } from '../tabletScale';
 
@@ -7,7 +7,14 @@ import { scaled } from '../tabletScale';
  * ad-supported without any wording. Screen readers get the button's own
  * label (for example "Continue by watching an ad") instead.
  */
-export function AdBadge({ testID }: { readonly testID?: string }) {
+export function AdBadge({
+  testID,
+  loading = false,
+}: {
+  readonly testID?: string;
+  /** Shows a small spinner in the same pill while the ad loads, so the button keeps its size. */
+  readonly loading?: boolean;
+}) {
   return (
     <View
       style={styles.adBadge}
@@ -15,7 +22,11 @@ export function AdBadge({ testID }: { readonly testID?: string }) {
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
-      <Text style={styles.adBadgeIcon}>▶</Text>
+      {loading ? (
+        <ActivityIndicator size="small" color="#FFC53D" style={styles.spinner} testID={testID ? `${testID}-loading` : undefined} />
+      ) : (
+        <Text style={styles.adBadgeIcon}>▶</Text>
+      )}
     </View>
   );
 }
@@ -28,6 +39,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: scaled(6),
     backgroundColor: '#141024',
+  },
+  spinner: {
+    transform: [{ scale: 0.7 }],
   },
   adBadgeIcon: {
     color: '#FFC53D',
