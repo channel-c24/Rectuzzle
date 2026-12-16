@@ -3,12 +3,15 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Coord, Puzzle, Rect } from '../domain/types';
 import {
+  canRedo,
+  canUndo,
   createInitialState,
   gameReducer,
   type GameState,
 } from '../state/gameReducer';
 import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { Board } from './Board';
+import { UndoRedoControls } from './components/UndoRedoControls';
 import {
   REMOVAL_FALLBACK_GRACE_MS,
   REMOVAL_FEEDBACK_MS,
@@ -23,6 +26,7 @@ import {
 } from './endlessRemoval';
 import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
 import { usePlacementFeedback } from './placementFeedback';
+import { spacing } from './theme';
 
 interface EndlessPuzzleProps {
   readonly puzzle: Puzzle;
@@ -192,24 +196,16 @@ function EndlessPuzzleSession({
     };
   }, []);
 
-  const handlePlaceRect = (rect: Rect) => {
-    if (reportedRef.current || removalSessionRef.current.pending !== null) {
-      return;
-    }
-
-    const previousState = stateRef.current;
-    placementFeedback.registerAttempt(rect);
-    const transition = applyBoardPlacement(previousState, rect);
-    updateBoard(transition.state);
-    if (!transition.justWon) {
-      return;
-    }
-
+  /**
+   * Reports a board that has just become solved. A rejected solve (the run is
+   * no longer playing) rolls the board back to `previousState`.
+   */
+  const reportSolve = (previousState: GameState, solvedState: GameState) => {
     reportedRef.current = true;
-    placementFeedback.flushPending(transition.state);
+    placementFeedback.flushPending(solvedState);
     const accepted = onSolved(
       ordinal,
-      transition.state.placed.length,
+      solvedState.placed.length,
       removalSessionRef.current.removalCount,
     );
     if (accepted) {
@@ -221,6 +217,46 @@ function EndlessPuzzleSession({
 
     reportedRef.current = false;
     updateBoard(previousState);
+  };
+
+  const handlePlaceRect = (rect: Rect) => {
+    if (reportedRef.current || removalSessionRef.current.pending !== null) {
+      return;
+    }
+
+    const previousState = stateRef.current;
+    placementFeedback.registerAttempt(rect);
+    const transition = applyBoardPlacement(previousState, rect);
+    updateBoard(transition.state);
+    if (transition.justWon) {
+      reportSolve(previousState, transition.state);
+    }
+  };
+
+  /**
+   * Undo and redo are instant. A move that takes a rectangle off the board
+   * counts as a committed removal for the run's penalty, like a tap removal.
+   */
+  const handleHistory = (type: 'undo' | 'redo') => {
+    if (reportedRef.current || removalSessionRef.current.pending !== null) {
+      return;
+    }
+
+    const previousState = stateRef.current;
+    const next = gameReducer(previousState, { type });
+    if (next === previousState) {
+      return;
+    }
+
+    updateBoard(next);
+    if (next.removalCount > previousState.removalCount) {
+      const session = removalSessionRef.current;
+      removalSessionRef.current = { ...session, removalCount: session.removalCount + 1 };
+      onRemovalCountChange?.(removalSessionRef.current.removalCount);
+    }
+    if (!previousState.won && next.won) {
+      reportSolve(previousState, next);
+    }
   };
 
   const handleTapCell = (coord: Coord) => {
@@ -267,6 +303,13 @@ function EndlessPuzzleSession({
         onPlaceRect={handlePlaceRect}
         onTapCell={handleTapCell}
       />
+      <UndoRedoControls
+        canUndo={removalEffect === null && !state.won && canUndo(state)}
+        canRedo={removalEffect === null && !state.won && canRedo(state)}
+        onUndo={() => handleHistory('undo')}
+        onRedo={() => handleHistory('redo')}
+        testIDPrefix="endless"
+      />
     </View>
   );
 }
@@ -274,5 +317,6 @@ function EndlessPuzzleSession({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
+    gap: spacing.md,
   },
 });

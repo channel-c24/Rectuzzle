@@ -41,6 +41,7 @@ import {
 import { Button } from './components/Button';
 import { HudPanel } from './components/HudPanel';
 import { EndlessPuzzle } from './EndlessPuzzle';
+import { UNDO_REDO_CHROME_HEIGHT } from './components/UndoRedoControls';
 import { EndlessResultScreen, type ContinueAdStatus } from './EndlessResultScreen';
 import { PuzzleCompletePopup } from './PuzzleCompletePopup';
 import {
@@ -293,7 +294,7 @@ export function EndlessScreen({
 
   const boardSize = Math.max(
     MIN_BOARD_SIZE,
-    Math.min(width - SCREEN_HORIZONTAL_PADDING, height - CHROME_HEIGHT, MAX_BOARD_SIZE),
+    Math.min(width - SCREEN_HORIZONTAL_PADDING, height - CHROME_HEIGHT - UNDO_REDO_CHROME_HEIGHT, MAX_BOARD_SIZE),
   );
 
   // Resolve a suspended between-puzzles run before any fresh run can start.

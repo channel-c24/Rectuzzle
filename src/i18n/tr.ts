@@ -30,6 +30,10 @@ export const tr = defineDictionary({
   'game.skipLoading': 'Reklam yükleniyor…',
   'game.skipUnavailable': 'Reklam şu an hazır değil. Tekrar dene.',
   'game.skipDismissed': 'Bölümü geçmek için reklamı sonuna kadar izle.',
+  'game.undo': 'Geri Al',
+  'game.undoA11y': 'Son hamleyi geri al',
+  'game.redo': 'Yinele',
+  'game.redoA11y': 'Hamleyi yinele',
   'brand.subtitle': 'Rectangle Puzzle',
 
   'mode.title': 'Bir mod seç',

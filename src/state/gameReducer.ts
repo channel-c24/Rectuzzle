@@ -34,6 +34,15 @@ export interface PlacedRect {
   readonly colorIndex: number;
 }
 
+/**
+ * One reversible board move. Undo/redo replay these exactly, so a restored
+ * rectangle keeps its original colour.
+ */
+export interface HistoryEntry {
+  readonly kind: 'place' | 'remove';
+  readonly entry: PlacedRect;
+}
+
 export interface GameState {
   readonly puzzle: Puzzle;
   readonly placed: readonly PlacedRect[];
@@ -48,13 +57,19 @@ export interface GameState {
    * rating and the single removal haptic while staying silent.
    */
   readonly audibleRemovalCount: number;
+  /** Moves that `undo` can reverse, oldest first. */
+  readonly undoStack: readonly HistoryEntry[];
+  /** Moves that `redo` can replay, most recently undone last. */
+  readonly redoStack: readonly HistoryEntry[];
 }
 
 export type GameAction =
   | { readonly type: 'placeRect'; readonly rect: Rect }
   | { readonly type: 'tapCell'; readonly coord: Coord }
   | { readonly type: 'restart' }
-  | { readonly type: 'restartWithRemovalPenalty' };
+  | { readonly type: 'restartWithRemovalPenalty' }
+  | { readonly type: 'undo' }
+  | { readonly type: 'redo' };
 
 export function createInitialState(puzzle: Puzzle): GameState {
   return {
@@ -64,6 +79,64 @@ export function createInitialState(puzzle: Puzzle): GameState {
     won: false,
     removalCount: 0,
     audibleRemovalCount: 0,
+    undoStack: [],
+    redoStack: [],
+  };
+}
+
+export function canUndo(state: GameState): boolean {
+  return !state.won && state.undoStack.length > 0;
+}
+
+export function canRedo(state: GameState): boolean {
+  return !state.won && state.redoStack.length > 0;
+}
+
+function withoutRect(placed: readonly PlacedRect[], rect: Rect): readonly PlacedRect[] {
+  return placed.filter((entry) => !rectsEqual(entry.rect, rect));
+}
+
+/**
+ * Applies one history move to the board.
+ *
+ * Taking a rectangle off the board always counts as a removal, whether it is a
+ * tap, an undone placement or a redone removal, so undo can never be used to
+ * try rectangles for free. Putting a rectangle back never refunds a removal.
+ * Returns `null` when the move no longer fits the board.
+ */
+function applyHistoryMove(
+  state: GameState,
+  move: HistoryEntry,
+  direction: 'forward' | 'backward',
+): GameState | null {
+  const adds = (move.kind === 'place') === (direction === 'forward');
+  if (adds) {
+    const existing = state.placed.map((entry) => entry.rect);
+    if (!validateMove(state.puzzle, existing, move.entry.rect).valid) {
+      return null;
+    }
+    const placed = [...state.placed, move.entry];
+    const won = validatePartition(state.puzzle, [...existing, move.entry.rect]).valid;
+    return {
+      ...state,
+      placed,
+      won,
+      feedback: won
+        ? { kind: 'success', key: 'feedback.solved' }
+        : { kind: 'success', key: 'feedback.placed' },
+    };
+  }
+
+  if (!state.placed.some((entry) => rectsEqual(entry.rect, move.entry.rect))) {
+    return null;
+  }
+  return {
+    ...state,
+    placed: withoutRect(state.placed, move.entry.rect),
+    won: false,
+    removalCount: state.removalCount + 1,
+    audibleRemovalCount: state.audibleRemovalCount + 1,
+    feedback: { kind: 'info', key: 'feedback.removed' },
   };
 }
 
@@ -90,6 +163,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         removalCount: state.removalCount + state.placed.length,
       };
 
+    case 'undo': {
+      if (!canUndo(state)) {
+        return state;
+      }
+      const move = state.undoStack[state.undoStack.length - 1]!;
+      const next = applyHistoryMove(state, move, 'backward');
+      if (next === null) {
+        return state;
+      }
+      return {
+        ...next,
+        undoStack: state.undoStack.slice(0, -1),
+        redoStack: [...state.redoStack, move],
+      };
+    }
+
+    case 'redo': {
+      if (!canRedo(state)) {
+        return state;
+      }
+      const move = state.redoStack[state.redoStack.length - 1]!;
+      const next = applyHistoryMove(state, move, 'forward');
+      if (next === null) {
+        return state;
+      }
+      return {
+        ...next,
+        undoStack: [...state.undoStack, move],
+        redoStack: state.redoStack.slice(0, -1),
+      };
+    }
+
     case 'placeRect': {
       if (state.won) {
         return state;
@@ -105,10 +210,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         };
       }
 
-      const placed = [
-        ...state.placed,
-        { rect: action.rect, colorIndex: chooseColorIndex(state.placed, action.rect) },
-      ];
+      const entry: PlacedRect = {
+        rect: action.rect,
+        colorIndex: chooseColorIndex(state.placed, action.rect),
+      };
+      const placed = [...state.placed, entry];
       const won = validatePartition(state.puzzle, [...existing, action.rect]).valid;
       return {
         ...state,
@@ -117,6 +223,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         feedback: won
           ? { kind: 'success', key: 'feedback.solved' }
           : { kind: 'success', key: 'feedback.placed' },
+        undoStack: [...state.undoStack, { kind: 'place', entry }],
+        redoStack: [],
       };
     }
 
@@ -126,7 +234,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return state;
       }
 
-      const placed = state.placed.filter((entry) => !rectsEqual(entry.rect, target.rect));
+      const placed = withoutRect(state.placed, target.rect);
       const won = validatePartition(
         state.puzzle,
         placed.map((entry) => entry.rect),
@@ -138,6 +246,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         removalCount: state.removalCount + 1,
         audibleRemovalCount: state.audibleRemovalCount + 1,
         feedback: { kind: 'info', key: 'feedback.removed' },
+        undoStack: [...state.undoStack, { kind: 'remove', entry: target }],
+        redoStack: [],
       };
     }
   }

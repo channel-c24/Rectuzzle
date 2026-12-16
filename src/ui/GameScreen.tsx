@@ -12,13 +12,14 @@ import {
 import type { Coord, Puzzle } from '../domain/types';
 import { containsCell } from '../domain/rules';
 import { useTranslation } from '../i18n';
-import { createInitialState, gameReducer } from '../state/gameReducer';
+import { canRedo, canUndo, createInitialState, gameReducer } from '../state/gameReducer';
 import { starsForRemovals, type StarRating } from '../state/starRating';
 import { Board } from './Board';
 import { AdBadge } from './components/AdBadge';
 import { Button } from './components/Button';
 import { GameStatusRow } from './components/GameStatusRow';
 import { StarRating as StarRatingView } from './components/StarRating';
+import { UNDO_REDO_CHROME_HEIGHT, UndoRedoControls } from './components/UndoRedoControls';
 import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { CompletionModal } from './CompletionModal';
 import { shouldReportCompletion } from './completion';
@@ -139,7 +140,8 @@ export function GameScreen({
   }, [useInterstitial, state.won, interstitialAd, interstitialPacer]);
 
   const { width, height } = useWindowDimensions();
-  const chromeHeight = CHROME_HEIGHT + (showSkip ? SKIP_CHROME_HEIGHT : 0);
+  const chromeHeight =
+    CHROME_HEIGHT + UNDO_REDO_CHROME_HEIGHT + (showSkip ? SKIP_CHROME_HEIGHT : 0);
   const boardSize = Math.max(
     MIN_BOARD_SIZE,
     Math.min(width - SCREEN_HORIZONTAL_PADDING, height - chromeHeight, MAX_BOARD_SIZE),
@@ -282,6 +284,23 @@ export function GameScreen({
     );
   }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound]);
 
+  const boardLocked = removalEffect !== null || skipped || skipAdStatus === 'loading';
+
+  const handleUndo = useCallback(() => {
+    // Undo is instant; it never starts while a tap removal is animating.
+    if (activeRemovalEffectRef.current !== null) {
+      return;
+    }
+    dispatch({ type: 'undo' });
+  }, [dispatch]);
+
+  const handleRedo = useCallback(() => {
+    if (activeRemovalEffectRef.current !== null) {
+      return;
+    }
+    dispatch({ type: 'redo' });
+  }, [dispatch]);
+
   const handleRestart = useCallback(() => {
     // Invalidate any in-flight removal before the board resets. The completion
     // callback checks the ref at call time, so it becomes a no-op and cannot
@@ -316,12 +335,20 @@ export function GameScreen({
         onPlacementEffectFinished={placementFeedback.removeEffect}
         removalEffect={removalEffect}
         onRemovalEffectFinished={handleRemovalEffectFinished}
-        interactionDisabled={removalEffect !== null || skipped || skipAdStatus === 'loading'}
+        interactionDisabled={boardLocked}
         onPlaceRect={(rect) => {
           placementFeedback.registerAttempt(rect);
           dispatch({ type: 'placeRect', rect });
         }}
         onTapCell={handleTapCell}
+      />
+
+      <UndoRedoControls
+        canUndo={!boardLocked && canUndo(state)}
+        canRedo={!boardLocked && canRedo(state)}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        testIDPrefix="classic"
       />
 
       <View style={styles.actions}>

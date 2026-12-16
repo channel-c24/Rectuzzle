@@ -26,6 +26,10 @@ export const en = {
   'game.skipLoading': 'Loading ad…',
   'game.skipUnavailable': 'Ad isn\u2019t ready right now. Try again.',
   'game.skipDismissed': 'Watch the whole ad to skip this level.',
+  'game.undo': 'Undo',
+  'game.undoA11y': 'Undo last move',
+  'game.redo': 'Redo',
+  'game.redoA11y': 'Redo move',
   'brand.subtitle': 'Rectangle Puzzle',
 
   'mode.title': 'Choose a mode',
