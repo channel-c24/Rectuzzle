@@ -137,9 +137,12 @@ export function TutorialScreen({
     [dispatch, state.placed],
   );
 
+  const [clearKey, setClearKey] = useState(0);
+
   const handleRestart = useCallback(() => {
     setRemovalEffect(null);
     dispatch({ type: 'restart' });
+    setClearKey((key) => key + 1);
   }, [dispatch]);
 
   const stage = tutorialStage(state.placed, t);
@@ -227,6 +230,7 @@ export function TutorialScreen({
       <Board
         puzzle={state.puzzle}
         placed={state.placed}
+        clearKey={clearKey}
         boardSize={boardSize}
         hintRect={stage.hintRect}
         placementEffects={placementFeedback.effects}

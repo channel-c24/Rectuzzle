@@ -235,11 +235,15 @@ function placedSeamCount(mounted: MountedTree): number {
   ).length;
 }
 
+// Counts gameplay removal overlays only; Restart's visual clear effect
+// reuses the same overlay with a `-clear-` testID and is left out here.
 function removalOverlayCount(mounted: MountedTree): number {
   return findNodes(
     mounted.container,
     (node) =>
-      typeof node.props.testID === 'string' && node.props.testID.startsWith('board-removal-'),
+      typeof node.props.testID === 'string' &&
+      node.props.testID.startsWith('board-removal-') &&
+      !node.props.testID.includes('-clear-'),
   ).length;
 }
 

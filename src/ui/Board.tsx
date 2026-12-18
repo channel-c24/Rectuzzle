@@ -60,6 +60,12 @@ interface BoardProps {
    * leaves it undefined, so its entrance runs once per Board mount.
    */
   readonly entranceKey?: string | number;
+  /**
+   * Changing this plays the removal effect over the tiles that were on the
+   * board just before the change (used by Restart). Purely visual: the game
+   * state has already been reset, and the overlays take no touches.
+   */
+  readonly clearKey?: number;
 }
 
 const BORDER = 1;
@@ -156,7 +162,7 @@ interface DragState {
 
 const IDLE_DRAG: DragState = { start: null, current: null, moved: false, startX: 0, startY: 0 };
 
-export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, placementEffects = [], onPlacementEffectFinished, removalEffect = null, onRemovalEffectFinished, interactionDisabled = false, hintRect = null, entranceKey }: BoardProps) {
+export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, placementEffects = [], onPlacementEffectFinished, removalEffect = null, onRemovalEffectFinished, interactionDisabled = false, hintRect = null, entranceKey, clearKey }: BoardProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
   const innerSize = boardSize - (BORDER + TRAY_PADDING) * 2;
@@ -186,6 +192,28 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
   const reduceMotion = useReducedMotion();
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
+
+  // Remember the tiles of the previous render so a Restart can fade out what
+  // was on the board instead of making it vanish in a single frame.
+  const lastPlacedRef = useRef<readonly PlacedRect[]>(placed);
+  const lastClearKeyRef = useRef(clearKey);
+  const [clearing, setClearing] = useState<{
+    readonly key: number;
+    readonly tiles: readonly PlacedRect[];
+  } | null>(null);
+  if (clearKey !== lastClearKeyRef.current) {
+    lastClearKeyRef.current = clearKey;
+    const previous = lastPlacedRef.current;
+    if (clearKey !== undefined && previous.length > 0) {
+      setClearing({ key: clearKey, tiles: previous });
+    }
+  }
+  useEffect(() => {
+    lastPlacedRef.current = placed;
+  }, [placed]);
+  const handleClearingFinished = useCallback((key: number) => {
+    setClearing((current) => (current !== null && current.key === key ? null : current));
+  }, []);
 
   // A new entrance identity gets a fresh value, so the first render after an
   // Endless popup clears is already at opacity 0 instead of flashing the board.
@@ -541,6 +569,17 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
           />
         ))}
 
+        {clearing !== null ? (
+          <ClearingTiles
+            key={clearing.key}
+            clearKey={clearing.key}
+            tiles={clearing.tiles}
+            cellSize={cellSize}
+            reduceMotion={reduceMotion}
+            onFinished={handleClearingFinished}
+          />
+        ) : null}
+
         {removalEffect !== null ? (
           <RemovalEffectOverlay
             key={removalEffect.id}
@@ -632,6 +671,35 @@ function PlacedTile({ rect, color, cellSize, reduceMotion }: PlacedTileProps) {
         ]}
       />
     </Animated.View>
+  );
+}
+
+interface ClearingTilesProps {
+  readonly clearKey: number;
+  readonly tiles: readonly PlacedRect[];
+  readonly cellSize: number;
+  readonly reduceMotion: boolean;
+  readonly onFinished: (key: number) => void;
+}
+
+/**
+ * Restart feedback: every tile that was on the board plays the same red
+ * removal shake as removing a single rectangle, then the overlays go away.
+ */
+function ClearingTiles({ clearKey, tiles, cellSize, reduceMotion, onFinished }: ClearingTilesProps) {
+  return (
+    <>
+      {tiles.map(({ rect }, index) => (
+        <RemovalEffectOverlay
+          key={`clear:${rect.row}:${rect.col}:${rect.width}:${rect.height}`}
+          effect={{ id: clearKey, rect }}
+          testIDSuffix={`-clear-${rect.row}-${rect.col}-${rect.width}x${rect.height}`}
+          cellSize={cellSize}
+          reduceMotion={reduceMotion}
+          onFinished={index === 0 ? onFinished : undefined}
+        />
+      ))}
+    </>
   );
 }
 
