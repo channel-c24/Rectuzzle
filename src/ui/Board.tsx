@@ -24,7 +24,11 @@ import {
 } from './boardCorners';
 import { tileEdgeColor, tileHighlightColor, tileInkColor } from './colorShade';
 import { fontFamilies } from './fonts';
-import { removalFeedbackDurationMs, type RemovalEffect } from './endlessRemoval';
+import {
+  REMOVAL_REDUCED_MOTION_MS,
+  removalFeedbackDurationMs,
+  type RemovalEffect,
+} from './endlessRemoval';
 import { cellFromPoint, resolveGesture } from './gesture';
 import {
   REJECTION_ANIMATION_MS,
@@ -142,6 +146,13 @@ function clueFontSizeFor(cellSize: number): number {
   return Math.max(MIN_CLUE_FONT_SIZE, Math.min(MAX_CLUE_FONT_SIZE, scaled));
 }
 
+function isEffectRect(effect: RemovalEffect | null, rect: Rect): boolean {
+  return (
+    effect !== null &&
+    (rectsEqual(rect, effect.rect) || (effect.alsoRects ?? []).some((other) => rectsEqual(rect, other)))
+  );
+}
+
 function cellKey(coord: Coord): string {
   return `${coord.row}:${coord.col}`;
 }
@@ -184,6 +195,7 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
   }, [previewLeft, previewTop, previewWidth, previewHeight]);
 
   const reduceMotion = useReducedMotion();
+  const clearing = removalEffect !== null && removalEffect.kind === 'clear';
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
 
@@ -436,7 +448,14 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
             {colIndices.map((col) => {
               const coord: Coord = { row, col };
               const key = cellKey(coord);
-              const owner = owners.get(key);
+              const ownedBy = owners.get(key);
+              // While the board clears, the tiles are drawn by the clear
+              // overlay above, so their cells already show the empty wells
+              // the restart leaves behind.
+              const owner =
+                clearing && ownedBy !== undefined && isEffectRect(removalEffect, ownedBy.rect)
+                  ? undefined
+                  : ownedBy;
               const clue = clueValues.get(key);
               const ownerColor =
                 owner !== undefined ? rectPalette[owner.colorIndex % rectPalette.length]! : null;
@@ -541,7 +560,18 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
           />
         ))}
 
-        {removalEffect !== null ? (
+        {removalEffect !== null && clearing ? (
+          <ClearBoardOverlay
+            key={removalEffect.id}
+            effect={removalEffect}
+            placed={placed}
+            clueValues={clueValues}
+            cellSize={cellSize}
+            reduceMotion={reduceMotion}
+            onFinished={onRemovalEffectFinished}
+          />
+        ) : null}
+        {removalEffect !== null && !clearing ? (
           <RemovalEffectOverlay
             key={removalEffect.id}
             effect={removalEffect}
@@ -550,7 +580,7 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
             onFinished={onRemovalEffectFinished}
           />
         ) : null}
-        {removalEffect !== null
+        {removalEffect !== null && !clearing
           ? (removalEffect.alsoRects ?? []).map((rect, index) => (
               <RemovalEffectOverlay
                 key={`${removalEffect.id}-also-${index}`}
@@ -698,6 +728,202 @@ function PlacementEffectOverlay({ effect, cellSize, onFinished }: PlacementEffec
   );
 }
 
+/** How long one tile takes to pop away when the board clears. */
+export const CLEAR_TILE_MS = 220;
+/** Largest delay between two tiles' pops; many tiles share a shorter one. */
+const CLEAR_STAGGER_MS = 45;
+/** The whole sweep stays short however many tiles are on the board. */
+const CLEAR_SWEEP_MS = 200;
+
+/** Total length of the restart clear for `count` tiles. */
+export function clearBoardDurationMs(count: number, reduceMotion: boolean): number {
+  if (reduceMotion) {
+    return REMOVAL_REDUCED_MOTION_MS;
+  }
+  return CLEAR_TILE_MS + clearStaggerMs(count) * Math.max(0, count - 1);
+}
+
+function clearStaggerMs(count: number): number {
+  return count > 1 ? Math.min(CLEAR_STAGGER_MS, CLEAR_SWEEP_MS / (count - 1)) : 0;
+}
+
+interface ClearBoardOverlayProps {
+  readonly effect: RemovalEffect;
+  readonly placed: readonly PlacedRect[];
+  readonly clueValues: ReadonlyMap<string, number>;
+  readonly cellSize: number;
+  readonly reduceMotion: boolean;
+  readonly onFinished: ((id: number) => void) | undefined;
+}
+
+/**
+ * Classic restart feedback: the placed tiles keep their colours, swell a
+ * touch and shrink away in a top-left to bottom-right sweep, uncovering the
+ * empty wells underneath. Reduced motion fades them together instead.
+ */
+function ClearBoardOverlay({
+  effect,
+  placed,
+  clueValues,
+  cellSize,
+  reduceMotion,
+  onFinished,
+}: ClearBoardOverlayProps) {
+  const progress = useRef(new Animated.Value(0)).current;
+  const finishedRef = useRef(false);
+
+  const tiles = useMemo(
+    () =>
+      placed
+        .filter(({ rect }) => isEffectRect(effect, rect))
+        .sort((a, b) => a.rect.row + a.rect.col - (b.rect.row + b.rect.col) || a.rect.row - b.rect.row),
+    [effect, placed],
+  );
+  const total = clearBoardDurationMs(tiles.length, reduceMotion);
+  const stagger = clearStaggerMs(tiles.length);
+
+  useEffect(() => {
+    finishedRef.current = false;
+    const animation = Animated.timing(progress, {
+      toValue: 1,
+      duration: total,
+      easing: Easing.linear,
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    animation.start(({ finished }) => {
+      if (!finished || finishedRef.current) {
+        return;
+      }
+      finishedRef.current = true;
+      onFinished?.(effect.id);
+    });
+    return () => {
+      animation.stop();
+    };
+    // The tile list is fixed for one effect id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [effect.id, onFinished, progress]);
+
+  return (
+    <>
+      {tiles.map(({ rect, colorIndex }, index) => {
+        let opacity: Animated.AnimatedInterpolation<number> | number;
+        let scale: Animated.AnimatedInterpolation<number> | number = 1;
+        if (reduceMotion) {
+          opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+        } else {
+          const start = (index * stagger) / total;
+          const end = (index * stagger + CLEAR_TILE_MS) / total;
+          const swell = start + (end - start) * 0.3;
+          scale = progress.interpolate({
+            inputRange: [start, swell, end],
+            outputRange: [1, 1.06, 0.35],
+            easing: Easing.inOut(Easing.quad),
+            extrapolate: 'clamp',
+          });
+          opacity = progress.interpolate({
+            inputRange: [start, swell, end],
+            outputRange: [1, 1, 0],
+            extrapolate: 'clamp',
+          });
+        }
+        return (
+          <ClearingTile
+            key={`clear:${rect.row}:${rect.col}:${rect.width}:${rect.height}`}
+            rect={rect}
+            color={rectPalette[colorIndex % rectPalette.length]!}
+            clueValues={clueValues}
+            cellSize={cellSize}
+            opacity={opacity}
+            scale={scale}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+interface ClearingTileProps {
+  readonly rect: Rect;
+  readonly color: string;
+  readonly clueValues: ReadonlyMap<string, number>;
+  readonly cellSize: number;
+  readonly opacity: Animated.AnimatedInterpolation<number> | number;
+  readonly scale: Animated.AnimatedInterpolation<number> | number;
+}
+
+/** A placed tile, clue included, drawn above the board while it clears. */
+function ClearingTile({ rect, color, clueValues, cellSize, opacity, scale }: ClearingTileProps) {
+  const styles = useThemedStyles(createStyles);
+  const corner = tileRadius(cellSize);
+  const edgeWidth = tileEdgeWidth(cellSize);
+  const half = cellGap(cellSize) / 2;
+  const clueFontSize = clueFontSizeFor(cellSize);
+  const clues = rectCells(rect).flatMap((cell) => {
+    const value = clueValues.get(cellKey(cell));
+    return value === undefined ? [] : [{ cell, value }];
+  });
+
+  return (
+    <Animated.View
+      testID={`board-clear-${rect.row}-${rect.col}-${rect.width}x${rect.height}`}
+      pointerEvents="none"
+      style={[
+        styles.tile,
+        insetRectFrame(rect, cellSize),
+        {
+          backgroundColor: color,
+          borderRadius: corner,
+          borderBottomWidth: edgeWidth,
+          borderBottomColor: tileEdgeColor(color),
+          opacity,
+          transform: [{ scale }],
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.tileHighlight,
+          {
+            borderTopLeftRadius: corner,
+            borderTopRightRadius: corner,
+            borderTopColor: tileHighlightColor(color),
+          },
+        ]}
+      />
+      {clues.map(({ cell, value }) => (
+        <View
+          key={cellKey(cell)}
+          style={[
+            styles.clearClue,
+            {
+              left: (cell.col - rect.col) * cellSize - half,
+              top: (cell.row - rect.row) * cellSize - half,
+              width: cellSize,
+              height: cellSize,
+            },
+          ]}
+        >
+          <Text
+            allowFontScaling={false}
+            style={[
+              styles.clueText,
+              {
+                fontSize: clueFontSize,
+                lineHeight: clueFontSize * 1.2,
+                color: tileInkColor(color),
+                marginBottom: edgeWidth,
+              },
+            ]}
+          >
+            {value}
+          </Text>
+        </View>
+      ))}
+    </Animated.View>
+  );
+}
+
 interface RemovalEffectOverlayProps {
   readonly effect: RemovalEffect;
   readonly cellSize: number;
@@ -821,6 +1047,11 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   tile: {
     position: 'absolute',
     overflow: 'hidden',
+  },
+  clearClue: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tileHighlight: {
     position: 'absolute',

@@ -27,6 +27,7 @@ import {
   textOf,
   textsIn,
   type MountedTree,
+  finishBoardClear,
 } from '../support/testRenderer';
 import { TUTORIAL_PUZZLE } from '../../src/tutorial/tutorialPuzzle';
 
@@ -424,6 +425,7 @@ describe('Tutorial stages', () => {
 
       await press(findByTestID(mounted.container, 'tutorial-restart-button'));
       await flush();
+      await finishBoardClear();
 
       expect(stepText(mounted)).toBe('Step 1 of 5');
       expect(onCompleted).not.toHaveBeenCalled();

@@ -145,3 +145,18 @@ export async function pressIn(node: RendererNode): Promise<void> {
     onResponderGrant(pressEvent());
   });
 }
+
+/**
+ * Lets a Restart's board-clear animation run to its end, so the board has
+ * really reset. Works with real timers and with Jest's modern fake timers.
+ */
+export async function finishBoardClear(): Promise<void> {
+  const fake = 'clock' in setTimeout;
+  await act(async () => {
+    if (fake) {
+      jest.advanceTimersByTime(500);
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  });
+}

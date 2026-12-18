@@ -116,6 +116,10 @@ export function TutorialScreen({
       const current = removalEffect;
       if (current !== null && current.id === id) {
         setRemovalEffect(null);
+        if (current.kind === 'clear') {
+          dispatch({ type: 'restart' });
+          return;
+        }
         dispatch({ type: 'tapCell', coord: current.rect });
       }
     },
@@ -138,9 +142,23 @@ export function TutorialScreen({
   );
 
   const handleRestart = useCallback(() => {
-    setRemovalEffect(null);
-    dispatch({ type: 'restart' });
-  }, [dispatch]);
+    if (removalEffect?.kind === 'clear') {
+      return;
+    }
+    const [first, ...rest] = state.placed;
+    if (first === undefined) {
+      setRemovalEffect(null);
+      dispatch({ type: 'restart' });
+      return;
+    }
+    // Pop the tiles away first; the reset runs when the clear finishes.
+    setRemovalEffect({
+      id: -Date.now(),
+      rect: first.rect,
+      alsoRects: rest.map((entry) => entry.rect),
+      kind: 'clear',
+    });
+  }, [dispatch, removalEffect, state.placed]);
 
   const stage = tutorialStage(state.placed, t);
   const feedbackTone: HudTone =

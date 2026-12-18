@@ -33,6 +33,7 @@ import {
   styleOf,
   textsIn,
   type MountedTree,
+  finishBoardClear,
 } from '../support/testRenderer';
 
 jest.mock('expo-haptics', () => ({
@@ -827,6 +828,7 @@ describe('classic restart haptics', () => {
 
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
 
       expect(mediumCalls()).toHaveLength(1);
       expect(placedSeamCount(mounted)).toBe(0);
@@ -848,6 +850,7 @@ describe('classic restart haptics', () => {
 
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
 
       expect(mediumCalls()).toHaveLength(1);
       expect(placedSeamCount(mounted)).toBe(0);
@@ -869,10 +872,57 @@ describe('classic restart haptics', () => {
 
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
 
       expect(mediumCalls()).toHaveLength(1);
     } finally {
       mounted.unmount();
+    }
+  });
+
+  it('pops the placed tiles away before the board resets', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    const mounted = await renderClassic();
+
+    try {
+      const cellSize = boardCellSize(mounted, DEFAULT_PUZZLE.width);
+      for (const rect of SOLUTION.slice(0, 3)) {
+        await placeRect(mounted, rect, cellSize);
+      }
+      await flush();
+      impactAsync.mockClear();
+
+      await press(findByTestID(mounted.container, 'classic-restart-button'));
+      await flush();
+
+      // The tiles leave through the clear overlay, not the red removal one,
+      // and the reset (with its single haptic) waits for the animation.
+      const clearing = findNodes(
+        mounted.container,
+        (node) =>
+          typeof node.props.testID === 'string' && node.props.testID.startsWith('board-clear-'),
+      );
+      expect(clearing).toHaveLength(3);
+      expect(removalOverlayCount(mounted)).toBe(0);
+      expect(mediumCalls()).toHaveLength(0);
+
+      // A second press while clearing changes nothing.
+      await press(findByTestID(mounted.container, 'classic-restart-button'));
+      await finishBoardClear();
+      await flush();
+
+      expect(mediumCalls()).toHaveLength(1);
+      expect(placedSeamCount(mounted)).toBe(0);
+      expect(
+        findNodes(
+          mounted.container,
+          (node) =>
+            typeof node.props.testID === 'string' && node.props.testID.startsWith('board-clear-'),
+        ),
+      ).toHaveLength(0);
+    } finally {
+      mounted.unmount();
+      jest.useRealTimers();
     }
   });
 
@@ -885,6 +935,7 @@ describe('classic restart haptics', () => {
 
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
 
       expect(mediumCalls()).toHaveLength(0);
     } finally {
@@ -903,12 +954,14 @@ describe('classic restart haptics', () => {
       impactAsync.mockClear();
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
       expect(mediumCalls()).toHaveLength(1);
 
       await placeRect(mounted, FIRST, cellSize);
       await flush();
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
       expect(mediumCalls()).toHaveLength(2);
     } finally {
       mounted.unmount();
@@ -933,6 +986,7 @@ describe('classic restart haptics', () => {
       impactAsync.mockClear();
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
       expect(removalOverlayCount(mounted)).toBe(0);
       expect(mediumCalls()).toHaveLength(1);
 

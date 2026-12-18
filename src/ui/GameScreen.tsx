@@ -240,6 +240,11 @@ export function GameScreen({
         return;
       }
       setRemovalEffect(null);
+      if (current.kind === 'clear') {
+        // The tiles have popped away; now the board really resets.
+        dispatch({ type: 'restartWithRemovalPenalty' });
+        return;
+      }
       const hint = pendingHintRef.current;
       if (hint !== null && hint.effectId === id) {
         // The wrong rectangles have played the removal effect; the hint now
@@ -409,6 +414,10 @@ export function GameScreen({
   }, [hintAd, hintWallet, placeHint]);
 
   const handleRestart = useCallback(() => {
+    if (activeRemovalEffectRef.current?.kind === 'clear') {
+      // The board is already clearing; a second press changes nothing.
+      return;
+    }
     // Invalidate any in-flight removal before the board resets. The completion
     // callback checks the ref at call time, so it becomes a no-op and cannot
     // touch a rectangle placed after the restart.
@@ -418,7 +427,20 @@ export function GameScreen({
       pendingHintRef.current = null;
       hintWallet?.add(1);
     }
-    dispatch({ type: 'restartWithRemovalPenalty' });
+    const [first, ...rest] = stateRef.current.placed;
+    if (first === undefined) {
+      dispatch({ type: 'restartWithRemovalPenalty' });
+      return;
+    }
+    // Clear the tiles with a short sweep first; the reset itself happens in
+    // handleRemovalEffectFinished once the animation ends.
+    nextRemovalEffectIdRef.current += 1;
+    setRemovalEffect({
+      id: nextRemovalEffectIdRef.current,
+      rect: first.rect,
+      alsoRects: rest.map((entry) => entry.rect),
+      kind: 'clear',
+    });
   }, [dispatch, setRemovalEffect, hintWallet]);
 
   return (

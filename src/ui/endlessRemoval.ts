@@ -23,6 +23,12 @@ export interface RemovalEffect {
    * whose animation reports the finish.
    */
   readonly alsoRects?: readonly Rect[];
+  /**
+   * `remove` (default) is the red shake of a tapped or wrong rectangle.
+   * `clear` is a Classic restart: every tile keeps its colour and pops away
+   * in a quick sweep before the board resets.
+   */
+  readonly kind?: 'remove' | 'clear';
 }
 
 export interface RemovalSession {

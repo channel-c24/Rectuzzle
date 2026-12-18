@@ -16,6 +16,7 @@ import {
   renderTree,
   styleOf,
   type MountedTree,
+  finishBoardClear,
 } from '../support/testRenderer';
 
 // These tests check behaviour against the old hand-made puzzles, which stay
@@ -279,6 +280,7 @@ describe('Classic placement and completion', () => {
 
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
       expect(placedSeamCount(mounted)).toBe(0);
 
       for (const rect of SOLUTION) {
@@ -344,6 +346,7 @@ describe('Classic placement and completion', () => {
       // restart penalty must never play the removal sound.
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
       expect(removalPlayer.play).not.toHaveBeenCalled();
 
       // Ordinary committed removals keep their single removal sound.
@@ -426,6 +429,7 @@ describe('Classic placement and completion', () => {
 
       await press(findByTestID(mounted.container, 'classic-restart-button'));
       await flush();
+      await finishBoardClear();
       await advanceTimers(REMOVAL_FEEDBACK_MS + REMOVAL_FALLBACK_GRACE_MS);
       await flush();
       expect(removalPlayer.play).not.toHaveBeenCalled();
