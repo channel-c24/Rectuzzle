@@ -30,9 +30,9 @@ export function tileRadius(cellSize: number): number {
   return Math.max(4, Math.min(9, cellSize * 0.15));
 }
 
-/** Height of the darker "thickness" edge under a tile. */
-export function tileEdgeWidth(cellSize: number): number {
-  return Math.max(2, Math.min(4, Math.round(cellSize * 0.07)));
+/** Width of the even frame drawn around every side of a placed tile. */
+export function tileFrameWidth(cellSize: number): number {
+  return Math.max(1.5, Math.min(2.5, Math.round(cellSize * 0.07) / 2));
 }
 
 export interface InsetFrame {

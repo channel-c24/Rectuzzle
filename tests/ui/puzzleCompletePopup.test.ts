@@ -359,12 +359,12 @@ describe('PuzzleCompletePopup Twilight presentation', () => {
       const nextStyle = styleOf(findByTestID(mounted.container, 'puzzle-complete-next-button'));
       expect(nextStyle.backgroundColor).toBe(twilightColors.primary);
       expect(nextStyle.backgroundColor).not.toBe(twilightColors.success);
-      expect(nextStyle.borderColor).toBe(twilightColors.primary);
+      expect(nextStyle.borderColor).toBe(twilightColors.primaryEdge);
       expect(nextStyle.minHeight).toBe(52);
 
       const homeStyle = styleOf(findByTestID(mounted.container, 'puzzle-complete-home-button'));
       expect(homeStyle.backgroundColor).toBe(twilightColors.surface);
-      expect(homeStyle.borderColor).toBe(twilightColors.borderSubtle);
+      expect(homeStyle.borderColor).toBe(twilightColors.borderStrong);
       expect(homeStyle.minHeight).toBe(52);
 
       expect(styleOf(textNode(mounted.container, 'Next')).color).toBe(

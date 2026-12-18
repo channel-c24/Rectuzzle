@@ -15,7 +15,7 @@ import {
   TRAY_PADDING,
   cellGap,
   insetRectFrame,
-  tileEdgeWidth,
+  tileFrameWidth,
   tileRadius,
 } from '../../src/ui/boardCorners';
 import { tileEdgeColor, tileInkColor } from '../../src/ui/colorShade';
@@ -101,7 +101,9 @@ describe('premium board appearance', () => {
 
     const emptyWell = styleOf(findByTestID(container, 'board-well-0-1'));
     expect(emptyWell.backgroundColor).toBe(twilightColors.emptyCell);
-    expect(emptyWell.borderTopColor).toBe(twilightColors.wellShade);
+    expect(emptyWell.borderColor).toBe(twilightColors.wellShade);
+    expect(emptyWell.borderWidth).toBe(1);
+    expect(emptyWell.borderTopWidth).toBeUndefined();
 
     const clueWell = findByTestID(container, 'board-well-1-1');
     const clueStyle = styleOf(clueWell);
@@ -117,14 +119,17 @@ describe('premium board appearance', () => {
     unmount();
   });
 
-  it('draws a placed rectangle as one raised tile with a deep-shade clue', async () => {
+  it('draws a placed rectangle as one framed tile with a deep-shade clue', async () => {
     const { container, unmount } = await renderBoard({ placed: PLACED_VERTICAL });
 
     const tile = styleOf(findByTestID(container, 'board-tile-0-0-1x2'));
     const color = rectPalette[0]!;
     expect(tile.backgroundColor).toBe(color);
-    expect(tile.borderBottomColor).toBe(tileEdgeColor(color));
-    expect(tile.borderBottomWidth).toBe(tileEdgeWidth(CELL_SIZE));
+    // An even frame on all four sides, no one-sided edge.
+    expect(tile.borderColor).toBe(tileEdgeColor(color));
+    expect(tile.borderWidth).toBe(tileFrameWidth(CELL_SIZE));
+    expect(tile.borderBottomWidth).toBeUndefined();
+    expect(tile.borderTopColor).toBeUndefined();
     expect(tile.borderRadius).toBe(tileRadius(CELL_SIZE));
     expect(tile).toMatchObject(insetRectFrame(VERTICAL_RECT, CELL_SIZE));
 

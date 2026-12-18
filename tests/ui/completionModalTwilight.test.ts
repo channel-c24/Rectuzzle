@@ -133,7 +133,7 @@ describe('CompletionModal Twilight presentation', () => {
 
       const nextStyle = styleOf(findByTestID(mounted.container, 'completion-next-button'));
       expect(nextStyle.backgroundColor).toBe(twilightColors.primary);
-      expect(nextStyle.borderColor).toBe(twilightColors.primary);
+      expect(nextStyle.borderColor).toBe(twilightColors.primaryEdge);
       expect(nextStyle.minHeight).toBe(52);
 
       // With a next level waiting, Levels steps back as a quiet text button.

@@ -11,8 +11,7 @@ import { radii, spacing, typography, type ThemeColors } from '../theme';
 import { useThemeColors, useThemedStyles } from '../ThemeProvider';
 import { scaled } from '../tabletScale';
 
-const RAISED_EDGE = 4;
-const SECONDARY_EDGE = 3;
+const PRESSED_SCALE = 0.97;
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
@@ -30,35 +29,25 @@ export interface ButtonProps {
 }
 
 const createVariantStyles = (c: ThemeColors) => StyleSheet.create({
-  // Primary buttons are raised tiles like the logo pieces: a light top line,
-  // a darker "thickness" edge below. Pressing sinks the face into the edge.
+  // Every button has an even frame on all four sides. Pressing darkens the
+  // face and shrinks it slightly.
   primary: {
     backgroundColor: c.primary,
-    borderColor: c.primary,
-    borderTopColor: c.primaryHighlight,
-    borderBottomColor: c.primaryEdge,
-    borderBottomWidth: RAISED_EDGE,
+    borderColor: c.primaryEdge,
   },
   primaryPressed: {
     backgroundColor: c.primaryPressed,
-    borderColor: c.primaryPressed,
-    borderBottomColor: c.primaryEdge,
-    borderBottomWidth: 1,
-    transform: [{ translateY: RAISED_EDGE - 1 }],
+    borderColor: c.primaryEdge,
+    transform: [{ scale: PRESSED_SCALE }],
   },
   secondary: {
     backgroundColor: c.surface,
-    borderColor: c.borderSubtle,
-    borderTopColor: c.borderStrong,
-    borderBottomColor: c.surfaceEdge,
-    borderBottomWidth: SECONDARY_EDGE,
+    borderColor: c.borderStrong,
   },
   secondaryPressed: {
     backgroundColor: c.surfaceRaised,
     borderColor: c.borderStrong,
-    borderBottomColor: c.surfaceEdge,
-    borderBottomWidth: 1,
-    transform: [{ translateY: SECONDARY_EDGE - 1 }],
+    transform: [{ scale: PRESSED_SCALE }],
   },
   ghost: {
     backgroundColor: 'transparent',
@@ -152,14 +141,12 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: radii.md,
   },
   disabled: {
     backgroundColor: c.surfaceSunken,
     borderColor: c.borderSubtle,
-    borderTopColor: c.borderSubtle,
-    borderBottomColor: c.borderSubtle,
   },
   label: {
     ...typography.button,

@@ -154,7 +154,7 @@ describe('Level Select best-star display', () => {
         stars >= 3 ? twilightColors.gold : twilightColors.starEmpty,
       ]);
       expect(texts.map((text) => styleOf(text).fontSize)).toEqual([10, 10, 10]);
-      expect(styleOf(first).borderBottomColor).toBe(twilightColors.surfaceEdge);
+      expect(styleOf(first).borderColor).toBe(twilightColors.borderStrong);
       expect(styleOf(tileNumeral(first)).color).toBe(twilightColors.text);
     } finally {
       mounted.unmount();
@@ -189,7 +189,7 @@ describe('Level Select best-star display', () => {
       const current = tile(mounted.container, 3);
       expect(starRow(current, 3)).toBeNull();
       expect(current.props.accessibilityLabel).toBe('Level 3, unlocked');
-      expect(styleOf(current).borderColor).toBe(twilightColors.primary);
+      expect(styleOf(current).borderColor).toBe(twilightColors.primaryEdge);
       expect(findByTestID(current, 'level-current-accent')).not.toBeNull();
     } finally {
       mounted.unmount();
@@ -226,7 +226,7 @@ describe('Level Select best-star display', () => {
       expect(locked.props.accessibilityLabel).toBe('Level 4, locked');
       expect(locked.props.accessibilityState).toEqual({ disabled: true });
       expect(styleOf(locked).backgroundColor).toBe(twilightColors.surfaceSunken);
-      expect(styleOf(locked).borderTopColor).toBe(twilightColors.wellShade);
+      expect(styleOf(locked).borderColor).toBe(twilightColors.borderSubtle);
     } finally {
       mounted.unmount();
     }
@@ -425,7 +425,7 @@ describe('Level Select star layout', () => {
       expect(style.width).toBe(style.height);
       expect(style.width).toBeLessThanOrEqual(LEVEL_TILE_SIZE);
       expect(style.borderRadius).toBe(14);
-      expect(style.borderWidth).toBe(1);
+      expect(style.borderWidth).toBe(1.5);
       expect(styleOf(starRow(first, 1)!).position).toBeUndefined();
       expect(styleOf(starRow(first, 1)!).alignItems).toBe('center');
     } finally {
@@ -497,7 +497,7 @@ describe('Level Select best-star overflow guard', () => {
       expect(first.props.accessibilityLabel).toBe(
         'Level 1, completed, best rating 2 of 3 stars',
       );
-      expect(styleOf(first).borderBottomColor).toBe(twilightColors.surfaceEdge);
+      expect(styleOf(first).borderColor).toBe(twilightColors.borderStrong);
       expect(styleOf(tileNumeral(first)).color).toBe(twilightColors.text);
     } finally {
       mounted.unmount();

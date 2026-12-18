@@ -4,7 +4,7 @@ import {
   TRAY_PADDING,
   cellGap,
   insetRectFrame,
-  tileEdgeWidth,
+  tileFrameWidth,
   tileRadius,
   wellRadius,
 } from '../../src/ui/boardCorners';
@@ -23,14 +23,14 @@ describe('size-dependent board geometry', () => {
     expect(cellGap(200)).toBe(4);
   });
 
-  it('keeps radii and the tile edge within their bounds', () => {
+  it('keeps radii and the tile frame within their bounds', () => {
     for (const size of [10, 28, 40, 70, 200]) {
       expect(wellRadius(size)).toBeGreaterThanOrEqual(3);
       expect(wellRadius(size)).toBeLessThanOrEqual(7);
       expect(tileRadius(size)).toBeGreaterThanOrEqual(4);
       expect(tileRadius(size)).toBeLessThanOrEqual(9);
-      expect(tileEdgeWidth(size)).toBeGreaterThanOrEqual(2);
-      expect(tileEdgeWidth(size)).toBeLessThanOrEqual(4);
+      expect(tileFrameWidth(size)).toBeGreaterThanOrEqual(1.5);
+      expect(tileFrameWidth(size)).toBeLessThanOrEqual(2.5);
     }
   });
 });

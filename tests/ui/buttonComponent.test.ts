@@ -25,15 +25,15 @@ const VARIANT_CASES: readonly VariantCase[] = [
   {
     variant: 'primary',
     background: '#FFB26B',
-    border: '#FFB26B',
+    border: '#C9773A',
     text: '#1A1024',
     pressedBackground: '#F09A52',
-    pressedBorder: '#F09A52',
+    pressedBorder: '#C9773A',
   },
   {
     variant: 'secondary',
     background: '#192130',
-    border: '#273245',
+    border: '#3B4C6A',
     text: '#F5F1FA',
     pressedBackground: '#222D40',
     pressedBorder: '#3B4C6A',

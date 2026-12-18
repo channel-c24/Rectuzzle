@@ -48,7 +48,8 @@ describe('HudPanel', () => {
     const backdropStyle = styleOf(backdrop);
     expect(backdropStyle.backgroundColor).toBe(twilightColors.surface);
     expect(backdropStyle.borderColor).toBe(twilightColors.borderSubtle);
-    expect(backdropStyle.borderTopColor).toBe(twilightColors.borderStrong);
+    expect(backdropStyle.borderColor).toBe(twilightColors.borderSubtle);
+    expect(backdropStyle.borderTopColor).toBeUndefined();
     expect(backdropStyle.borderWidth).toBe(1);
     expect(backdropStyle.borderRadius).toBe(radii.lg);
 

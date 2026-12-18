@@ -128,12 +128,13 @@ describe('Level Select tile visuals', () => {
 
     const completed = styleOf(tile(mounted.container, 1));
     expect(completed.backgroundColor).toBe('#192130');
-    expect(completed.borderBottomColor).toBe('rgba(0, 0, 0, 0.32)');
+    expect(completed.borderColor).toBe('#3B4C6A');
+    expect(completed.borderBottomWidth).toBeUndefined();
     expect(styleOf(tileNumberText(tile(mounted.container, 1))).color).toBe('#F5F1FA');
 
     const current = styleOf(tile(mounted.container, 3));
     expect(current.backgroundColor).toBe('#FFB26B');
-    expect(current.borderBottomColor).toBe('#C9773A');
+    expect(current.borderColor).toBe('#C9773A');
 
     const accent = findByTestID(tile(mounted.container, 3), 'level-current-accent');
     const accentStyle = styleOf(accent);
@@ -143,7 +144,8 @@ describe('Level Select tile visuals', () => {
 
     const locked = styleOf(tile(mounted.container, 4));
     expect(locked.backgroundColor).toBe('#131A26');
-    expect(locked.borderTopColor).toBe('#0B111B');
+    expect(locked.borderColor).toBe('#273245');
+    expect(locked.borderTopColor).toBeUndefined();
     expect(styleOf(tileNumberText(tile(mounted.container, 4))).color).toBe('#8B96A9');
 
     mounted.unmount();
@@ -172,7 +174,7 @@ describe('Level Select tile visuals', () => {
 
     for (let levelNumber = 1; levelNumber <= SIX_LEVELS.length; levelNumber += 1) {
       const style = styleOf(tile(mounted.container, levelNumber));
-      expect(style.borderBottomColor).toBe('rgba(0, 0, 0, 0.32)');
+      expect(style.borderColor).toBe('#3B4C6A');
       expect(style.backgroundColor).toBe('#192130');
     }
 
@@ -205,7 +207,7 @@ describe('Level Select tile visuals', () => {
       expect(style.width).toBeGreaterThan(0);
       expect(style.width).toBeLessThanOrEqual(LEVEL_TILE_SIZE);
       expect(style.borderRadius).toBe(14);
-      expect(style.borderWidth).toBe(1);
+      expect(style.borderWidth).toBe(1.5);
     }
 
     mounted.unmount();
@@ -313,7 +315,7 @@ describe('Level Select selection', () => {
     const style = styleOf(modes);
     expect(style.minHeight).toBe(52);
     expect(style.backgroundColor).toBe('#192130');
-    expect(style.borderColor).toBe('#273245');
+    expect(style.borderColor).toBe('#3B4C6A');
 
     await press(modes);
 
