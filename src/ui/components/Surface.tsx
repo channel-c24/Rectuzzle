@@ -86,8 +86,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     backgroundColor: c.surface,
     borderWidth: 1,
     borderColor: c.borderSubtle,
-    // A slightly lighter top edge reads as light catching a lacquered panel.
-    borderTopColor: c.borderStrong,
   },
   pressed: {
     backgroundColor: c.surfaceRaised,

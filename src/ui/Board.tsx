@@ -18,11 +18,11 @@ import {
   TRAY_PADDING,
   cellGap,
   insetRectFrame,
-  tileEdgeWidth,
+  tileFrameWidth,
   tileRadius,
   wellRadius,
 } from './boardCorners';
-import { tileEdgeColor, tileHighlightColor, tileInkColor } from './colorShade';
+import { tileEdgeColor, tileInkColor } from './colorShade';
 import { fontFamilies } from './fonts';
 import { removalFeedbackDurationMs, type RemovalEffect } from './endlessRemoval';
 import { cellFromPoint, resolveGesture } from './gesture';
@@ -171,7 +171,6 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
   const cellSize = innerSize / Math.max(puzzle.width, puzzle.height);
   const clueFontSize = clueFontSizeFor(cellSize);
   const gap = cellGap(cellSize);
-  const edgeWidth = tileEdgeWidth(cellSize);
   const tileCorner = tileRadius(cellSize);
   const wellCorner = wellRadius(cellSize);
   const [preview, setPreview] = useState<Rect | null>(null);
@@ -517,7 +516,6 @@ export function Board({ puzzle, placed, boardSize, onPlaceRect, onTapCell, place
                             ? colors.clueTextOnFill
                             : tileInkColor(ownerColor!),
                           // Sit centred on the tile's face, above its edge.
-                          marginBottom: removing ? 0 : edgeWidth,
                         },
                       ]}
                     >
@@ -654,23 +652,12 @@ function PlacedTile({ rect, color, cellSize, reduceMotion }: PlacedTileProps) {
         {
           backgroundColor: color,
           borderRadius: corner,
-          borderBottomWidth: tileEdgeWidth(cellSize),
-          borderBottomColor: tileEdgeColor(color),
+          borderWidth: tileFrameWidth(cellSize),
+          borderColor: tileEdgeColor(color),
           transform: [{ scale }],
         },
       ]}
-    >
-      <View
-        style={[
-          styles.tileHighlight,
-          {
-            borderTopLeftRadius: corner,
-            borderTopRightRadius: corner,
-            borderTopColor: tileHighlightColor(color),
-          },
-        ]}
-      />
-    </Animated.View>
+    />
   );
 }
 
@@ -835,7 +822,7 @@ function RemovalEffectOverlay({
         insetRectFrame(effect.rect, cellSize),
         {
           borderRadius: tileRadius(cellSize),
-          borderBottomWidth: tileEdgeWidth(cellSize),
+          borderWidth: tileFrameWidth(cellSize),
           opacity,
           transform: reduceMotion ? [] : [{ translateX }],
         },
@@ -869,18 +856,15 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: c.wellShade,
+    borderWidth: 1,
   },
   emptyWell: {
     backgroundColor: c.emptyCell,
+    borderColor: c.wellShade,
   },
   clueWell: {
     backgroundColor: c.clueCell,
-    borderWidth: 1,
     borderColor: c.clueRing,
-    borderTopWidth: 2,
-    borderTopColor: c.wellShade,
   },
   clueText: {
     fontFamily: fontFamilies.numeral,
@@ -889,15 +873,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   tile: {
     position: 'absolute',
     overflow: 'hidden',
-  },
-  tileHighlight: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: 6,
-    borderTopWidth: 1.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   hint: {
     position: 'absolute',
@@ -925,7 +900,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   effectRemoval: {
     backgroundColor: c.error,
-    borderWidth: 0,
-    borderBottomColor: '#A8414D',
+    borderColor: '#A8414D',
   },
 });

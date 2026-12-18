@@ -316,12 +316,12 @@ describe('EndlessResultScreen save status and actions', () => {
       const playAgainStyle = styleOf(findByTestID(mounted.container, 'endless-result-play-again'));
       expect(playAgainStyle.backgroundColor).toBe(twilightColors.primary);
       expect(playAgainStyle.backgroundColor).not.toBe(twilightColors.success);
-      expect(playAgainStyle.borderColor).toBe(twilightColors.primary);
+      expect(playAgainStyle.borderColor).toBe(twilightColors.primaryEdge);
       expect(playAgainStyle.minHeight).toBe(52);
 
       const modesStyle = styleOf(findByTestID(mounted.container, 'endless-result-modes'));
       expect(modesStyle.backgroundColor).toBe(twilightColors.surface);
-      expect(modesStyle.borderColor).toBe(twilightColors.borderSubtle);
+      expect(modesStyle.borderColor).toBe(twilightColors.borderStrong);
       expect(modesStyle.minHeight).toBe(52);
 
       expect(styleOf(textNode(mounted.container, 'Play Again')).color).toBe(

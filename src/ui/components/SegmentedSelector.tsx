@@ -101,7 +101,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   optionUnchecked: {
     backgroundColor: c.surfaceSunken,
     borderColor: c.borderSubtle,
-    borderTopColor: c.wellShade,
   },
   optionPressed: {
     backgroundColor: c.surfaceRaised,

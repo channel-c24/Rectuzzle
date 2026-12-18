@@ -17,7 +17,7 @@ export interface IconButtonProps {
 }
 
 const SIZE = scaled(46);
-const EDGE = 3;
+const PRESSED_SCALE = 0.94;
 
 /** Square panel button holding a single icon, with the same raised edge as other buttons. */
 export function IconButton({
@@ -59,17 +59,13 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: c.borderSubtle,
-    borderTopColor: c.borderStrong,
-    borderBottomColor: c.surfaceEdge,
-    borderBottomWidth: EDGE,
+    borderWidth: 1.5,
+    borderColor: c.borderStrong,
     backgroundColor: c.surface,
   },
   pressed: {
     backgroundColor: c.surfaceRaised,
-    borderBottomWidth: 1,
-    transform: [{ translateY: EDGE - 1 }],
+    transform: [{ scale: PRESSED_SCALE }],
   },
   disabled: {
     opacity: 0.5,

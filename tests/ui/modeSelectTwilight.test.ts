@@ -229,9 +229,9 @@ describe('ModeSelectScreen Twilight layout', () => {
     expect(style.height).toBe(48);
     expect(style.borderRadius).toBe(14);
     expect(style.backgroundColor).toBe('#192130');
-    expect(style.borderColor).toBe('#273245');
-    expect(style.borderWidth).toBe(1);
-    expect(style.borderBottomWidth).toBe(3);
+    expect(style.borderColor).toBe('#3B4C6A');
+    expect(style.borderWidth).toBe(1.5);
+    expect(style.borderBottomWidth).toBeUndefined();
     expect(settings.props.hitSlop).toBe(8);
 
     expect(settings.props.accessibilityRole).toBe('button');
@@ -258,7 +258,7 @@ describe('ModeSelectScreen Twilight layout', () => {
 
     const style = styleOf(settings);
     expect(style.backgroundColor).toBe('#222D40');
-    expect(style.borderBottomWidth).toBe(1);
+    expect(style.transform).toEqual([{ scale: 0.94 }]);
 
     mounted.unmount();
   });

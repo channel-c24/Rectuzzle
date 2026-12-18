@@ -276,7 +276,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
     backgroundColor: c.surfaceSunken,
-    borderTopColor: c.wellShade,
   },
   runScoreLabel: {
     ...typography.label,

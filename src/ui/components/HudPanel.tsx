@@ -58,7 +58,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: c.surface,
     borderColor: c.borderSubtle,
-    borderTopColor: c.borderStrong,
     borderWidth: 1,
   },
 });

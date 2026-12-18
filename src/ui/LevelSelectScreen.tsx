@@ -565,7 +565,6 @@ export function LevelSelectScreen({
   );
 }
 
-const TILE_EDGE = 3;
 
 const createStyles = (c: ThemeColors) => StyleSheet.create({
   screen: {
@@ -597,8 +596,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     marginTop: spacing.sm,
     borderRadius: radii.pill,
     backgroundColor: c.surfaceSunken,
-    borderTopWidth: 1,
-    borderTopColor: c.wellShade,
+    borderWidth: 1,
+    borderColor: c.wellShade,
     overflow: 'hidden',
   },
   progressFill: {
@@ -618,43 +617,32 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
     gap: LEVEL_TILE_GAP,
   },
-  // Level tiles share the board's language: open levels are raised tiles
-  // with a thickness edge, locked ones are recessed wells.
+  // Level tiles share the board's language: open levels are tiles with an
+  // even frame on every side, locked ones are darker wells.
   tile: {
     borderRadius: radii.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileCompleted: {
     backgroundColor: c.surface,
-    borderColor: c.borderSubtle,
-    borderTopColor: c.borderStrong,
-    borderBottomColor: c.surfaceEdge,
-    borderBottomWidth: TILE_EDGE,
+    borderColor: c.borderStrong,
   },
   tileCurrent: {
     backgroundColor: c.primary,
-    borderColor: c.primary,
-    borderTopColor: c.primaryHighlight,
-    borderBottomColor: c.primaryEdge,
-    borderBottomWidth: TILE_EDGE + 1,
+    borderColor: c.primaryEdge,
   },
   tileAvailable: {
     backgroundColor: c.surfaceRaised,
     borderColor: c.borderStrong,
-    borderBottomColor: c.surfaceEdge,
-    borderBottomWidth: TILE_EDGE,
   },
   tileLocked: {
     backgroundColor: c.surfaceSunken,
-    borderColor: c.surfaceSunken,
-    borderTopColor: c.wellShade,
-    borderTopWidth: 2,
+    borderColor: c.borderSubtle,
   },
   tilePressed: {
-    borderBottomWidth: 1,
-    transform: [{ translateY: TILE_EDGE - 1 }],
+    transform: [{ scale: 0.95 }],
   },
   tileContent: {
     alignItems: 'center',
