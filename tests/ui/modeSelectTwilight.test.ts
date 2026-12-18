@@ -124,8 +124,8 @@ describe('ModeSelectScreen Twilight layout', () => {
       expect(style.padding).toBe(20);
       expect(style.borderRadius).toBe(22);
       expect(style.borderWidth).toBe(1);
-      expect(style.backgroundColor).toBe('#1C1730');
-      expect(style.borderColor).toBe('#2C2545');
+      expect(style.backgroundColor).toBe('#192130');
+      expect(style.borderColor).toBe('#273245');
       expect(style.shadowOpacity).toBe(0.28);
       expect(style.elevation).toBe(5);
     }
@@ -153,13 +153,13 @@ describe('ModeSelectScreen Twilight layout', () => {
     const mounted = await renderModes();
 
     const screen = styleOf(mounted.container.children[0] as RendererNode);
-    expect(screen.backgroundColor).toBe('#120E1F');
+    expect(screen.backgroundColor).toBe('#0F151F');
 
     for (const letter of ['R', 'E', 'C', 'T', 'U', 'Z', 'L']) {
       expect(styleOf(textNode(mounted.container, letter)).color).toBe('#1A1024');
     }
-    expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B4ACC9');
-    expect(styleOf(textNode(mounted.container, '999 Levels · No Timer')).color).toBe('#B4ACC9');
+    expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B2BBCB');
+    expect(styleOf(textNode(mounted.container, '999 Levels · No Timer')).color).toBe('#B2BBCB');
     // The play cue is a raised apricot tile with dark words, arrow dropped.
     expect(styleOf(textNode(mounted.container, 'Play')).color).toBe('#1A1024');
 
@@ -185,8 +185,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     await pressIn(findByTestID(mounted.container, 'mode-classic-card'));
 
     const style = styleOf(findByTestID(mounted.container, 'mode-classic-card'));
-    expect(style.backgroundColor).toBe('#262040');
-    expect(style.borderColor).toBe('#41376A');
+    expect(style.backgroundColor).toBe('#222D40');
+    expect(style.borderColor).toBe('#3B4C6A');
 
     mounted.unmount();
   });
@@ -228,8 +228,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     expect(style.width).toBe(48);
     expect(style.height).toBe(48);
     expect(style.borderRadius).toBe(14);
-    expect(style.backgroundColor).toBe('#1C1730');
-    expect(style.borderColor).toBe('#2C2545');
+    expect(style.backgroundColor).toBe('#192130');
+    expect(style.borderColor).toBe('#273245');
     expect(style.borderWidth).toBe(1);
     expect(style.borderBottomWidth).toBe(3);
     expect(settings.props.hitSlop).toBe(8);
@@ -257,7 +257,7 @@ describe('ModeSelectScreen Twilight layout', () => {
     await pressIn(settings);
 
     const style = styleOf(settings);
-    expect(style.backgroundColor).toBe('#262040');
+    expect(style.backgroundColor).toBe('#222D40');
     expect(style.borderBottomWidth).toBe(1);
 
     mounted.unmount();

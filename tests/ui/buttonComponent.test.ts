@@ -32,23 +32,23 @@ const VARIANT_CASES: readonly VariantCase[] = [
   },
   {
     variant: 'secondary',
-    background: '#1C1730',
-    border: '#2C2545',
+    background: '#192130',
+    border: '#273245',
     text: '#F5F1FA',
-    pressedBackground: '#262040',
-    pressedBorder: '#41376A',
+    pressedBackground: '#222D40',
+    pressedBorder: '#3B4C6A',
   },
   {
     variant: 'ghost',
     background: 'transparent',
     border: 'transparent',
     text: '#F5F1FA',
-    pressedBackground: '#1C1730',
-    pressedBorder: '#1C1730',
+    pressedBackground: '#192130',
+    pressedBorder: '#192130',
   },
   {
     variant: 'destructive',
-    background: '#1C1730',
+    background: '#192130',
     border: '#F2707E',
     text: '#F2707E',
     pressedBackground: 'rgba(242, 112, 126, 0.16)',
@@ -147,9 +147,9 @@ describe('Button', () => {
     const button = buttonNode(mounted.container);
     const style = styleOf(button);
     expect(button.props.accessibilityState).toEqual({ disabled: true });
-    expect(style.backgroundColor).toBe('#161226');
-    expect(style.borderColor).toBe('#2C2545');
-    expect(styleOf(labelNode(button)).color).toBe('#8F86A8');
+    expect(style.backgroundColor).toBe('#131A26');
+    expect(style.borderColor).toBe('#273245');
+    expect(styleOf(labelNode(button)).color).toBe('#8B96A9');
 
     await press(button);
 
@@ -170,9 +170,9 @@ describe('Button', () => {
 
     const button = buttonNode(mounted.container);
     const style = styleOf(button);
-    expect(style.backgroundColor).toBe('#161226');
-    expect(style.borderColor).toBe('#2C2545');
-    expect(styleOf(labelNode(button)).color).toBe('#8F86A8');
+    expect(style.backgroundColor).toBe('#131A26');
+    expect(style.borderColor).toBe('#273245');
+    expect(styleOf(labelNode(button)).color).toBe('#8B96A9');
 
     mounted.unmount();
   });
