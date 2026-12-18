@@ -37,8 +37,8 @@ describe('Surface', () => {
     expect(style.padding).toBe(16);
     expect(style.borderRadius).toBe(22);
     expect(style.borderWidth).toBe(1);
-    expect(style.backgroundColor).toBe('#1C1730');
-    expect(style.borderColor).toBe('#2C2545');
+    expect(style.backgroundColor).toBe('#192130');
+    expect(style.borderColor).toBe('#273245');
     expect(style.shadowOpacity).toBeUndefined();
     expect(style.elevation).toBeUndefined();
     expect(textOf(surface)).toBe('Body');
@@ -103,8 +103,8 @@ describe('Surface', () => {
     await pressIn(surfaceNode(mounted.container));
 
     const style = styleOf(surfaceNode(mounted.container));
-    expect(style.backgroundColor).toBe('#262040');
-    expect(style.borderColor).toBe('#41376A');
+    expect(style.backgroundColor).toBe('#222D40');
+    expect(style.borderColor).toBe('#3B4C6A');
 
     mounted.unmount();
   });
@@ -133,7 +133,7 @@ describe('Surface', () => {
 
     const surface = surfaceNode(mounted.container);
     expect(surface.props.accessibilityState).toEqual({ disabled: true });
-    expect(styleOf(surface).backgroundColor).toBe('#161226');
+    expect(styleOf(surface).backgroundColor).toBe('#131A26');
 
     await press(surface);
 

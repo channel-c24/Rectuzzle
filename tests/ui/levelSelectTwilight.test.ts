@@ -127,7 +127,7 @@ describe('Level Select tile visuals', () => {
     const { mounted } = await renderLevels({ unlockedCount: 3, completedIndices: [0, 1] });
 
     const completed = styleOf(tile(mounted.container, 1));
-    expect(completed.backgroundColor).toBe('#1C1730');
+    expect(completed.backgroundColor).toBe('#192130');
     expect(completed.borderBottomColor).toBe('rgba(0, 0, 0, 0.32)');
     expect(styleOf(tileNumberText(tile(mounted.container, 1))).color).toBe('#F5F1FA');
 
@@ -142,9 +142,9 @@ describe('Level Select tile visuals', () => {
     expect(accentStyle.borderRadius).toBe(999);
 
     const locked = styleOf(tile(mounted.container, 4));
-    expect(locked.backgroundColor).toBe('#161226');
-    expect(locked.borderTopColor).toBe('#0E0A1B');
-    expect(styleOf(tileNumberText(tile(mounted.container, 4))).color).toBe('#8F86A8');
+    expect(locked.backgroundColor).toBe('#131A26');
+    expect(locked.borderTopColor).toBe('#0B111B');
+    expect(styleOf(tileNumberText(tile(mounted.container, 4))).color).toBe('#8B96A9');
 
     mounted.unmount();
   });
@@ -153,8 +153,8 @@ describe('Level Select tile visuals', () => {
     const { mounted } = await renderLevels({ unlockedCount: 5, completedIndices: [0] });
 
     const available = styleOf(tile(mounted.container, 2));
-    expect(available.backgroundColor).toBe('#262040');
-    expect(available.borderColor).toBe('#41376A');
+    expect(available.backgroundColor).toBe('#222D40');
+    expect(available.borderColor).toBe('#3B4C6A');
     expect(styleOf(tileNumberText(tile(mounted.container, 2))).color).toBe('#F5F1FA');
 
     mounted.unmount();
@@ -173,7 +173,7 @@ describe('Level Select tile visuals', () => {
     for (let levelNumber = 1; levelNumber <= SIX_LEVELS.length; levelNumber += 1) {
       const style = styleOf(tile(mounted.container, levelNumber));
       expect(style.borderBottomColor).toBe('rgba(0, 0, 0, 0.32)');
-      expect(style.backgroundColor).toBe('#1C1730');
+      expect(style.backgroundColor).toBe('#192130');
     }
 
     mounted.unmount();
@@ -190,7 +190,7 @@ describe('Level Select tile visuals', () => {
       const node = tile(mounted.container, levelNumber);
       expect(node.props.accessibilityLabel).toBe(`Level ${levelNumber}, locked`);
       expect(node.props.accessibilityState).toEqual({ disabled: true });
-      expect(styleOf(node).backgroundColor).toBe('#161226');
+      expect(styleOf(node).backgroundColor).toBe('#131A26');
     }
 
     mounted.unmount();
@@ -312,8 +312,8 @@ describe('Level Select selection', () => {
 
     const style = styleOf(modes);
     expect(style.minHeight).toBe(52);
-    expect(style.backgroundColor).toBe('#1C1730');
-    expect(style.borderColor).toBe('#2C2545');
+    expect(style.backgroundColor).toBe('#192130');
+    expect(style.borderColor).toBe('#273245');
 
     await press(modes);
 
