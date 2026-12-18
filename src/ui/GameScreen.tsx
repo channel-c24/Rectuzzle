@@ -408,6 +408,8 @@ export function GameScreen({
     );
   }, [hintAd, hintWallet, placeHint]);
 
+  const [clearKey, setClearKey] = useState(0);
+
   const handleRestart = useCallback(() => {
     // Invalidate any in-flight removal before the board resets. The completion
     // callback checks the ref at call time, so it becomes a no-op and cannot
@@ -419,6 +421,7 @@ export function GameScreen({
       hintWallet?.add(1);
     }
     dispatch({ type: 'restartWithRemovalPenalty' });
+    setClearKey((key) => key + 1);
   }, [dispatch, setRemovalEffect, hintWallet]);
 
   return (
@@ -457,6 +460,7 @@ export function GameScreen({
       <Board
         puzzle={state.puzzle}
         placed={state.placed}
+        clearKey={clearKey}
         boardSize={boardSize}
         placementEffects={placementFeedback.effects}
         onPlacementEffectFinished={placementFeedback.removeEffect}
