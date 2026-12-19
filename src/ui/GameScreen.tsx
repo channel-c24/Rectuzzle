@@ -15,6 +15,8 @@ import type { Coord, Puzzle, Rect } from '../domain/types';
 import { findHint } from '../domain/hint';
 import { containsCell } from '../domain/rules';
 import type { HintWallet } from '../storage/hintBalance';
+import type { ReviewPrompter } from '../review/reviewPrompt';
+import { requestStoreReview } from '../review/storeReview';
 import { useHintCount } from '../state/hintWallet';
 import { useTranslation } from '../i18n';
 import { createInitialState, gameReducer } from '../state/gameReducer';
@@ -64,7 +66,16 @@ interface GameScreenProps {
   readonly hintAd?: RewardedAdController | null;
   /** The player's saved hints. `null` (the default) hides the Hint button. */
   readonly hintWallet?: HintWallet | null;
+  /**
+   * Decides when to ask for an App Store / Google Play rating after a Classic
+   * level. `null` (the default) never asks. Tests inject fakes for both.
+   */
+  readonly reviewPrompter?: ReviewPrompter | null;
+  readonly requestReview?: () => Promise<void>;
 }
+
+/** The rating window waits this long after the completion card appears. */
+export const REVIEW_PROMPT_DELAY_MS = 1500;
 
 type SkipAdStatus = 'idle' | 'loading' | 'unavailable' | 'dismissed';
 
@@ -96,6 +107,8 @@ export function GameScreen({
   interstitialPacer = levelInterstitialPacer,
   hintAd = ADS_SUPPORTED ? hintRewardedAd : null,
   hintWallet = null,
+  reviewPrompter = null,
+  requestReview = requestStoreReview,
 }: GameScreenProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
@@ -171,6 +184,16 @@ export function GameScreen({
     Math.min(width - SCREEN_HORIZONTAL_PADDING, height - chromeHeight, MAX_BOARD_SIZE),
   );
 
+  const reviewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (reviewTimerRef.current !== null) {
+        clearTimeout(reviewTimerRef.current);
+      }
+    },
+    [],
+  );
+
   const lastReportedRef = useRef<string | null>(null);
   const stars = starsForRemovals(puzzle.solution.length, state.removalCount);
   useEffect(() => {
@@ -188,10 +211,29 @@ export function GameScreen({
     sound.classicCompletion();
     onSolved(puzzle.id, stars);
 
-    if (!useInterstitial || interstitialAd === null || !interstitialPacer.recordSolve()) {
+    const adDue = useInterstitial && interstitialAd !== null && interstitialPacer.recordSolve();
+    const adReady = adDue && interstitialAd !== null && interstitialAd.isReady();
+    const askForReview =
+      !isEndless &&
+      reviewPrompter !== null &&
+      reviewPrompter.recordSolve({ stars, adShown: adReady });
+    if (askForReview) {
+      // Let the completion card settle first, then ask for a rating on top.
+      if (reviewTimerRef.current !== null) {
+        clearTimeout(reviewTimerRef.current);
+      }
+      reviewTimerRef.current = setTimeout(() => {
+        reviewTimerRef.current = null;
+        if (mountedRef.current) {
+          void requestReview();
+        }
+      }, REVIEW_PROMPT_DELAY_MS);
+    }
+
+    if (!adDue || interstitialAd === null) {
       return;
     }
-    if (!interstitialAd.isReady()) {
+    if (!adReady) {
       // Never make the player wait for an ad: show the card now and try
       // again after the next solved level.
       interstitialAd.preload();
@@ -216,6 +258,9 @@ export function GameScreen({
     useInterstitial,
     interstitialAd,
     interstitialPacer,
+    isEndless,
+    reviewPrompter,
+    requestReview,
   ]);
 
   const [removalEffect, setRemovalEffectState] = useState<RemovalEffect | null>(null);
