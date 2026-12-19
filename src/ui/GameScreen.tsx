@@ -36,11 +36,17 @@ import { radii, spacing, typography, type ThemeColors } from './theme';
 import { useThemeColors, useThemedStyles } from './ThemeProvider';
 import type { RemovalEffect } from './endlessRemoval';
 import { scaled } from './tabletScale';
+import { useSolveStopwatch } from './solveStopwatch';
 
 interface GameScreenProps {
   readonly puzzle: Puzzle;
   readonly onExit: () => void;
   readonly onSolved: (puzzleId: string, stars: StarRating | null) => void;
+  /**
+   * Called once per self-solved level with the time actively spent on it, for
+   * the Statistics screen. Skipped levels report no time.
+   */
+  readonly onSolveTime?: (puzzleId: string, solveMs: number) => void;
   readonly hasNextLevel: boolean;
   readonly onNextLevel: () => void;
   readonly isEndless?: boolean;
@@ -87,6 +93,7 @@ export function GameScreen({
   puzzle,
   onExit,
   onSolved,
+  onSolveTime,
   hasNextLevel,
   onNextLevel,
   isEndless = false,
@@ -164,6 +171,18 @@ export function GameScreen({
     }
   }, [useInterstitial, state.won, interstitialAd, interstitialPacer]);
 
+  // Classic has no visible timer; this only measures the level for the best
+  // times. Ads and the finished level do not count.
+  const stopwatch = useSolveStopwatch(state.won || skipped || adLoading || interstitialShowing);
+  const wasWonRef = useRef(state.won);
+  useEffect(() => {
+    // Playing a finished level again measures the new attempt from zero.
+    if (wasWonRef.current && !state.won) {
+      stopwatch.reset();
+    }
+    wasWonRef.current = state.won;
+  }, [state.won, stopwatch]);
+
   const { width, height } = useWindowDimensions();
   const chromeHeight = CHROME_HEIGHT + (showSkip || showHint ? SKIP_CHROME_HEIGHT : 0);
   const boardSize = Math.max(
@@ -187,6 +206,9 @@ export function GameScreen({
     // replay resets the guard when the board restarts and sounds again.
     sound.classicCompletion();
     onSolved(puzzle.id, stars);
+    if (!isEndless) {
+      onSolveTime?.(puzzle.id, stopwatch.elapsedMs());
+    }
 
     if (!useInterstitial || interstitialAd === null || !interstitialPacer.recordSolve()) {
       return;
@@ -212,6 +234,9 @@ export function GameScreen({
     puzzle.id,
     stars,
     onSolved,
+    onSolveTime,
+    isEndless,
+    stopwatch,
     sound,
     useInterstitial,
     interstitialAd,

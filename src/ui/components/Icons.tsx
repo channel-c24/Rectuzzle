@@ -102,3 +102,30 @@ export function BackIcon({ color, size = scaled(18) }: IconProps) {
     </View>
   );
 }
+
+/** Three bars rising left to right: statistics. */
+export function StatsIcon({ color, size = scaled(20) }: IconProps) {
+  const bar = Math.max(3, size * 0.22);
+  const column = (height: number) => ({
+    width: bar,
+    height: size * height,
+    borderRadius: bar / 2.5,
+    backgroundColor: color,
+  });
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        paddingHorizontal: size * 0.06,
+      }}
+    >
+      <View style={column(0.45)} />
+      <View style={column(0.72)} />
+      <View style={column(1)} />
+    </View>
+  );
+}

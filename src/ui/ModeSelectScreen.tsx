@@ -4,7 +4,7 @@ import { PUZZLES } from '../data';
 import { useTranslation } from '../i18n';
 import { BrandLogo } from './BrandLogo';
 import { Badge } from './components/Badge';
-import { SettingsIcon } from './components/Icons';
+import { SettingsIcon, StatsIcon } from './components/Icons';
 import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
 import { radii, spacing, typography, type ThemeColors } from './theme';
@@ -15,6 +15,7 @@ interface ModeSelectScreenProps {
   readonly onSelectClassic: () => void;
   readonly onSelectEndless: () => void;
   readonly onOpenSettings?: () => void;
+  readonly onOpenStats?: () => void;
 }
 
 export const MODE_CARD_STAGGER_MS = 40;
@@ -109,14 +110,38 @@ export function ModeSelectScreen({
   onSelectClassic,
   onSelectEndless,
   onOpenSettings,
+  onOpenStats,
 }: ModeSelectScreenProps) {
   const styles = useThemedStyles(createStyles);
+  const colors = useThemeColors();
   const { t } = useTranslation();
 
   return (
     <View style={styles.screen}>
       {onOpenSettings === undefined ? null : (
         <View style={styles.settingsBar} testID="mode-settings-bar">
+          {onOpenStats === undefined ? null : (
+            <Pressable
+              accessibilityHint={t('mode.stats.a11yHint')}
+              accessibilityLabel={t('mode.stats.a11yLabel')}
+              accessibilityRole="button"
+              hitSlop={spacing.sm}
+              onPress={onOpenStats}
+              style={({ pressed }) => [
+                styles.settingsButton,
+                pressed ? styles.settingsButtonPressed : null,
+              ]}
+              testID="mode-stats-button"
+            >
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                pointerEvents="none"
+              >
+                <StatsIcon color={colors.textSecondary} />
+              </View>
+            </Pressable>
+          )}
           <Pressable
             accessibilityHint={t('mode.settings.a11yHint')}
             accessibilityLabel={t('mode.settings.a11yLabel')}
@@ -210,8 +235,10 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     width: '100%',
     height: SETTINGS_BUTTON_SIZE,
     marginTop: SETTINGS_TOP_INSET,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
   },
   content: {
     flex: 1,

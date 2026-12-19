@@ -218,7 +218,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     const barStyle = styleOf(bar);
     expect(barStyle.width).toBe('100%');
     expect(barStyle.height).toBe(48);
-    expect(barStyle.alignItems).toBe('flex-end');
+    expect(barStyle.alignItems).toBe('center');
+    expect(barStyle.justifyContent).toBe('flex-end');
     expect(barStyle.marginTop).toBeGreaterThan(0);
 
     const settings = findByTestID(mounted.container, 'mode-settings-button');

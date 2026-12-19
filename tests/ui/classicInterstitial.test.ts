@@ -202,3 +202,33 @@ describe('Classic interstitial every third solved level', () => {
     noAds.mounted.unmount();
   });
 });
+
+describe('Classic solve time for statistics', () => {
+  it('reports the time once when the level is solved', async () => {
+    const nowSpy = jest.spyOn(Date, 'now');
+    let now = 10_000;
+    nowSpy.mockImplementation(() => now);
+    try {
+      const onSolveTime = jest.fn();
+      const mounted = await renderTree(
+        React.createElement(GameScreen, {
+          puzzle: TINY,
+          onExit: jest.fn(),
+          onSolved: jest.fn(),
+          onSolveTime,
+          hasNextLevel: true,
+          onNextLevel: jest.fn(),
+          rewardedAd: null,
+          interstitialAd: null,
+        }),
+      );
+      now = 17_500;
+      await solveTiny(mounted);
+      expect(onSolveTime).toHaveBeenCalledTimes(1);
+      expect(onSolveTime).toHaveBeenCalledWith('tiny', 7_500);
+      mounted.unmount();
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+});

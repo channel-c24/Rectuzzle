@@ -3,12 +3,14 @@ import {
 } from '../storage/classicProgressQueue';
 import type { KeyValueStorage } from '../storage/keyValue';
 import { enqueuePersonalBestClear } from '../storage/personalBestQueue';
+import { enqueueClassicBestTimesClear } from '../storage/classicBestTimes';
 
 export type ResetGameProgressStep =
   | 'tutorial'
   | 'personal-best'
   | 'classic-progress'
-  | 'classic-backup';
+  | 'classic-backup'
+  | 'classic-best-times';
 
 export class ResetGameProgressError extends Error {
   constructor(
@@ -54,4 +56,5 @@ export async function resetGameProgress({
   await runStep('classic-backup', () =>
     enqueueClassicProgressBackupClear(storage).promise,
   );
+  await runStep('classic-best-times', () => enqueueClassicBestTimesClear(storage));
 }
