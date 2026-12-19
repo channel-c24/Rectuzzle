@@ -151,3 +151,22 @@ describe('storage', () => {
     expect(store.get()).toEqual(INITIAL_DAILY_STREAK);
   });
 });
+
+describe('growing goal', () => {
+  it('asks 10, then 15 from day 4, then 20 from day 8, and drops back after a break', () => {
+    let state = INITIAL_DAILY_STREAK;
+    const goals: number[] = [];
+    for (let day = 1; day <= 9; day += 1) {
+      const key = `2026-12-${String(day).padStart(2, '0')}`;
+      goals.push(viewDailyStreak(state, key).goal);
+      const almost = addDailyStars(state, viewDailyStreak(state, key).goal - 1, key);
+      expect(almost.goalReached).toBe(false);
+      const done = addDailyStars(almost.state, 1, key);
+      expect(done.goalReached).toBe(true);
+      expect(viewDailyStreak(done.state, key).goal).toBe(goals[goals.length - 1]);
+      state = done.state;
+    }
+    expect(goals).toEqual([10, 10, 10, 15, 15, 15, 15, 20, 20]);
+    expect(viewDailyStreak(state, '2026-12-12').goal).toBe(10);
+  });
+});

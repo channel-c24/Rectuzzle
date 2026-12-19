@@ -185,7 +185,7 @@ export const en = {
   'stats.streak.current': 'Current streak',
   'stats.streak.longest': 'Longest streak',
   'stats.streak.a11y': '{label}: {count} days',
-  'stats.streak.note': 'Collect {goal} Classic stars every day to grow your streak.',
+  'stats.streak.note': 'Collect your daily Classic stars: 10 on days 1-3, 15 on days 4-7, then 20. A broken streak starts again at 10.',
   'stats.endlessBest': 'Best score',
 
   'settings.title': 'Settings',

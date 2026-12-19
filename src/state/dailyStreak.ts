@@ -4,8 +4,28 @@
  * midnight. Everything here is pure; storage lives in storage/dailyStreak.ts.
  */
 
-/** Stars to collect in one day to count the day toward the streak. */
+/** Stars to collect on the first days of a streak. */
 export const DAILY_STAR_GOAL = 10;
+
+/**
+ * The daily goal grows with the streak: days 1-3 need 10 stars, days 4-7 need
+ * 15, and from day 8 on 20. A broken streak starts again at 10.
+ */
+export const DAILY_GOAL_STEPS: readonly { readonly fromDay: number; readonly stars: number }[] = [
+  { fromDay: 8, stars: 20 },
+  { fromDay: 4, stars: 15 },
+  { fromDay: 1, stars: DAILY_STAR_GOAL },
+];
+
+/** Stars needed on a given day of a streak (1 = first day). */
+export function dailyGoalForStreakDay(streakDay: number): number {
+  for (const step of DAILY_GOAL_STEPS) {
+    if (streakDay >= step.fromDay) {
+      return step.stars;
+    }
+  }
+  return DAILY_STAR_GOAL;
+}
 
 /** After a rescue, the next one is offered only this many days later. */
 export const STREAK_RESCUE_COOLDOWN_DAYS = 7;
@@ -79,6 +99,22 @@ export function newStarsForSolve(previousBest: number | undefined, stars: number
   return Math.max(0, Math.floor(stars) - Math.max(0, previousBest ?? 0));
 }
 
+/** Which day of the streak `today` is, counting today as a goal day. */
+function streakDayFor(state: DailyStreakState, today: DayKey): number {
+  if (state.lastGoalDay === today) {
+    return Math.max(1, state.currentStreak);
+  }
+  if (state.lastGoalDay !== null && state.lastGoalDay === addDays(today, -1)) {
+    return state.currentStreak + 1;
+  }
+  return 1;
+}
+
+/** Stars needed today. */
+export function dailyGoalFor(state: DailyStreakState, today: DayKey): number {
+  return dailyGoalForStreakDay(streakDayFor(state, today));
+}
+
 function rollOver(state: DailyStreakState, today: DayKey): DailyStreakState {
   return state.dayKey === today ? state : { ...state, dayKey: today, todayStars: 0 };
 }
@@ -101,7 +137,7 @@ export function addDailyStars(
   const current = rollOver(state, today);
   const todayStars = current.todayStars + count;
   const alreadyMet = current.lastGoalDay === today;
-  if (alreadyMet || todayStars < DAILY_STAR_GOAL) {
+  if (alreadyMet || todayStars < dailyGoalFor(current, today)) {
     return { state: { ...current, todayStars }, goalReached: false };
   }
   const continues = current.lastGoalDay !== null && current.lastGoalDay === addDays(today, -1);
@@ -162,7 +198,7 @@ export function viewDailyStreak(state: DailyStreakState, today: DayKey): DailySt
   const canRescue = canRescueStreak(state, today);
   return {
     todayStars: state.dayKey === today ? state.todayStars : 0,
-    goal: DAILY_STAR_GOAL,
+    goal: dailyGoalFor(state, today),
     goalMetToday: state.lastGoalDay === today,
     streak: alive ? state.currentStreak : 0,
     longestStreak: state.longestStreak,

@@ -190,7 +190,7 @@ export const tr = defineDictionary({
   'stats.streak.current': 'Mevcut seri',
   'stats.streak.longest': 'En uzun seri',
   'stats.streak.a11y': '{label}: {count} gün',
-  'stats.streak.note': 'Her gün Classic modda {goal} yıldız topla, serin büyüsün.',
+  'stats.streak.note': 'Her gün Classic modda hedef kadar yıldız topla: ilk 3 gün 10, 4-7. günler 15, sonra 20 yıldız. Seri bozulursa hedef 10\'a döner.',
   'stats.endlessBest': 'En yüksek puan',
 
   'settings.title': 'Ayarlar',

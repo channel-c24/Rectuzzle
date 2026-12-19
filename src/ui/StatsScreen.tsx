@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { PuzzleCatalog } from '../domain/types';
 import { useTranslation } from '../i18n';
 import type { ProgressState } from '../state/progress';
-import { DAILY_STAR_GOAL, type DailyStreakView } from '../state/dailyStreak';
+import type { DailyStreakView } from '../state/dailyStreak';
 import { buildGameStatistics, formatSolveTime } from '../state/statistics';
 import { enqueueClassicBestTimesLoad, type ClassicBestTimes } from '../storage/classicBestTimes';
 import type { KeyValueStorage } from '../storage/keyValue';
@@ -172,7 +172,7 @@ export function StatsScreen({
             />
           </View>
           <Text style={styles.note} testID="stats-streak-note">
-            {t('stats.streak.note', { goal: DAILY_STAR_GOAL })}
+            {t('stats.streak.note')}
           </Text>
         </Section>
 
