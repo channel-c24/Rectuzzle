@@ -74,7 +74,7 @@ function EndlessGlyph() {
   );
 }
 
-function SettingsGlyph() {
+function SettingsGlyph({ pressed = false }: { readonly pressed?: boolean }) {
   const colors = useThemeColors();
   return (
     <View
@@ -83,7 +83,7 @@ function SettingsGlyph() {
       pointerEvents="none"
       testID="mode-settings-icon"
     >
-      <SettingsIcon color={colors.textSecondary} />
+      <SettingsIcon color={colors.textSecondary} holeColor={pressed ? colors.surfaceRaised : colors.surface} />
     </View>
   );
 }
@@ -151,11 +151,12 @@ export function ModeSelectScreen({
             onPress={onOpenSettings}
             style={({ pressed }) => [
               styles.settingsButton,
+              styles.settingsButtonEnd,
               pressed ? styles.settingsButtonPressed : null,
             ]}
             testID="mode-settings-button"
           >
-            <SettingsGlyph />
+            {({ pressed }) => <SettingsGlyph pressed={pressed} />}
           </Pressable>
         </View>
       )}
@@ -237,8 +238,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     marginTop: SETTINGS_TOP_INSET,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: spacing.sm,
+    // Statistics sits top-left, Settings top-right.
+    justifyContent: 'space-between',
   },
   content: {
     flex: 1,
@@ -270,6 +271,10 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     backgroundColor: c.surface,
     borderWidth: 1.5,
     borderColor: c.borderStrong,
+  },
+  // Stays on the right even when there is no Statistics button.
+  settingsButtonEnd: {
+    marginLeft: 'auto',
   },
   settingsButtonPressed: {
     backgroundColor: c.surfaceRaised,

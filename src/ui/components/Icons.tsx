@@ -63,20 +63,45 @@ export function RestartIcon({ color, size = scaled(18) }: IconProps) {
   );
 }
 
-/** Three slider lines of different lengths: settings. */
-export function SettingsIcon({ color, size = scaled(20) }: IconProps) {
-  const stroke = Math.max(2, size * 0.12);
-  const line = (width: number) => ({
-    width,
-    height: stroke,
-    borderRadius: stroke / 2,
-    backgroundColor: color,
+/**
+ * A cog wheel: settings. Eight square teeth around a ring. The hole is drawn
+ * in `holeColor`, which should match whatever the icon sits on.
+ */
+export function SettingsIcon({
+  color,
+  holeColor,
+  size = scaled(22),
+}: IconProps & { readonly holeColor: string }) {
+  const tooth = size * 0.2;
+  const body = size * 0.74;
+  const hole = size * 0.3;
+  const centered = (diameter: number) => ({
+    position: 'absolute' as const,
+    left: (size - diameter) / 2,
+    top: (size - diameter) / 2,
+    width: diameter,
+    height: diameter,
+    borderRadius: diameter / 2,
   });
   return (
-    <View style={{ width: size, height: size, justifyContent: 'center', gap: size * 0.18 }}>
-      <View style={line(size)} />
-      <View style={line(size * 0.62)} />
-      <View style={line(size * 0.84)} />
+    <View style={{ width: size, height: size }}>
+      {[0, 45, 90, 135].map((angle) => (
+        <View
+          key={angle}
+          style={{
+            position: 'absolute',
+            left: (size - tooth) / 2,
+            top: 0,
+            width: tooth,
+            height: size,
+            borderRadius: tooth * 0.25,
+            backgroundColor: color,
+            transform: [{ rotate: `${angle}deg` }],
+          }}
+        />
+      ))}
+      <View style={[centered(body), { backgroundColor: color }]} />
+      <View style={[centered(hole), { backgroundColor: holeColor }]} />
     </View>
   );
 }
