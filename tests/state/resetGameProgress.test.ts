@@ -1,3 +1,4 @@
+import { CLASSIC_BEST_TIMES_KEY } from '../../src/storage/classicBestTimes';
 import {
   CLASSIC_PROGRESS_BACKUP_KEY,
   CLASSIC_PROGRESS_KEY,
@@ -71,6 +72,7 @@ describe('resetGameProgress', () => {
       `remove:${PERSONAL_BEST_KEY}`,
       'classic-progress',
       `remove:${CLASSIC_PROGRESS_BACKUP_KEY}`,
+      `remove:${CLASSIC_BEST_TIMES_KEY}`,
     ]);
   });
 

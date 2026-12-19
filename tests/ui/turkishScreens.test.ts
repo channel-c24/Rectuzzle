@@ -40,7 +40,6 @@ describe('Turkish screen rendering', () => {
       const texts = textsIn(mounted.container);
       expect(texts).toEqual(
         expect.arrayContaining([
-          'Bir mod seç',
           'Classic',
           'Endless Series',
           'Süresiz',

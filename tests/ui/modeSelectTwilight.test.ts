@@ -51,7 +51,6 @@ describe('ModeSelectScreen Twilight layout', () => {
     const texts = textsIn(mounted.container);
     expect(findByTestID(mounted.container, 'brand-logo').props.accessibilityLabel).toBe('Rectuzzle');
     for (const label of [
-      'Choose a mode',
       'Classic',
       'Endless Series',
       '999 Levels · No Timer',
@@ -158,7 +157,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     for (const letter of ['R', 'E', 'C', 'T', 'U', 'Z', 'L']) {
       expect(styleOf(textNode(mounted.container, letter)).color).toBe('#1A1024');
     }
-    expect(styleOf(textNode(mounted.container, 'Choose a mode')).color).toBe('#B2BBCB');
+    // The "Choose a mode" line under the logo was removed.
+    expect(textsIn(mounted.container)).not.toContain('Choose a mode');
     expect(styleOf(textNode(mounted.container, '999 Levels · No Timer')).color).toBe('#B2BBCB');
     // The play cue is a raised apricot tile with dark words, arrow dropped.
     expect(styleOf(textNode(mounted.container, 'Play')).color).toBe('#1A1024');
@@ -218,7 +218,8 @@ describe('ModeSelectScreen Twilight layout', () => {
     const barStyle = styleOf(bar);
     expect(barStyle.width).toBe('100%');
     expect(barStyle.height).toBe(48);
-    expect(barStyle.alignItems).toBe('flex-end');
+    expect(barStyle.alignItems).toBe('center');
+    expect(barStyle.justifyContent).toBe('space-between');
     expect(barStyle.marginTop).toBeGreaterThan(0);
 
     const settings = findByTestID(mounted.container, 'mode-settings-button');

@@ -100,9 +100,9 @@ describe('language selection flow', () => {
       await flush();
       const texts = textsIn(mounted.container);
       expect(texts).toEqual(
-        expect.arrayContaining(['Bir mod seç', 'Classic', 'Endless Series']),
+        expect.arrayContaining(['Süresiz', 'Classic', 'Endless Series']),
       );
-      expect(texts).not.toContain('Choose a mode');
+      expect(texts).not.toContain('No timer');
     } finally {
       mounted.unmount();
     }
@@ -114,8 +114,8 @@ describe('language selection flow', () => {
     try {
       await flush();
       const texts = textsIn(mounted.container);
-      expect(texts).toEqual(expect.arrayContaining(['Choose a mode', 'Classic', 'Endless Series']));
-      expect(texts).not.toContain('Bir mod seç');
+      expect(texts).toEqual(expect.arrayContaining(['No timer', 'Classic', 'Endless Series']));
+      expect(texts).not.toContain('Süresiz');
     } finally {
       mounted.unmount();
     }
@@ -126,8 +126,8 @@ describe('language selection flow', () => {
 
     try {
       await flush();
-      expect(textsIn(mounted.container)).toContain('Choose a mode');
-      expect(textsIn(mounted.container)).not.toContain('Bir mod seç');
+      expect(textsIn(mounted.container)).toContain('No timer');
+      expect(textsIn(mounted.container)).not.toContain('Süresiz');
     } finally {
       mounted.unmount();
     }

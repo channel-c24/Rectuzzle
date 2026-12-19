@@ -38,6 +38,8 @@ export const en = {
   'mode.title': 'Choose a mode',
   'mode.settings.a11yLabel': 'Settings',
   'mode.settings.a11yHint': 'Opens feedback, accessibility and tutorial settings.',
+  'mode.stats.a11yLabel': 'Statistics',
+  'mode.stats.a11yHint': 'Opens your solved levels, stars and best times.',
   'mode.classic.title': 'Classic',
   'mode.classic.badge': 'No timer',
   'mode.classic.description': '{count} Levels · No Timer',
@@ -154,6 +156,20 @@ export const en = {
   'completion.nextMessage': 'You can move on to the next level.',
   'completion.allMessage': 'All levels complete!',
 
+  'stats.title': 'Statistics',
+  'stats.solved': 'Levels solved',
+  'stats.solved.a11y': '{count} of {total} levels solved',
+  'stats.stars': 'Total stars',
+  'stats.stars.a11y': '{count} of {total} stars',
+  'stats.threeStars': '3-star levels',
+  'stats.threeStars.a11y': '{count} levels with 3 stars',
+  'stats.bestTimes': 'Best times',
+  'stats.bestTimes.empty': 'Solve a level to record your first time. Skipped levels don\u2019t count.',
+  'stats.boardSize': '{width}×{height}',
+  'stats.bestTime.a11y': '{size}: {time}, level {level}',
+  'stats.bestTime.noneA11y': '{size}: no time yet',
+  'stats.endlessBest': 'Best score',
+
   'settings.title': 'Settings',
   'settings.section.gameplay': 'Game Experience',
   'settings.section.language': 'Language',
@@ -198,15 +214,15 @@ export const en = {
   'settings.saveError': 'Changes could not be saved; they apply only to this session.',
   'settings.reset.button': 'Reset Progress',
   'settings.reset.hint':
-    'Resets Classic progress, stars, the Endless Series best score, and tutorial status.',
+    'Resets Classic progress, stars, best times, the Endless Series best score, and tutorial status.',
   'settings.reset.description':
-    'Classic progress, stars, the Endless Series best score, and tutorial status are deleted. Haptics and other settings are preserved.',
+    'Classic progress, stars, best times, the Endless Series best score, and tutorial status are deleted. Haptics and other settings are preserved.',
   'settings.reset.unavailable': 'Progress reset is currently unavailable.',
   'settings.reset.success': 'Progress reset.',
   'settings.reset.error': 'Progress could not be reset. Please try again.',
   'settings.reset.dialogTitle': 'Reset progress?',
   'settings.reset.dialogMessage':
-    'Your Classic progress, all stars, Endless Series best score, and tutorial completion will be deleted. Haptics and other settings will be preserved. This cannot be undone.',
+    'Your Classic progress, all stars, best times, Endless Series best score, and tutorial completion will be deleted. Haptics and other settings will be preserved. This cannot be undone.',
   'settings.reset.busy': 'Resetting…',
 
   'feedback.dragHint': 'Drag to draw a rectangle around a single clue.',

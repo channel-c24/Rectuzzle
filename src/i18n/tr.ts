@@ -42,6 +42,8 @@ export const tr = defineDictionary({
   'mode.title': 'Bir mod seç',
   'mode.settings.a11yLabel': 'Ayarlar',
   'mode.settings.a11yHint': 'Geri bildirim, erişilebilirlik ve öğretici ayarlarını açar.',
+  'mode.stats.a11yLabel': 'İstatistikler',
+  'mode.stats.a11yHint': 'Çözdüğün bölümleri, yıldızlarını ve en iyi sürelerini açar.',
   'mode.classic.title': 'Classic',
   'mode.classic.badge': 'Süresiz',
   'mode.classic.description': '{count} Bölüm · Süresiz',
@@ -159,6 +161,20 @@ export const tr = defineDictionary({
   'completion.nextMessage': 'Sonraki bölüme geçebilirsin.',
   'completion.allMessage': 'Tüm bölümler tamamlandı!',
 
+  'stats.title': 'İstatistikler',
+  'stats.solved': 'Çözülen bölüm',
+  'stats.solved.a11y': '{total} bölümden {count} bölüm çözüldü',
+  'stats.stars': 'Toplam yıldız',
+  'stats.stars.a11y': '{total} yıldızdan {count} yıldız',
+  'stats.threeStars': '3 yıldızlı bölüm',
+  'stats.threeStars.a11y': '3 yıldızlı {count} bölüm',
+  'stats.bestTimes': 'En iyi süreler',
+  'stats.bestTimes.empty': 'İlk süren, bir bölümü çözdüğünde kaydedilir. Geçilen bölümler sayılmaz.',
+  'stats.boardSize': '{width}×{height}',
+  'stats.bestTime.a11y': '{size}: {time}, bölüm {level}',
+  'stats.bestTime.noneA11y': '{size}: henüz süre yok',
+  'stats.endlessBest': 'En yüksek puan',
+
   'settings.title': 'Ayarlar',
   'settings.section.gameplay': 'Oyun Deneyimi',
   'settings.section.language': 'Dil',
@@ -203,15 +219,15 @@ export const tr = defineDictionary({
   'settings.saveError': 'Değişiklikler kaydedilemedi; yalnızca bu oturumda geçerli.',
   'settings.reset.button': 'İlerlemeyi Sıfırla',
   'settings.reset.hint':
-    'Classic ilerlemesini, yıldızları, Endless Series en iyi skorunu ve öğretici durumunu sıfırlar.',
+    'Classic ilerlemesini, yıldızları, en iyi süreleri, Endless Series en iyi skorunu ve öğretici durumunu sıfırlar.',
   'settings.reset.description':
-    'Classic ilerlemesi, yıldızlar, Endless Series en iyi skoru ve öğretici durumu silinir. Titreşim ve diğer ayarlar korunur.',
+    'Classic ilerlemesi, yıldızlar, en iyi süreler, Endless Series en iyi skoru ve öğretici durumu silinir. Titreşim ve diğer ayarlar korunur.',
   'settings.reset.unavailable': 'İlerleme sıfırlama şu anda kullanılamıyor.',
   'settings.reset.success': 'İlerleme sıfırlandı.',
   'settings.reset.error': 'İlerleme sıfırlanamadı. Lütfen tekrar dene.',
   'settings.reset.dialogTitle': 'İlerleme sıfırlansın mı?',
   'settings.reset.dialogMessage':
-    'Classic ilerlemen, tüm yıldızların, Endless Series en iyi skorun ve öğretici tamamlanma durumun silinecek. Titreşim ve diğer ayarların korunacak. Bu işlem geri alınamaz.',
+    'Classic ilerlemen, tüm yıldızların, en iyi sürelerin, Endless Series en iyi skorun ve öğretici tamamlanma durumun silinecek. Titreşim ve diğer ayarların korunacak. Bu işlem geri alınamaz.',
   'settings.reset.busy': 'Sıfırlanıyor…',
 
   'feedback.dragHint': 'Tek bir ipucunun etrafına dikdörtgen çizmek için sürükle.',

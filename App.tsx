@@ -28,6 +28,8 @@ import { ModeIntroScreen } from './src/ui/ModeIntroScreen';
 import { ModeSelectScreen } from './src/ui/ModeSelectScreen';
 import { ScreenIntro } from './src/ui/ScreenIntro';
 import { SettingsScreen } from './src/ui/SettingsScreen';
+import { StatsScreen } from './src/ui/StatsScreen';
+import { enqueueClassicBestTimeRecord } from './src/storage/classicBestTimes';
 import { TutorialScreen, type TutorialMode } from './src/ui/TutorialScreen';
 import { Button } from './src/ui/components/Button';
 import { FONT_ASSETS } from './src/ui/fonts';
@@ -41,6 +43,7 @@ type Screen =
   | 'game'
   | 'endless'
   | 'settings'
+  | 'stats'
   | 'tutorial'
   | 'classic-entry'
   | 'mode-intro';
@@ -145,6 +148,10 @@ export function AppNavigator({
     setScreen('settings');
   }, []);
 
+  const handleOpenStats = useCallback(() => {
+    setScreen('stats');
+  }, []);
+
   const handleBackToModes = useCallback(() => {
     setModesVisitCount((count) => count + 1);
     setScreen('modes');
@@ -206,6 +213,14 @@ export function AppNavigator({
     [completePuzzle, selectedPuzzle.id],
   );
 
+  const handleSolveTime = useCallback(
+    (puzzleId: string, solveMs: number) => {
+      // A statistic only: a failed write never affects play or progress.
+      enqueueClassicBestTimeRecord(storage, puzzleId, solveMs).catch(() => {});
+    },
+    [storage],
+  );
+
   let content: ReactNode = null;
   switch (screen) {
     case 'modes': {
@@ -216,6 +231,7 @@ export function AppNavigator({
             onSelectClassic={handleSelectClassic}
             onSelectEndless={handleSelectEndless}
             onOpenSettings={handleOpenSettings}
+            onOpenStats={handleOpenStats}
           />
         </ScreenIntro>
       );
@@ -245,6 +261,18 @@ export function AppNavigator({
             onBack={handleBackToModes}
             classicLoadStatus={classicLoadStatus}
             onResetProgress={onResetProgress}
+          />
+        </ScreenIntro>
+      );
+      break;
+    case 'stats':
+      content = (
+        <ScreenIntro key="stats" durationMs={LEVEL_INTRO_MS} initialScale={1}>
+          <StatsScreen
+            puzzles={PUZZLES}
+            progress={progress}
+            storage={storage}
+            onBack={handleBackToModes}
           />
         </ScreenIntro>
       );
@@ -292,6 +320,7 @@ export function AppNavigator({
           levelNumber={PUZZLES.indexOf(selectedPuzzle) + 1}
           onExit={handleExit}
           onSolved={handleSolved}
+          onSolveTime={handleSolveTime}
           hasNextLevel={hasNextLevel}
           onNextLevel={handleNextLevel}
           hintWallet={hintWalletFor(storage)}
