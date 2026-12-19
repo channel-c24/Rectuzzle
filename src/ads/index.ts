@@ -57,6 +57,9 @@ export const skipLevelRewardedAd: RewardedAdController = continueRewardedAd;
 /** The Classic Hint button earns hints from the same rewarded ad slot. */
 export const hintRewardedAd: RewardedAdController = continueRewardedAd;
 
+/** The mode menu "Save Streak" button uses the same rewarded ad slot. */
+export const streakRescueRewardedAd: RewardedAdController = continueRewardedAd;
+
 /**
  * The interstitial shown between Classic levels. It is only shown when it is
  * already loaded, so a slow or missing ad never delays the completion card.

@@ -1,9 +1,9 @@
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { initializeAds } from './src/ads';
+import { ADS_SUPPORTED, initializeAds, streakRescueRewardedAd } from './src/ads';
 import { PUZZLES } from './src/data';
 import { useTranslation } from './src/i18n';
 import { LanguageBridge } from './src/settings/LanguageBridge';
@@ -16,6 +16,9 @@ import { useClassicProgress, type ClassicProgressApi } from './src/state/useClas
 import type { KeyValueStorage } from './src/storage/keyValue';
 import { asyncStorageAdapter } from './src/storage/asyncStorageAdapter';
 import { hintWalletFor } from './src/state/hintWallet';
+import { newStarsForSolve } from './src/state/dailyStreak';
+import { dailyStreakFor, useDailyStreak } from './src/state/useDailyStreak';
+import type { RescueStatus } from './src/ui/components/DailyStreak';
 import { reviewPrompterFor } from './src/review/reviewPrompt';
 import {
   resolveClassicEntry,
@@ -204,15 +207,65 @@ export function AppNavigator({
     setSelectedIndex((index) => (index + 1 < PUZZLES.length ? index + 1 : index));
   }, []);
 
+  const dailyStreak = dailyStreakFor(storage);
+  const dailyStreakView = useDailyStreak(dailyStreak);
+  // Read at call time so the daily count always compares with the stars the
+  // level had just before this solve.
+  const bestStarsRef = useRef(progress.bestStarsByPuzzleId);
+  bestStarsRef.current = progress.bestStarsByPuzzleId;
+
   const handleSolved = useCallback(
     (puzzleId: string, stars: StarRating | null) => {
       if (puzzleId !== selectedPuzzle.id) {
         return;
       }
+      // Only stars the level did not already have count toward today's goal
+      // (a level skipped with an ad counts its one star the same way).
+      const newStars = newStarsForSolve(bestStarsRef.current[puzzleId], stars);
+      bestStarsRef.current = {
+        ...bestStarsRef.current,
+        [puzzleId]: Math.max(bestStarsRef.current[puzzleId] ?? 0, stars ?? 0) as StarRating,
+      };
       completePuzzle(puzzleId, stars);
+      if (newStars > 0) {
+        dailyStreak.addStars(newStars).catch(() => {});
+      }
     },
-    [completePuzzle, selectedPuzzle.id],
+    [completePuzzle, dailyStreak, selectedPuzzle.id],
   );
+
+  const [rescueStatus, setRescueStatus] = useState<RescueStatus>('idle');
+  const rescueInFlightRef = useRef(false);
+  const canOfferRescue = ADS_SUPPORTED && dailyStreakView !== null && dailyStreakView.canRescue;
+
+  useEffect(() => {
+    if (canOfferRescue && screen === 'modes') {
+      streakRescueRewardedAd.preload();
+    }
+  }, [canOfferRescue, screen]);
+
+  const handleRescueStreak = useCallback(() => {
+    if (rescueInFlightRef.current || !dailyStreak.canRescue()) {
+      return;
+    }
+    rescueInFlightRef.current = true;
+    setRescueStatus('loading');
+    streakRescueRewardedAd.show().then(
+      (outcome) => {
+        rescueInFlightRef.current = false;
+        if (outcome === 'rewarded') {
+          dailyStreak.rescue();
+          setRescueStatus('idle');
+          return;
+        }
+        setRescueStatus(outcome === 'dismissed' ? 'dismissed' : 'unavailable');
+      },
+      () => {
+        rescueInFlightRef.current = false;
+        setRescueStatus('unavailable');
+      },
+    );
+  }, [dailyStreak]);
 
   const handleSolveTime = useCallback(
     (puzzleId: string, solveMs: number) => {
@@ -233,6 +286,9 @@ export function AppNavigator({
             onSelectEndless={handleSelectEndless}
             onOpenSettings={handleOpenSettings}
             onOpenStats={handleOpenStats}
+            dailyStreak={dailyStreakView}
+            onRescueStreak={canOfferRescue ? handleRescueStreak : undefined}
+            rescueStatus={rescueStatus}
           />
         </ScreenIntro>
       );
@@ -273,6 +329,7 @@ export function AppNavigator({
             puzzles={PUZZLES}
             progress={progress}
             storage={storage}
+            dailyStreak={dailyStreakView}
             onBack={handleBackToModes}
           />
         </ScreenIntro>
@@ -326,6 +383,7 @@ export function AppNavigator({
           onNextLevel={handleNextLevel}
           hintWallet={hintWalletFor(storage)}
           reviewPrompter={reviewPrompterFor(storage)}
+          dailyStreak={dailyStreakView}
         />
       );
       break;

@@ -1,0 +1,172 @@
+/**
+ * Daily star streak: collect DAILY_STAR_GOAL Classic stars in a day to keep a
+ * run of days going. Days follow the phone's local calendar and change at
+ * midnight. Everything here is pure; storage lives in storage/dailyStreak.ts.
+ */
+
+/** Stars to collect in one day to count the day toward the streak. */
+export const DAILY_STAR_GOAL = 10;
+
+/** After a rescue, the next one is offered only this many days later. */
+export const STREAK_RESCUE_COOLDOWN_DAYS = 7;
+
+/** A local calendar day as "YYYY-MM-DD". */
+export type DayKey = string;
+
+export interface DailyStreakState {
+  /** The day `todayStars` belongs to. */
+  readonly dayKey: DayKey | null;
+  readonly todayStars: number;
+  /** Length of the streak that ended on `lastGoalDay`. */
+  readonly currentStreak: number;
+  readonly longestStreak: number;
+  /** Last day the goal was reached (or kept by a rescue). */
+  readonly lastGoalDay: DayKey | null;
+  /** Day a rescue was last used. */
+  readonly lastRescueDay: DayKey | null;
+}
+
+export const INITIAL_DAILY_STREAK: DailyStreakState = {
+  dayKey: null,
+  todayStars: 0,
+  currentStreak: 0,
+  longestStreak: 0,
+  lastGoalDay: null,
+  lastRescueDay: null,
+};
+
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
+
+export function isDayKey(value: unknown): value is DayKey {
+  return typeof value === 'string' && DAY_KEY_PATTERN.test(value) && !Number.isNaN(dayNumber(value));
+}
+
+/** The phone's local calendar day of a moment. */
+export function dayKeyFor(date: Date): DayKey {
+  const y = date.getFullYear().toString().padStart(4, '0');
+  const m = (date.getMonth() + 1).toString().padStart(2, '0');
+  const d = date.getDate().toString().padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Days since 1970-01-01 for a day key, ignoring time zones. */
+function dayNumber(key: DayKey): number {
+  const [y, m, d] = key.split('-').map(Number);
+  return Math.round(Date.UTC(y!, m! - 1, d!) / 86_400_000);
+}
+
+export function addDays(key: DayKey, days: number): DayKey {
+  const date = new Date((dayNumber(key) + days) * 86_400_000);
+  const y = date.getUTCFullYear().toString().padStart(4, '0');
+  const m = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+  const d = date.getUTCDate().toString().padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function daysBetween(from: DayKey, to: DayKey): number {
+  return dayNumber(to) - dayNumber(from);
+}
+
+/**
+ * Stars that count toward the daily goal for one finished level: only stars
+ * the level did not already have. Replaying a level for more stars counts the
+ * difference; a level skipped with an ad counts its one star the same way.
+ */
+export function newStarsForSolve(previousBest: number | undefined, stars: number | null): number {
+  if (stars === null || !Number.isFinite(stars)) {
+    return 0;
+  }
+  return Math.max(0, Math.floor(stars) - Math.max(0, previousBest ?? 0));
+}
+
+function rollOver(state: DailyStreakState, today: DayKey): DailyStreakState {
+  return state.dayKey === today ? state : { ...state, dayKey: today, todayStars: 0 };
+}
+
+export interface AddStarsResult {
+  readonly state: DailyStreakState;
+  /** True when these stars completed today's goal. */
+  readonly goalReached: boolean;
+}
+
+export function addDailyStars(
+  state: DailyStreakState,
+  stars: number,
+  today: DayKey,
+): AddStarsResult {
+  const count = Math.floor(stars);
+  if (!(count > 0)) {
+    return { state, goalReached: false };
+  }
+  const current = rollOver(state, today);
+  const todayStars = current.todayStars + count;
+  const alreadyMet = current.lastGoalDay === today;
+  if (alreadyMet || todayStars < DAILY_STAR_GOAL) {
+    return { state: { ...current, todayStars }, goalReached: false };
+  }
+  const continues = current.lastGoalDay !== null && current.lastGoalDay === addDays(today, -1);
+  const currentStreak = continues ? current.currentStreak + 1 : 1;
+  return {
+    state: {
+      ...current,
+      todayStars,
+      currentStreak,
+      longestStreak: Math.max(current.longestStreak, currentStreak),
+      lastGoalDay: today,
+    },
+    goalReached: true,
+  };
+}
+
+/**
+ * A streak can be rescued on the day after exactly one missed day, once a
+ * week. The rescue keeps the streak (it does not add the missed day).
+ */
+export function canRescueStreak(state: DailyStreakState, today: DayKey): boolean {
+  if (state.currentStreak <= 0 || state.lastGoalDay === null) {
+    return false;
+  }
+  if (state.lastGoalDay !== addDays(today, -2)) {
+    return false;
+  }
+  return (
+    state.lastRescueDay === null ||
+    daysBetween(state.lastRescueDay, today) >= STREAK_RESCUE_COOLDOWN_DAYS
+  );
+}
+
+export function rescueStreak(state: DailyStreakState, today: DayKey): DailyStreakState {
+  if (!canRescueStreak(state, today)) {
+    return state;
+  }
+  return { ...state, lastGoalDay: addDays(today, -1), lastRescueDay: today };
+}
+
+export interface DailyStreakView {
+  readonly todayStars: number;
+  readonly goal: number;
+  readonly goalMetToday: boolean;
+  /** The streak still alive today (0 once a day was missed). */
+  readonly streak: number;
+  readonly longestStreak: number;
+  /** True when a missed day can be rescued now. */
+  readonly canRescue: boolean;
+  /** The streak a rescue would keep. */
+  readonly rescuableStreak: number;
+}
+
+export function viewDailyStreak(state: DailyStreakState, today: DayKey): DailyStreakView {
+  const alive =
+    state.lastGoalDay !== null &&
+    (state.lastGoalDay === today || state.lastGoalDay === addDays(today, -1));
+  const canRescue = canRescueStreak(state, today);
+  return {
+    todayStars: state.dayKey === today ? state.todayStars : 0,
+    goal: DAILY_STAR_GOAL,
+    goalMetToday: state.lastGoalDay === today,
+    streak: alive ? state.currentStreak : 0,
+    longestStreak: state.longestStreak,
+    canRescue,
+    rescuableStreak: canRescue ? state.currentStreak : 0,
+  };
+}
