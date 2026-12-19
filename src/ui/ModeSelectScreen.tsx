@@ -164,7 +164,6 @@ export function ModeSelectScreen({
       <View style={styles.content}>
         <View style={styles.header}>
           <BrandLogo name={t('app.name')} />
-          <Text style={styles.subtitle}>{t('mode.title')}</Text>
         </View>
 
         <StaggerGroup
@@ -251,11 +250,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   header: {
     alignItems: 'center',
     gap: spacing.md,
-  },
-  subtitle: {
-    ...typography.body,
-    color: c.textSecondary,
-    textAlign: 'center',
   },
   options: {
     width: '100%',
