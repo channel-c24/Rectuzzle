@@ -74,19 +74,18 @@ export function DailyGoalBar({
         </Text>
         <Text style={styles.star}>★</Text>
       </View>
-      <View style={styles.track}>
-        <View
-          style={[
-            styles.fill,
-            done ? styles.fillDone : null,
-            { width: `${(stars / view.goal) * 100}%` },
-          ]}
-        />
-      </View>
-      <View style={styles.barStreak}>
+      {done ? (
+        // The goal is met: the progress line gives way to the streak day.
+        <View style={styles.barSpacer} />
+      ) : (
+        <View style={styles.track} testID="daily-goal-track">
+          <View style={[styles.fill, { width: `${(stars / view.goal) * 100}%` }]} />
+        </View>
+      )}
+      <View style={[styles.barStreak, done ? styles.barStreakDone : null]}>
         <Text style={[styles.fireSmall, view.streak === 0 ? styles.fireIdle : null]}>{FIRE}</Text>
         <Text style={styles.barStreakCount} testID="daily-goal-streak">
-          {view.streak}
+          {done ? t('streak.dayCount', { count: view.streak }) : view.streak}
         </Text>
       </View>
     </View>
@@ -212,13 +211,21 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: c.primary,
   },
-  fillDone: {
-    backgroundColor: c.gold,
+  barSpacer: {
+    flex: 1,
   },
   barStreak: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: scaled(2),
+  },
+  barStreakDone: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: scaled(2),
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    borderColor: c.gold,
+    backgroundColor: `${c.gold}1F`,
   },
   barStreakCount: {
     ...typography.label,

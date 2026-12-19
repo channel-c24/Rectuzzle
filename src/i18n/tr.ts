@@ -178,6 +178,7 @@ export const tr = defineDictionary({
   'streak.today.a11y': 'Günlük hedef: bugün {goal} yıldızdan {stars} yıldız',
   'streak.goalDone': 'Günlük hedef tamam!',
   'streak.goalDone.a11y': 'Günlük hedef tamamlandı. Seri {count} gün.',
+  'streak.dayCount': '{count}. gün',
   'streak.days': '{count} gün',
   'streak.completion': 'Günlük hedef tamam! {count} günlük seri',
   'streak.rescue.title': '{count} günlük serin bozulmak üzere',

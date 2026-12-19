@@ -206,12 +206,7 @@ export function GameScreen({
   const { width, height } = useWindowDimensions();
   // The level that completes today's goal says so on its completion card.
   const [dailyGoalStreak, setDailyGoalStreak] = useState<number | null>(null);
-  // Once today's goal is met the bar is gone from the next levels; the level
-  // that met it keeps the bar (turned gold) until the player moves on.
-  const showDailyGoal =
-    !isEndless &&
-    dailyStreak !== null &&
-    (!dailyStreak.goalMetToday || dailyGoalStreak !== null);
+  const showDailyGoal = !isEndless && dailyStreak !== null;
   const chromeHeight =
     CHROME_HEIGHT +
     (showSkip || showHint ? SKIP_CHROME_HEIGHT : 0) +

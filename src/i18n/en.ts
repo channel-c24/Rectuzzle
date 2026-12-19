@@ -173,6 +173,7 @@ export const en = {
   'streak.today.a11y': 'Daily goal: {stars} of {goal} stars today',
   'streak.goalDone': 'Daily goal done!',
   'streak.goalDone.a11y': 'Daily goal done. Streak {count} days.',
+  'streak.dayCount': 'Day {count}',
   'streak.days': '{count} days',
   'streak.completion': 'Daily goal done! {count}-day streak',
   'streak.rescue.title': 'Your {count}-day streak is about to break',
