@@ -177,15 +177,16 @@ export function ModeSelectScreen({
       )}
 
       <View style={styles.content}>
-        <View style={styles.header}>
-          <BrandLogo name={t('app.name')} />
-        </View>
-
+        {/* The streak warning sits above the logo. */}
         {dailyStreak !== null && dailyStreak.canRescue && onRescueStreak !== undefined ? (
           <View style={styles.options}>
             <StreakRescueCard view={dailyStreak} status={rescueStatus} onRescue={onRescueStreak} />
           </View>
         ) : null}
+
+        <View style={styles.header}>
+          <BrandLogo name={t('app.name')} />
+        </View>
 
         <StaggerGroup
           style={styles.options}
