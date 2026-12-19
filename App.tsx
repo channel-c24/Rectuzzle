@@ -16,6 +16,7 @@ import { useClassicProgress, type ClassicProgressApi } from './src/state/useClas
 import type { KeyValueStorage } from './src/storage/keyValue';
 import { asyncStorageAdapter } from './src/storage/asyncStorageAdapter';
 import { hintWalletFor } from './src/state/hintWallet';
+import { reviewPrompterFor } from './src/review/reviewPrompt';
 import {
   resolveClassicEntry,
   resolveEndlessEntry,
@@ -324,6 +325,7 @@ export function AppNavigator({
           hasNextLevel={hasNextLevel}
           onNextLevel={handleNextLevel}
           hintWallet={hintWalletFor(storage)}
+          reviewPrompter={reviewPrompterFor(storage)}
         />
       );
       break;
