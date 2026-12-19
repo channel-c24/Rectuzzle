@@ -68,26 +68,35 @@ export function DailyGoalBar({
       style={[styles.bar, { width }]}
       testID="daily-goal-bar"
     >
-      <View style={styles.barLabelRow}>
-        <Text style={[styles.barLabel, done ? styles.barLabelDone : null]} testID="daily-goal-label">
-          {done ? t('streak.goalDone') : t('streak.today', { stars, goal: view.goal })}
-        </Text>
-        <Text style={styles.star}>★</Text>
-      </View>
       {done ? (
-        // The goal is met: the progress line gives way to the streak day.
-        <View style={styles.barSpacer} />
-      ) : (
-        <View style={styles.track} testID="daily-goal-track">
-          <View style={[styles.fill, { width: `${(stars / view.goal) * 100}%` }]} />
+        // The goal is met: only the streak day stays, centered in the row.
+        <View style={styles.barDoneRow}>
+          <View style={[styles.barStreak, styles.barStreakDone]}>
+            <Text style={styles.fireSmall}>{FIRE}</Text>
+            <Text style={styles.barStreakCount} testID="daily-goal-streak">
+              {t('streak.dayCount', { count: view.streak })}
+            </Text>
+          </View>
         </View>
+      ) : (
+        <>
+          <View style={styles.barLabelRow}>
+            <Text style={styles.barLabel} testID="daily-goal-label">
+              {t('streak.today', { stars, goal: view.goal })}
+            </Text>
+            <Text style={styles.star}>★</Text>
+          </View>
+          <View style={styles.track} testID="daily-goal-track">
+            <View style={[styles.fill, { width: `${(stars / view.goal) * 100}%` }]} />
+          </View>
+          <View style={styles.barStreak}>
+            <Text style={[styles.fireSmall, view.streak === 0 ? styles.fireIdle : null]}>{FIRE}</Text>
+            <Text style={styles.barStreakCount} testID="daily-goal-streak">
+              {view.streak}
+            </Text>
+          </View>
+        </>
       )}
-      <View style={[styles.barStreak, done ? styles.barStreakDone : null]}>
-        <Text style={[styles.fireSmall, view.streak === 0 ? styles.fireIdle : null]}>{FIRE}</Text>
-        <Text style={styles.barStreakCount} testID="daily-goal-streak">
-          {done ? t('streak.dayCount', { count: view.streak }) : view.streak}
-        </Text>
-      </View>
     </View>
   );
 }
@@ -194,9 +203,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     ...typography.label,
     color: c.textSecondary,
   },
-  barLabelDone: {
-    color: c.gold,
-  },
   track: {
     flex: 1,
     height: scaled(8),
@@ -211,8 +217,9 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: c.primary,
   },
-  barSpacer: {
+  barDoneRow: {
     flex: 1,
+    alignItems: 'center',
   },
   barStreak: {
     flexDirection: 'row',
