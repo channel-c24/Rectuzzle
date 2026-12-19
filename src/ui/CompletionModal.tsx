@@ -1,4 +1,5 @@
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { StarRating as StarRatingValue } from '../state/starRating';
 import { useTranslation } from '../i18n';
@@ -47,9 +48,7 @@ export function CompletionModal({
           <Text style={styles.message}>{content.message}</Text>
         </View>
         {note === undefined ? null : (
-          <View style={styles.note} accessibilityLiveRegion="polite" testID="completion-note">
-            <Text style={styles.noteText}>{`🔥 ${note}`}</Text>
-          </View>
+          <CompletionNote note={note} reduceMotion={reduceMotion} />
         )}
         <View style={styles.actions}>
           {content.showNextLevel ? (
@@ -71,6 +70,33 @@ export function CompletionModal({
         </View>
       </BottomSheet>
     </Modal>
+  );
+}
+
+/** The daily goal line pops in after the stars have landed. */
+function CompletionNote({ note, reduceMotion }: { readonly note: string; readonly reduceMotion: boolean }) {
+  const styles = useThemedStyles(createStyles);
+  const scale = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduceMotion) {
+      scale.setValue(1);
+      return;
+    }
+    const animation = Animated.sequence([
+      Animated.delay(550),
+      Animated.spring(scale, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [reduceMotion, scale]);
+  return (
+    <Animated.View
+      style={[styles.note, { opacity: scale, transform: [{ scale }] }]}
+      accessibilityLiveRegion="polite"
+      testID="completion-note"
+    >
+      <Text style={styles.noteText}>{`🔥 ${note}`}</Text>
+    </Animated.View>
   );
 }
 

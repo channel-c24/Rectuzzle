@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation } from '../../i18n';
 import type { DailyStreakView } from '../../state/dailyStreak';
@@ -6,43 +7,102 @@ import { fontFamilies } from '../fonts';
 import { radii, spacing, typography, type ThemeColors } from '../theme';
 import { useThemedStyles } from '../ThemeProvider';
 import { scaled } from '../tabletScale';
+import { useReducedMotion } from '../useReducedMotion';
 import { AdBadge } from './AdBadge';
 import { Button } from './Button';
 import { Surface } from './Surface';
 
 const FIRE = '🔥';
 
+// The streak and stars the menu pill showed last, so it can celebrate what
+// changed since then (a finished goal or a rescued streak) when it comes back.
+let lastChipShown: { streak: number; stars: number } | null = null;
+
 /** Small "🔥 5 · 6/10 ★" pill for the mode menu. */
 export function StreakChip({ view }: { readonly view: DailyStreakView }) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const done = view.goalMetToday;
+  const stars = Math.min(view.todayStars, view.goal);
+  const pop = useRef(new Animated.Value(1)).current;
+  const flame = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const before = lastChipShown;
+    lastChipShown = { streak: view.streak, stars };
+    if (reduceMotion || before === null) {
+      return;
+    }
+    const streakGrew = view.streak > before.streak;
+    if (!streakGrew && stars === before.stars) {
+      return;
+    }
+    // New stars give the pill a small bounce; a grown streak also makes the
+    // flame flare up.
+    pop.setValue(0.85);
+    const animations = [
+      Animated.spring(pop, { toValue: 1, friction: 4, tension: 140, useNativeDriver: true }),
+    ];
+    if (streakGrew) {
+      flame.setValue(1);
+      animations.push(
+        Animated.sequence([
+          Animated.timing(flame, { toValue: 1.6, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.spring(flame, { toValue: 1, friction: 3, tension: 120, useNativeDriver: true }),
+        ]),
+      );
+    }
+    const animation = Animated.parallel(animations);
+    // Starts once the menu has faded in.
+    const timer = setTimeout(() => animation.start(), 250);
+    return () => {
+      clearTimeout(timer);
+      animation.stop();
+    };
+  }, [view.streak, stars, reduceMotion, pop, flame]);
+
   return (
-    <View
+    <Animated.View
       accessible
       accessibilityRole="text"
       accessibilityLabel={t('streak.chip.a11y', {
         count: view.streak,
-        stars: Math.min(view.todayStars, view.goal),
+        stars,
         goal: view.goal,
       })}
-      style={[styles.chip, done ? styles.chipDone : null]}
+      style={[styles.chip, done ? styles.chipDone : null, { transform: [{ scale: pop }] }]}
       testID="streak-chip"
     >
-      <Text style={[styles.fire, view.streak === 0 ? styles.fireIdle : null]}>{FIRE}</Text>
+      <Animated.Text
+        style={[
+          styles.fire,
+          view.streak === 0 ? styles.fireIdle : null,
+          { transform: [{ scale: flame }] },
+        ]}
+      >
+        {FIRE}
+      </Animated.Text>
       <Text style={styles.chipCount} testID="streak-chip-count">
         {view.streak}
       </Text>
       <View style={styles.chipDivider} />
       <Text style={styles.chipToday} testID="streak-chip-today">
-        {`${Math.min(view.todayStars, view.goal)}/${view.goal}`}
+        {`${stars}/${view.goal}`}
       </Text>
       <Text style={styles.star}>★</Text>
-    </View>
+    </Animated.View>
   );
 }
 
-/** "Today 6/10 ★" progress line above the Classic board. */
+const FILL_MS = 450;
+const ROW_FADE_MS = 220;
+
+/**
+ * "Today 6/10 ★" progress line above the Classic board. New stars fill the
+ * line smoothly. When they finish the goal, the line fills up, the row fades
+ * out and a "🔥 Day N" pill pops in its place.
+ */
 export function DailyGoalBar({
   view,
   width,
@@ -52,8 +112,77 @@ export function DailyGoalBar({
 }) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const stars = Math.min(view.todayStars, view.goal);
   const done = view.goalMetToday;
+  const ratio = stars / view.goal;
+
+  // Which face is on screen. It switches to the streak pill only after the
+  // fill and fade have played.
+  const [showDone, setShowDone] = useState(done);
+  const fill = useRef(new Animated.Value(ratio)).current;
+  const rowOpacity = useRef(new Animated.Value(1)).current;
+  const pillScale = useRef(new Animated.Value(done ? 1 : 0)).current;
+  const flame = useRef(new Animated.Value(1)).current;
+  const starPop = useRef(new Animated.Value(1)).current;
+  const lastStarsRef = useRef(stars);
+
+  useEffect(() => {
+    const grew = stars > lastStarsRef.current;
+    lastStarsRef.current = stars;
+
+    if (reduceMotion) {
+      fill.setValue(ratio);
+      rowOpacity.setValue(1);
+      pillScale.setValue(1);
+      setShowDone(done);
+      return;
+    }
+
+    if (done && !showDone) {
+      // Goal finished on this screen: fill up, fade the row, pop the pill.
+      const animation = Animated.sequence([
+        Animated.timing(fill, { toValue: 1, duration: FILL_MS, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+        Animated.delay(250),
+        Animated.timing(rowOpacity, { toValue: 0, duration: ROW_FADE_MS, useNativeDriver: false }),
+      ]);
+      animation.start(({ finished }) => {
+        if (finished) {
+          pillScale.setValue(0);
+          setShowDone(true);
+        }
+      });
+      return () => animation.stop();
+    }
+
+    if (!done && grew) {
+      starPop.setValue(1.35);
+      const animation = Animated.parallel([
+        Animated.timing(fill, { toValue: ratio, duration: FILL_MS, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+        Animated.spring(starPop, { toValue: 1, friction: 4, tension: 140, useNativeDriver: false }),
+      ]);
+      animation.start();
+      return () => animation.stop();
+    }
+    fill.setValue(ratio);
+    return undefined;
+  }, [stars, ratio, done, showDone, reduceMotion, fill, rowOpacity, pillScale, starPop]);
+
+  // The pill springs in, then the flame flares once.
+  useEffect(() => {
+    if (!showDone || reduceMotion) {
+      return;
+    }
+    flame.setValue(1);
+    const animation = Animated.sequence([
+      Animated.spring(pillScale, { toValue: 1, friction: 4, tension: 120, useNativeDriver: false }),
+      Animated.timing(flame, { toValue: 1.5, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+      Animated.spring(flame, { toValue: 1, friction: 3, tension: 120, useNativeDriver: false }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [showDone, reduceMotion, pillScale, flame]);
+
   return (
     <View
       accessible
@@ -68,26 +197,46 @@ export function DailyGoalBar({
       style={[styles.bar, { width }]}
       testID="daily-goal-bar"
     >
-      {done ? (
+      {showDone ? (
         // The goal is met: only the streak day stays, centered in the row.
         <View style={styles.barDoneRow}>
-          <View style={[styles.barStreak, styles.barStreakDone]}>
-            <Text style={styles.fireSmall}>{FIRE}</Text>
+          <Animated.View
+            style={[
+              styles.barStreak,
+              styles.barStreakDone,
+              { opacity: pillScale, transform: [{ scale: pillScale }] },
+            ]}
+            testID="daily-goal-done-pill"
+          >
+            <Animated.Text style={[styles.fireSmall, { transform: [{ scale: flame }] }]}>
+              {FIRE}
+            </Animated.Text>
             <Text style={styles.barStreakCount} testID="daily-goal-streak">
               {t('streak.dayCount', { count: view.streak })}
             </Text>
-          </View>
+          </Animated.View>
         </View>
       ) : (
-        <>
+        <Animated.View style={[styles.barRow, { opacity: rowOpacity }]}>
           <View style={styles.barLabelRow}>
             <Text style={styles.barLabel} testID="daily-goal-label">
               {t('streak.today', { stars, goal: view.goal })}
             </Text>
-            <Text style={styles.star}>★</Text>
+            <Animated.Text style={[styles.star, { transform: [{ scale: starPop }] }]}>★</Animated.Text>
           </View>
           <View style={styles.track} testID="daily-goal-track">
-            <View style={[styles.fill, { width: `${(stars / view.goal) * 100}%` }]} />
+            <Animated.View
+              style={[
+                styles.fill,
+                {
+                  width: fill.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0%', '100%'],
+                    extrapolate: 'clamp',
+                  }),
+                },
+              ]}
+            />
           </View>
           <View style={styles.barStreak}>
             <Text style={[styles.fireSmall, view.streak === 0 ? styles.fireIdle : null]}>{FIRE}</Text>
@@ -95,7 +244,7 @@ export function DailyGoalBar({
               {view.streak}
             </Text>
           </View>
-        </>
+        </Animated.View>
       )}
     </View>
   );
@@ -193,6 +342,12 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.xs,
+  },
+  barRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   barLabelRow: {
     flexDirection: 'row',
