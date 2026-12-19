@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { PuzzleCatalog } from '../domain/types';
 import { useTranslation } from '../i18n';
 import type { ProgressState } from '../state/progress';
+import type { DailyStreakView } from '../state/dailyStreak';
 import { buildGameStatistics, formatSolveTime } from '../state/statistics';
 import { enqueueClassicBestTimesLoad, type ClassicBestTimes } from '../storage/classicBestTimes';
 import type { KeyValueStorage } from '../storage/keyValue';
@@ -18,6 +19,8 @@ interface StatsScreenProps {
   readonly puzzles: PuzzleCatalog;
   readonly progress: Pick<ProgressState, 'completedIndices' | 'bestStarsByPuzzleId'>;
   readonly storage: KeyValueStorage;
+  /** Today's streak numbers; `null` while loading or when not available. */
+  readonly dailyStreak?: DailyStreakView | null;
   readonly onBack: () => void;
 }
 
@@ -62,7 +65,13 @@ function StatTile({ value, total, label, accessibilityLabel, gold = false, testI
   );
 }
 
-export function StatsScreen({ puzzles, progress, storage, onBack }: StatsScreenProps) {
+export function StatsScreen({
+  puzzles,
+  progress,
+  storage,
+  dailyStreak = null,
+  onBack,
+}: StatsScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
   const [bestTimes, setBestTimes] = useState<ClassicBestTimes>({});
@@ -139,6 +148,32 @@ export function StatsScreen({ puzzles, progress, storage, onBack }: StatsScreenP
               testID="stats-three-stars"
             />
           </View>
+        </Section>
+
+        <Section title={t('stats.streak')}>
+          <View style={styles.tileRow}>
+            <StatTile
+              value={`🔥 ${dailyStreak?.streak ?? 0}`}
+              label={t('stats.streak.current')}
+              accessibilityLabel={t('stats.streak.a11y', {
+                label: t('stats.streak.current'),
+                count: dailyStreak?.streak ?? 0,
+              })}
+              testID="stats-streak-current"
+            />
+            <StatTile
+              value={String(dailyStreak?.longestStreak ?? 0)}
+              label={t('stats.streak.longest')}
+              accessibilityLabel={t('stats.streak.a11y', {
+                label: t('stats.streak.longest'),
+                count: dailyStreak?.longestStreak ?? 0,
+              })}
+              testID="stats-streak-longest"
+            />
+          </View>
+          <Text style={styles.note} testID="stats-streak-note">
+            {t('stats.streak.note')}
+          </Text>
         </Section>
 
         <Section title={t('mode.endless.title')}>

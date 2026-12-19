@@ -4,13 +4,15 @@ import {
 import type { KeyValueStorage } from '../storage/keyValue';
 import { enqueuePersonalBestClear } from '../storage/personalBestQueue';
 import { enqueueClassicBestTimesClear } from '../storage/classicBestTimes';
+import { dailyStreakFor } from './useDailyStreak';
 
 export type ResetGameProgressStep =
   | 'tutorial'
   | 'personal-best'
   | 'classic-progress'
   | 'classic-backup'
-  | 'classic-best-times';
+  | 'classic-best-times'
+  | 'daily-streak';
 
 export class ResetGameProgressError extends Error {
   constructor(
@@ -57,4 +59,5 @@ export async function resetGameProgress({
     enqueueClassicProgressBackupClear(storage).promise,
   );
   await runStep('classic-best-times', () => enqueueClassicBestTimesClear(storage));
+  await runStep('daily-streak', () => dailyStreakFor(storage).clear());
 }

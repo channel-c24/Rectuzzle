@@ -24,6 +24,8 @@ import { starsForRemovals, type StarRating } from '../state/starRating';
 import { Board } from './Board';
 import { AdBadge } from './components/AdBadge';
 import { Button } from './components/Button';
+import { DailyGoalBar } from './components/DailyStreak';
+import type { DailyStreakView } from '../state/dailyStreak';
 import { GameStatusRow } from './components/GameStatusRow';
 import { IconButton } from './components/IconButton';
 import { GridIcon, RestartIcon } from './components/Icons';
@@ -78,6 +80,8 @@ interface GameScreenProps {
    */
   readonly reviewPrompter?: ReviewPrompter | null;
   readonly requestReview?: () => Promise<void>;
+  /** Today's daily star goal for the bar above the board. `null` hides it. */
+  readonly dailyStreak?: DailyStreakView | null;
 }
 
 /** The rating window waits this long after the completion card appears. */
@@ -92,6 +96,8 @@ const SCREEN_HORIZONTAL_PADDING = scaled(32);
 const CHROME_HEIGHT = scaled(260);
 // Extra vertical room taken by the Skip Level button and its status line.
 const SKIP_CHROME_HEIGHT = scaled(72);
+// Extra vertical room taken by the daily goal bar.
+const DAILY_GOAL_CHROME_HEIGHT = scaled(30);
 const MIN_BOARD_SIZE = 160;
 const MAX_BOARD_SIZE = scaled(460);
 
@@ -116,6 +122,7 @@ export function GameScreen({
   hintWallet = null,
   reviewPrompter = null,
   requestReview = requestStoreReview,
+  dailyStreak = null,
 }: GameScreenProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
@@ -197,7 +204,30 @@ export function GameScreen({
   }, [state.won, stopwatch]);
 
   const { width, height } = useWindowDimensions();
-  const chromeHeight = CHROME_HEIGHT + (showSkip || showHint ? SKIP_CHROME_HEIGHT : 0);
+  // The level that completes today's goal says so on its completion card.
+  const [dailyGoalStreak, setDailyGoalStreak] = useState<number | null>(null);
+  const showDailyGoal = !isEndless && dailyStreak !== null;
+  const chromeHeight =
+    CHROME_HEIGHT +
+    (showSkip || showHint ? SKIP_CHROME_HEIGHT : 0) +
+    (showDailyGoal ? DAILY_GOAL_CHROME_HEIGHT : 0);
+
+  const goalMetRef = useRef<boolean | null>(dailyStreak?.goalMetToday ?? null);
+  useEffect(() => {
+    if (dailyStreak === null) {
+      return;
+    }
+    const before = goalMetRef.current;
+    goalMetRef.current = dailyStreak.goalMetToday;
+    if (before === false && dailyStreak.goalMetToday) {
+      setDailyGoalStreak(dailyStreak.streak);
+    }
+  }, [dailyStreak]);
+  useEffect(() => {
+    if (!state.won && !skipped) {
+      setDailyGoalStreak(null);
+    }
+  }, [state.won, skipped]);
   const boardSize = Math.max(
     MIN_BOARD_SIZE,
     Math.min(width - SCREEN_HORIZONTAL_PADDING, height - chromeHeight, MAX_BOARD_SIZE),
@@ -519,6 +549,10 @@ export function GameScreen({
         />
       </View>
 
+      {showDailyGoal && dailyStreak !== null ? (
+        <DailyGoalBar view={dailyStreak} width={boardSize - spacing.md * 2} />
+      ) : null}
+
       <GameStatusRow
         placedCount={state.placed.length}
         width="100%"
@@ -624,6 +658,9 @@ export function GameScreen({
         stars={isEndless ? null : skipped ? SKIPPED_LEVEL_STARS : stars}
         onNextLevel={onNextLevel}
         onLevels={onExit}
+        note={
+          dailyGoalStreak === null ? undefined : t('streak.completion', { count: dailyGoalStreak })
+        }
       />
     </View>
   );

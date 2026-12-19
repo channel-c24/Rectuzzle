@@ -4,6 +4,8 @@ import { PUZZLES } from '../data';
 import { useTranslation } from '../i18n';
 import { BrandLogo } from './BrandLogo';
 import { Badge } from './components/Badge';
+import { StreakChip, StreakRescueCard, type RescueStatus } from './components/DailyStreak';
+import type { DailyStreakView } from '../state/dailyStreak';
 import { SettingsIcon, StatsIcon } from './components/Icons';
 import { Surface } from './components/Surface';
 import { StaggerGroup } from './StaggerGroup';
@@ -16,6 +18,11 @@ interface ModeSelectScreenProps {
   readonly onSelectEndless: () => void;
   readonly onOpenSettings?: () => void;
   readonly onOpenStats?: () => void;
+  /** Today's streak, or null while it loads (nothing is shown then). */
+  readonly dailyStreak?: DailyStreakView | null;
+  /** Shown with the rescue card when a missed day can be rescued. */
+  readonly onRescueStreak?: () => void;
+  readonly rescueStatus?: RescueStatus;
 }
 
 export const MODE_CARD_STAGGER_MS = 40;
@@ -111,6 +118,9 @@ export function ModeSelectScreen({
   onSelectEndless,
   onOpenSettings,
   onOpenStats,
+  dailyStreak = null,
+  onRescueStreak,
+  rescueStatus = 'idle',
 }: ModeSelectScreenProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
@@ -142,6 +152,11 @@ export function ModeSelectScreen({
               </View>
             </Pressable>
           )}
+          {dailyStreak === null ? null : (
+            <View style={styles.streakSlot}>
+              <StreakChip view={dailyStreak} />
+            </View>
+          )}
           <Pressable
             accessibilityHint={t('mode.settings.a11yHint')}
             accessibilityLabel={t('mode.settings.a11yLabel')}
@@ -162,6 +177,13 @@ export function ModeSelectScreen({
       )}
 
       <View style={styles.content}>
+        {/* The streak warning sits above the logo. */}
+        {dailyStreak !== null && dailyStreak.canRescue && onRescueStreak !== undefined ? (
+          <View style={styles.options}>
+            <StreakRescueCard view={dailyStreak} status={rescueStatus} onRescue={onRescueStreak} />
+          </View>
+        ) : null}
+
         <View style={styles.header}>
           <BrandLogo name={t('app.name')} />
         </View>
@@ -239,6 +261,11 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     // Statistics sits top-left, Settings top-right.
     justifyContent: 'space-between',
+  },
+  // Centers the streak pill between the Statistics and Settings buttons.
+  streakSlot: {
+    flex: 1,
+    alignItems: 'center',
   },
   content: {
     flex: 1,

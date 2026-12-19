@@ -1,4 +1,5 @@
 import { CLASSIC_BEST_TIMES_KEY } from '../../src/storage/classicBestTimes';
+import { DAILY_STREAK_KEY } from '../../src/storage/dailyStreak';
 import {
   CLASSIC_PROGRESS_BACKUP_KEY,
   CLASSIC_PROGRESS_KEY,
@@ -73,6 +74,7 @@ describe('resetGameProgress', () => {
       'classic-progress',
       `remove:${CLASSIC_PROGRESS_BACKUP_KEY}`,
       `remove:${CLASSIC_BEST_TIMES_KEY}`,
+      `remove:${DAILY_STREAK_KEY}`,
     ]);
   });
 
