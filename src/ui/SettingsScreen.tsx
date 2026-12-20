@@ -13,6 +13,8 @@ import { APP_VERSION } from '../appInfo';
 import { useTranslation } from '../i18n';
 import { useSettings } from '../settings/SettingsProvider';
 import type { ClassicProgressLoadStatus } from '../state/useClassicProgress';
+import type { NotificationCenter } from '../notifications/notificationCenter';
+import { useNotificationCenter } from '../notifications/useStreakNotifications';
 import { Button } from './components/Button';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { LanguageSelector } from './components/LanguageSelector';
@@ -28,6 +30,8 @@ interface SettingsScreenProps {
   readonly onBack: () => void;
   readonly classicLoadStatus: ClassicProgressLoadStatus;
   readonly onResetProgress: () => Promise<void>;
+  /** Streak reminders; the row is hidden without it (and on the web). */
+  readonly notificationCenter?: NotificationCenter | null;
 }
 
 interface SettingsSectionProps {
@@ -49,10 +53,50 @@ function SettingsSection({ title, children }: SettingsSectionProps) {
   );
 }
 
+interface NotificationsRowProps {
+  readonly center: NotificationCenter;
+  readonly disabled: boolean;
+}
+
+function NotificationsRow({ center, disabled }: NotificationsRowProps) {
+  const colors = useThemeColors();
+  const { name: themeName } = useTheme();
+  const { t } = useTranslation();
+  const state = useNotificationCenter(center);
+  const blocked = state.loaded && state.prefs.enabled && state.permission === 'denied';
+  const on = state.prefs.enabled && state.permission === 'granted';
+
+  return (
+    <SettingRow
+      label={t('settings.notifications.label')}
+      description={t(blocked ? 'settings.notifications.blocked' : 'settings.notifications.description')}
+      testID="settings-notifications-row"
+      onPress={blocked ? () => void center.openSystemSettings() : undefined}
+      control={
+        <Switch
+          accessibilityLabel={t('settings.notifications.label')}
+          disabled={disabled || !state.loaded}
+          hitSlop={8}
+          onValueChange={(value) => void center.setEnabled(value)}
+          testID="settings-notifications-switch"
+          trackColor={{
+            false: colors.borderStrong,
+            true: colors.primary,
+          }}
+          thumbColor={themeName === 'light' ? colors.surface : colors.text}
+          ios_backgroundColor={colors.borderStrong}
+          value={on}
+        />
+      }
+    />
+  );
+}
+
 export function SettingsScreen({
   onBack,
   classicLoadStatus,
   onResetProgress,
+  notificationCenter = null,
 }: SettingsScreenProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useThemeColors();
@@ -205,6 +249,9 @@ export function SettingsScreen({
               />
             }
           />
+          {notificationCenter !== null && notificationCenter.get().supported ? (
+            <NotificationsRow center={notificationCenter} disabled={isResetting} />
+          ) : null}
           <SettingRow
             label={t('settings.reducedMotion.label')}
             description={t('settings.reducedMotion.description')}

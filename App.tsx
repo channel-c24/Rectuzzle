@@ -20,6 +20,14 @@ import { newStarsForSolve } from './src/state/dailyStreak';
 import { dailyStreakFor, useDailyStreak } from './src/state/useDailyStreak';
 import type { RescueStatus } from './src/ui/components/DailyStreak';
 import { reviewPrompterFor } from './src/review/reviewPrompt';
+import { shouldOfferNotifications } from './src/notifications/notificationCenter';
+import { nextUnsolvedLevel } from './src/notifications/notificationPlan';
+import {
+  notificationCenterFor,
+  useNotificationCenter,
+  useStreakNotificationSync,
+} from './src/notifications/useStreakNotifications';
+import { NotificationPrompt } from './src/ui/components/NotificationPrompt';
 import {
   resolveClassicEntry,
   resolveEndlessEntry,
@@ -267,6 +275,23 @@ export function AppNavigator({
     );
   }, [dailyStreak]);
 
+  // Streak reminders. The "Shall I remind you?" card appears once, on the
+  // menus, the first time the daily goal is reached.
+  const notificationCenter = notificationCenterFor(storage);
+  const notificationState = useNotificationCenter(notificationCenter);
+  const nextLevel = nextUnsolvedLevel(progress.completedIndices, PUZZLES.length);
+  useStreakNotificationSync(notificationCenter, dailyStreak, nextLevel, t);
+  const offerNotifications =
+    (screen === 'modes' || screen === 'levels') &&
+    dailyStreakView !== null &&
+    shouldOfferNotifications(notificationState, dailyStreakView.goalMetToday);
+  const handleNotificationPrompt = useCallback(
+    (yes: boolean) => {
+      void notificationCenter.answerPrompt(yes);
+    },
+    [notificationCenter],
+  );
+
   const handleSolveTime = useCallback(
     (puzzleId: string, solveMs: number) => {
       // A statistic only: a failed write never affects play or progress.
@@ -318,6 +343,7 @@ export function AppNavigator({
             onBack={handleBackToModes}
             classicLoadStatus={classicLoadStatus}
             onResetProgress={onResetProgress}
+            notificationCenter={notificationCenter}
           />
         </ScreenIntro>
       );
@@ -389,7 +415,16 @@ export function AppNavigator({
       break;
   }
 
-  return <>{content}</>;
+  return (
+    <>
+      {content}
+      <NotificationPrompt
+        visible={offerNotifications}
+        streak={dailyStreakView?.streak ?? 1}
+        onAnswer={handleNotificationPrompt}
+      />
+    </>
+  );
 }
 
 interface AppRootProps {
