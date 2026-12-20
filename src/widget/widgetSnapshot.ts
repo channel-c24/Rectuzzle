@@ -30,6 +30,10 @@ export interface WidgetDay {
   readonly todayStars: number;
   readonly goal: number;
   readonly goalMet: boolean;
+  /** Most stars ever collected in one day. */
+  readonly bestDayStars: number;
+  /** Today beat an earlier day's record. */
+  readonly newRecord: boolean;
 }
 
 export interface WidgetLevel {
@@ -53,6 +57,9 @@ export interface WidgetLabels {
   readonly level: string;
   /** Contains `{count}`. */
   readonly days: string;
+  /** "Rekor {count} ★". */
+  readonly record: string;
+  readonly newRecord: string;
 }
 
 export interface WidgetSnapshot {
@@ -76,6 +83,8 @@ function widgetDay(state: DailyStreakState, day: DayKey): WidgetDay {
     todayStars: view.todayStars,
     goal: view.goal,
     goalMet: view.goalMetToday,
+    bestDayStars: view.bestDayStars,
+    newRecord: view.newRecordToday,
   };
 }
 
@@ -124,7 +133,14 @@ export function buildWidgetSnapshot(input: WidgetSnapshotInput): WidgetSnapshot 
     theme: input.theme ?? 'system',
     riskHour: WIDGET_RISK_HOUR,
     days: [widgetDay(input.streak, today), widgetDay(input.streak, addDays(today, 1))],
-    idleDay: { streak: 0, todayStars: 0, goal: DAILY_STAR_GOAL, goalMet: false },
+    idleDay: {
+      streak: 0,
+      todayStars: 0,
+      goal: DAILY_STAR_GOAL,
+      goalMet: false,
+      bestDayStars: input.streak.bestDayStars,
+      newRecord: false,
+    },
     nextLevel:
       nextIndex === null || nextPuzzle === undefined ? null : widgetLevel(nextPuzzle, nextIndex),
     labels: input.labels,

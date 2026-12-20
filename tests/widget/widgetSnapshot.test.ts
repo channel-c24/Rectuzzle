@@ -17,6 +17,8 @@ const labels: WidgetLabels = {
   allDone: 'Tüm bölümler bitti',
   level: 'Bölüm {number}',
   days: '{count} gün',
+  record: 'Rekor {count} ★',
+  newRecord: 'Yeni rekor!',
 };
 
 const NOW = new Date(2026, 11, 20, 14, 30);
@@ -47,21 +49,41 @@ describe('buildWidgetSnapshot', () => {
       streak({ dayKey: '2026-12-20', todayStars: 6, currentStreak: 5, longestStreak: 5, lastGoalDay: '2026-12-19' }),
     );
     expect(snapshot.days).toEqual([
-      { day: '2026-12-20', streak: 5, todayStars: 6, goal: 15, goalMet: false },
+      { day: '2026-12-20', streak: 5, todayStars: 6, goal: 15, goalMet: false, bestDayStars: 0, newRecord: false },
       // Tomorrow, if today's goal is missed, the streak is gone.
-      { day: '2026-12-21', streak: 0, todayStars: 0, goal: 10, goalMet: false },
+      { day: '2026-12-21', streak: 0, todayStars: 0, goal: 10, goalMet: false, bestDayStars: 0, newRecord: false },
     ]);
-    expect(snapshot.idleDay).toEqual({ streak: 0, todayStars: 0, goal: 10, goalMet: false });
+    expect(snapshot.idleDay).toEqual({
+      streak: 0,
+      todayStars: 0,
+      goal: 10,
+      goalMet: false,
+      bestDayStars: 0,
+      newRecord: false,
+    });
     expect(snapshot.riskHour).toBe(WIDGET_RISK_HOUR);
     expect(snapshot.theme).toBe('dark');
   });
 
   it('keeps the streak for tomorrow once today is done', () => {
     const snapshot = build(
-      streak({ dayKey: '2026-12-20', todayStars: 16, currentStreak: 6, longestStreak: 6, lastGoalDay: '2026-12-20' }),
+      streak({
+        dayKey: '2026-12-20',
+        todayStars: 25,
+        currentStreak: 6,
+        longestStreak: 6,
+        lastGoalDay: '2026-12-20',
+        bestDayStars: 25,
+        bestDayKey: '2026-12-20',
+        previousBestDayStars: 18,
+      }),
     );
-    expect(snapshot.days[0]).toEqual({ day: '2026-12-20', streak: 6, todayStars: 16, goal: 15, goalMet: true });
-    expect(snapshot.days[1]).toEqual({ day: '2026-12-21', streak: 6, todayStars: 0, goal: 15, goalMet: false });
+    expect(snapshot.days[0]).toEqual({
+      day: '2026-12-20', streak: 6, todayStars: 25, goal: 15, goalMet: true, bestDayStars: 25, newRecord: true,
+    });
+    expect(snapshot.days[1]).toEqual({
+      day: '2026-12-21', streak: 6, todayStars: 0, goal: 15, goalMet: false, bestDayStars: 25, newRecord: false,
+    });
   });
 
   it('describes the next Classic level for the preview', () => {

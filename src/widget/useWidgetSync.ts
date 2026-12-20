@@ -48,6 +48,8 @@ export function useWidgetSync({
       allDone: t('widget.allDone'),
       level: t('game.levelTitle', { number: '{number}' }),
       days: t('streak.days', { count: '{count}' }),
+      record: t('widget.record', { count: '{count}' }),
+      newRecord: t('widget.newRecord'),
     }),
     [t],
   );

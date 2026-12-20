@@ -24,7 +24,7 @@ export function StreakChip({ view }: { readonly view: DailyStreakView }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const done = view.goalMetToday;
-  const stars = Math.min(view.todayStars, view.goal);
+  const stars = done ? view.todayStars : Math.min(view.todayStars, view.goal);
   const pop = useRef(new Animated.Value(1)).current;
   const flame = useRef(new Animated.Value(1)).current;
 
@@ -88,7 +88,8 @@ export function StreakChip({ view }: { readonly view: DailyStreakView }) {
       </Text>
       <View style={styles.chipDivider} />
       <Text style={styles.chipToday} testID="streak-chip-today">
-        {`${stars}/${view.goal}`}
+        {/* After the goal, only today's count: no "25/20" that reads like a cap. */}
+        {done ? String(view.todayStars) : `${stars}/${view.goal}`}
       </Text>
       <Text style={styles.star}>★</Text>
     </Animated.View>

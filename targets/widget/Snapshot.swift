@@ -12,6 +12,10 @@ struct WidgetDay: Codable {
     let todayStars: Int
     let goal: Int
     let goalMet: Bool
+    /// Most stars ever collected in one day (missing in snapshots from before 1.1).
+    let bestDayStars: Int?
+    /// Today beat an earlier day's record.
+    let newRecord: Bool?
 
     var fraction: Double {
         guard goal > 0 else { return 0 }
@@ -19,6 +23,9 @@ struct WidgetDay: Codable {
     }
 
     var shownStars: Int { goalMet ? max(goal, todayStars) : min(todayStars, goal) }
+
+    /// "6/20 ★" before the goal; only "25 ★" after it, so the goal never reads like a cap.
+    var starsText: String { goalMet ? "\(shownStars) ★" : "\(shownStars)/\(goal) ★" }
 }
 
 struct WidgetLevel: Codable {
@@ -40,6 +47,9 @@ struct WidgetLabels: Codable {
     let level: String
     /// Contains "{count}".
     let days: String
+    /// Contains "{count}". Missing in snapshots from before 1.1.
+    let record: String?
+    let newRecord: String?
 
     func levelTitle(_ number: Int) -> String {
         level.replacingOccurrences(of: "{number}", with: String(number))
@@ -48,6 +58,12 @@ struct WidgetLabels: Codable {
     func dayCount(_ count: Int) -> String {
         days.replacingOccurrences(of: "{count}", with: String(count))
     }
+
+    func recordLine(_ count: Int) -> String {
+        (record ?? WidgetLabels.device.record ?? "{count} ★").replacingOccurrences(of: "{count}", with: String(count))
+    }
+
+    var newRecordLine: String { newRecord ?? WidgetLabels.device.newRecord ?? "★" }
 }
 
 struct WidgetSnapshot: Codable {
@@ -98,11 +114,13 @@ extension WidgetLabels {
             ? WidgetLabels(
                 today: "Bugün", goalDone: "Hedef tamam", atRisk: "Seri tehlikede!",
                 startStreak: "Seriye başla", upNext: "Sıradaki", allDone: "Tüm bölümler bitti",
-                level: "Bölüm {number}", days: "{count} gün")
+                level: "Bölüm {number}", days: "{count} gün",
+                record: "Rekor {count} ★", newRecord: "Yeni rekor!")
             : WidgetLabels(
                 today: "Today", goalDone: "Goal done", atRisk: "Streak at risk!",
                 startStreak: "Start a streak", upNext: "Up next", allDone: "All levels solved",
-                level: "Level {number}", days: "{count} days")
+                level: "Level {number}", days: "{count} days",
+                record: "Record {count} ★", newRecord: "New record!")
     }
 }
 
@@ -113,8 +131,10 @@ extension WidgetSnapshot {
             version: 1,
             theme: "system",
             riskHour: 18,
-            days: [WidgetDay(day: dayKey(for: date), streak: 12, todayStars: 6, goal: 20, goalMet: false)],
-            idleDay: WidgetDay(day: nil, streak: 12, todayStars: 6, goal: 20, goalMet: false),
+            days: [WidgetDay(day: dayKey(for: date), streak: 12, todayStars: 6, goal: 20, goalMet: false,
+                             bestDayStars: 34, newRecord: false)],
+            idleDay: WidgetDay(day: nil, streak: 12, todayStars: 6, goal: 20, goalMet: false,
+                               bestDayStars: 34, newRecord: false),
             nextLevel: WidgetLevel(
                 number: 128, width: 7, height: 7,
                 clues: [[0, 0, 4], [0, 4, 6], [1, 2, 3], [2, 6, 7], [3, 1, 8], [4, 4, 4],
@@ -126,7 +146,8 @@ extension WidgetSnapshot {
     static func empty() -> WidgetSnapshot {
         WidgetSnapshot(
             version: 1, theme: "system", riskHour: 18, days: [],
-            idleDay: WidgetDay(day: nil, streak: 0, todayStars: 0, goal: 10, goalMet: false),
+            idleDay: WidgetDay(day: nil, streak: 0, todayStars: 0, goal: 10, goalMet: false,
+                               bestDayStars: 0, newRecord: false),
             nextLevel: nil, labels: .device)
     }
 }

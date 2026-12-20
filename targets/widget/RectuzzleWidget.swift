@@ -193,7 +193,7 @@ struct StarProgress: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 2)
-                Text("\(day.shownStars)/\(day.goal) ★")
+                Text(day.starsText)
                     .font(WidgetFont.numeral(15))
                     .foregroundStyle(day.goalMet ? palette.success : palette.text)
                     .lineLimit(1)
@@ -209,6 +209,14 @@ struct StarProgress: View {
                 }
             }
             .frame(height: 8)
+            if day.goalMet, let best = day.bestDayStars, best > 0 {
+                // After the goal: a reason to keep going.
+                Text(day.newRecord == true ? labels.newRecordLine : labels.recordLine(best))
+                    .font(WidgetFont.body(11))
+                    .foregroundStyle(day.newRecord == true ? palette.gold : palette.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
         }
     }
 }
@@ -327,7 +335,7 @@ struct LockInlineView: View {
 
     var body: some View {
         let day = entry.day
-        let stars = day.goalMet ? "✓" : "\(day.shownStars)/\(day.goal) ★"
+        let stars = day.goalMet ? "✓ \(day.starsText)" : day.starsText
         if entry.atRisk {
             Label("\(day.streak) · \(stars) · \(entry.snapshot.labels.atRisk)", systemImage: "exclamationmark.triangle.fill")
         } else {
@@ -350,8 +358,8 @@ struct LockRectangularView: View {
                     .widgetAccentable()
             }
             Text(entry.atRisk ? labels.atRisk
-                 : day.goalMet ? labels.goalDone
-                 : "\(labels.today) \(day.shownStars)/\(day.goal) ★")
+                 : day.goalMet ? "\(labels.goalDone) · \(day.starsText)"
+                 : "\(labels.today) \(day.starsText)")
                 .font(.subheadline)
                 .lineLimit(1)
             ProgressView(value: day.fraction)
