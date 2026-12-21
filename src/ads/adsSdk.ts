@@ -10,7 +10,6 @@ import mobileAds, {
 } from 'react-native-google-mobile-ads';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 
-import { UNLOCK_ALL_LEVELS } from '../devFlags';
 import {
   PRODUCTION_INTERSTITIAL_AD_UNIT_IDS,
   PRODUCTION_REWARDED_AD_UNIT_IDS,
@@ -25,7 +24,6 @@ export const ADS_SUPPORTED = true;
 const BUILD_FLAGS: AdBuildFlags = {
   isDev: __DEV__,
   useProductionAds: USE_PRODUCTION_ADS,
-  unlockAllLevels: UNLOCK_ALL_LEVELS,
 };
 
 function rewardedAdUnitId(): string {
