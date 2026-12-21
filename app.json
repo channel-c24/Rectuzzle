@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "scheme": "rectuzzle",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pekcan.rectuzzle",
@@ -13,7 +14,13 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "requireFullScreen": true
+      "requireFullScreen": true,
+      "appleTeamId": "R2BDJH7552",
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.pekcan.rectuzzle"
+        ]
+      }
     },
     "android": {
       "package": "com.canpekcan.rectuzzle",
@@ -64,7 +71,8 @@
           "color": "#FFB26B",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "locales": {
       "en": "./assets/locales/en.json",
