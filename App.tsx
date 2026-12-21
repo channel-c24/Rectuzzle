@@ -36,7 +36,11 @@ import { enqueueClassicBestTimeRecord } from './src/storage/classicBestTimes';
 import { TutorialScreen, type TutorialMode } from './src/ui/TutorialScreen';
 import { Button } from './src/ui/components/Button';
 import { FONT_ASSETS } from './src/ui/fonts';
-import { LEVEL_INTRO_MS, modeIntroTiming } from './src/ui/screenTransitions';
+import {
+  LEVEL_INTRO_MS,
+  LIST_SCREEN_START_SCALE,
+  modeIntroTiming,
+} from './src/ui/screenTransitions';
 import { spacing, typography, type ThemeColors } from './src/ui/theme';
 import { ThemeProvider, useTheme, useThemeColors, useThemedStyles } from './src/ui/ThemeProvider';
 
@@ -312,7 +316,11 @@ export function AppNavigator({
       break;
     case 'settings':
       content = (
-        <ScreenIntro key="settings" durationMs={LEVEL_INTRO_MS} initialScale={1}>
+        <ScreenIntro
+          key="settings"
+          durationMs={LEVEL_INTRO_MS}
+          initialScale={LIST_SCREEN_START_SCALE}
+        >
           <SettingsScreen
             onBack={handleBackToModes}
             classicLoadStatus={classicLoadStatus}
@@ -323,7 +331,11 @@ export function AppNavigator({
       break;
     case 'stats':
       content = (
-        <ScreenIntro key="stats" durationMs={LEVEL_INTRO_MS} initialScale={1}>
+        <ScreenIntro
+          key="stats"
+          durationMs={LEVEL_INTRO_MS}
+          initialScale={LIST_SCREEN_START_SCALE}
+        >
           <StatsScreen
             puzzles={PUZZLES}
             progress={progress}
