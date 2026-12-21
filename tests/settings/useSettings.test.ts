@@ -45,7 +45,7 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
     hapticsEnabled: true,
     classicTutorialCompleted: false,
     language: null,
-    theme: 'dark',
+    theme: null,
     seenModeIntros: { classic: false, endless: false },
     ...overrides,
   };
@@ -400,14 +400,14 @@ describe('useSettingsState persistence', () => {
       probe.api.setHapticsEnabled(false);
       await flush();
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.theme === 'dark').toBe(true);
+      expect(probe.api.settings.theme === null).toBe(true);
       expect(lastSavedSettings(storage).hapticsEnabled).toBe(false);
-      expect(lastSavedSettings(storage).theme === 'dark').toBe(true);
+      expect(lastSavedSettings(storage).theme === null).toBe(true);
 
       probe.api.setTheme('light');
       await flush();
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.theme === 'dark').toBe(false);
+      expect(probe.api.settings.theme === null).toBe(false);
       expect(lastSavedSettings(storage)).toEqual(
         record({ hapticsEnabled: false, theme: 'light' }),
       );
@@ -1160,7 +1160,7 @@ describe('useSettingsState subscription', () => {
 
       // Re-applying the current value is suppressed and must not notify.
       act(() => {
-        probe.api.setTheme('dark');
+        probe.api.setTheme(null);
       });
       await flush();
       expect(received).toHaveLength(1);
@@ -1170,12 +1170,12 @@ describe('useSettingsState subscription', () => {
       });
       await flush();
       expect(received).toHaveLength(2);
-      expect(received[1]!.theme === 'dark').toBe(false);
+      expect(received[1]!.theme === null).toBe(false);
 
       unsubscribe();
 
       act(() => {
-        probe.api.setTheme('dark');
+        probe.api.setTheme(null);
       });
       await flush();
       expect(received).toHaveLength(2);
@@ -1199,8 +1199,8 @@ describe('useSettingsState subscription', () => {
       const notified: boolean[] = [];
       const renderVisibleDuringNotification: boolean[] = [];
       probe.api.subscribeSettings((next) => {
-        notified.push(next.theme === 'dark');
-        renderVisibleDuringNotification.push(probe.api.settings.theme === 'dark');
+        notified.push(next.theme === null);
+        renderVisibleDuringNotification.push(probe.api.settings.theme === null);
       });
       // Drop the immediate delivery.
       notified.length = 0;
@@ -1211,13 +1211,13 @@ describe('useSettingsState subscription', () => {
 
         // The listener already observed the authoritative OFF value while the
         // rendered settings value is still the previous one.
-        expect(probe.api.settings.theme === 'dark').toBe(true);
+        expect(probe.api.settings.theme === null).toBe(true);
         expect(notified).toEqual([false]);
         expect(renderVisibleDuringNotification).toEqual([true]);
       });
       await flush();
 
-      expect(probe.api.settings.theme === 'dark').toBe(false);
+      expect(probe.api.settings.theme === null).toBe(false);
       expect(notified).toEqual([false]);
     } finally {
       mounted.unmount();

@@ -35,8 +35,8 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   hapticsEnabled: true,
   classicTutorialCompleted: false,
   language: null,
-  // Existing players keep the original dark look until they pick another one.
-  theme: 'dark',
+  // New installs follow the device appearance until the player picks a theme.
+  theme: null,
   seenModeIntros: NO_SEEN_MODE_INTROS,
 };
 
@@ -75,14 +75,11 @@ function parseLanguage(value: unknown): AppLanguage | null {
  * rejected so a bad language value cannot corrupt the other settings.
  */
 /**
- * Normalizes a persisted theme preference. Records written before the field
- * existed keep the original dark theme; an explicit `null` follows the device.
+ * Normalizes a persisted theme preference. A saved `'dark'` or `'light'` is
+ * kept; a missing field, `null` or an unusable value follows the device.
  */
 function parseTheme(value: unknown): ThemePreference | null {
-  if (value === null) {
-    return null;
-  }
-  return value === 'light' ? 'light' : 'dark';
+  return value === 'dark' || value === 'light' ? value : null;
 }
 
 /**
