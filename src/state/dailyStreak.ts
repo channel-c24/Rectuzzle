@@ -44,12 +44,6 @@ export interface DailyStreakState {
   readonly lastGoalDay: DayKey | null;
   /** Day a rescue was last used. */
   readonly lastRescueDay: DayKey | null;
-  /** Most stars collected in one day (counted from version 1.1 on). */
-  readonly bestDayStars: number;
-  /** The day `bestDayStars` was reached. */
-  readonly bestDayKey: DayKey | null;
-  /** The record from an earlier day that `bestDayKey` beat (0 = no earlier record). */
-  readonly previousBestDayStars: number;
 }
 
 export const INITIAL_DAILY_STREAK: DailyStreakState = {
@@ -59,9 +53,6 @@ export const INITIAL_DAILY_STREAK: DailyStreakState = {
   longestStreak: 0,
   lastGoalDay: null,
   lastRescueDay: null,
-  bestDayStars: 0,
-  bestDayKey: null,
-  previousBestDayStars: 0,
 };
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
@@ -128,21 +119,6 @@ function rollOver(state: DailyStreakState, today: DayKey): DailyStreakState {
   return state.dayKey === today ? state : { ...state, dayKey: today, todayStars: 0 };
 }
 
-/** Keeps the one-day record up to date with today's count. */
-function withDayRecord(state: DailyStreakState, today: DayKey): DailyStreakState {
-  if (state.todayStars <= state.bestDayStars) {
-    return state;
-  }
-  return {
-    ...state,
-    bestDayStars: state.todayStars,
-    bestDayKey: today,
-    // Beating today's own record keeps the earlier day's record to compare with.
-    previousBestDayStars:
-      state.bestDayKey === today ? state.previousBestDayStars : state.bestDayStars,
-  };
-}
-
 export interface AddStarsResult {
   readonly state: DailyStreakState;
   /** True when these stars completed today's goal. */
@@ -162,21 +138,18 @@ export function addDailyStars(
   const todayStars = current.todayStars + count;
   const alreadyMet = current.lastGoalDay === today;
   if (alreadyMet || todayStars < dailyGoalFor(current, today)) {
-    return { state: withDayRecord({ ...current, todayStars }, today), goalReached: false };
+    return { state: { ...current, todayStars }, goalReached: false };
   }
   const continues = current.lastGoalDay !== null && current.lastGoalDay === addDays(today, -1);
   const currentStreak = continues ? current.currentStreak + 1 : 1;
   return {
-    state: withDayRecord(
-      {
-        ...current,
-        todayStars,
-        currentStreak,
-        longestStreak: Math.max(current.longestStreak, currentStreak),
-        lastGoalDay: today,
-      },
-      today,
-    ),
+    state: {
+      ...current,
+      todayStars,
+      currentStreak,
+      longestStreak: Math.max(current.longestStreak, currentStreak),
+      lastGoalDay: today,
+    },
     goalReached: true,
   };
 }
@@ -216,10 +189,6 @@ export interface DailyStreakView {
   readonly canRescue: boolean;
   /** The streak a rescue would keep. */
   readonly rescuableStreak: number;
-  /** Most stars collected in one day. */
-  readonly bestDayStars: number;
-  /** True when today beat the record of an earlier day. */
-  readonly newRecordToday: boolean;
 }
 
 export function viewDailyStreak(state: DailyStreakState, today: DayKey): DailyStreakView {
@@ -235,7 +204,5 @@ export function viewDailyStreak(state: DailyStreakState, today: DayKey): DailySt
     longestStreak: state.longestStreak,
     canRescue,
     rescuableStreak: canRescue ? state.currentStreak : 0,
-    bestDayStars: state.bestDayStars,
-    newRecordToday: state.bestDayKey === today && state.previousBestDayStars > 0,
   };
 }
