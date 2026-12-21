@@ -58,7 +58,7 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
     hapticsEnabled: true,
     classicTutorialCompleted: false,
     language: null,
-    theme: 'dark',
+    theme: null,
     seenModeIntros: { classic: false, endless: false },
     ...overrides,
   };

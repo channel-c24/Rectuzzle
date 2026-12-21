@@ -49,7 +49,7 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
     hapticsEnabled: true,
     classicTutorialCompleted: false,
     language: null,
-    theme: 'dark',
+    theme: null,
     seenModeIntros: { classic: false, endless: false },
     ...overrides,
   };
@@ -88,7 +88,7 @@ describe('settings constants', () => {
       hapticsEnabled: true,
       classicTutorialCompleted: false,
       language: null,
-      theme: 'dark',
+      theme: null,
       seenModeIntros: { classic: false, endless: false },
     });
   });
@@ -108,7 +108,7 @@ describe('parseSettings', () => {
       hapticsEnabled: false,
       classicTutorialCompleted: true,
       language: null,
-      theme: 'dark',
+      theme: null,
       seenModeIntros: { classic: false, endless: false },
     });
   });
@@ -179,22 +179,22 @@ describe('parseSettings', () => {
         hapticsEnabled: false,
         classicTutorialCompleted: true,
         language: null,
-        theme: 'dark',
+        theme: null,
         seenModeIntros: { classic: false, endless: false },
       });
     }
   });
 
-  it('keeps the original dark theme for records written before the theme option', () => {
-    expect(parseSettings(rawSettings())?.theme).toBe('dark');
+  it('follows the device theme for records written before the theme option', () => {
+    expect(parseSettings(rawSettings())?.theme).toBeNull();
   });
 
-  it('accepts explicit theme preferences and normalizes unknown values to dark', () => {
+  it('keeps an explicitly chosen theme and normalizes unknown values to the device theme', () => {
     expect(parseSettings(rawSettings({ theme: 'light' }))?.theme).toBe('light');
     expect(parseSettings(rawSettings({ theme: 'dark' }))?.theme).toBe('dark');
     expect(parseSettings(rawSettings({ theme: null }))?.theme).toBeNull();
     for (const theme of ['LIGHT', 42, true, {}, '']) {
-      expect(parseSettings(rawSettings({ theme }))?.theme).toBe('dark');
+      expect(parseSettings(rawSettings({ theme }))?.theme).toBeNull();
     }
   });
 });
@@ -210,7 +210,7 @@ describe('serializeSettings', () => {
       ),
     ).toBe(
       '{"version":1,"hapticsEnabled":false,' +
-        '"classicTutorialCompleted":true,"language":null,"theme":"dark",' +
+        '"classicTutorialCompleted":true,"language":null,"theme":null,' +
         '"seenModeIntros":{"classic":false,"endless":false}}',
     );
   });
@@ -440,7 +440,7 @@ describe('saveSettings and backupInvalidSettings', () => {
         key: SETTINGS_KEY,
         value:
           '{"version":1,"hapticsEnabled":false,' +
-          '"classicTutorialCompleted":false,"language":null,"theme":"dark",' +
+          '"classicTutorialCompleted":false,"language":null,"theme":null,' +
           '"seenModeIntros":{"classic":false,"endless":false}}',
       },
     ]);
