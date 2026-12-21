@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "rectuzzle",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pekcan.rectuzzle",
@@ -14,13 +13,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "requireFullScreen": true,
-      "appleTeamId": "R2BDJH7552",
-      "entitlements": {
-        "com.apple.security.application-groups": [
-          "group.com.pekcan.rectuzzle"
-        ]
-      }
+      "requireFullScreen": true
     },
     "android": {
       "package": "com.canpekcan.rectuzzle",
@@ -63,8 +56,7 @@
         {
           "userTrackingPermission": "This identifier will be used to deliver personalized ads to you."
         }
-      ],
-      "@bacons/apple-targets"
+      ]
     ],
     "locales": {
       "en": "./assets/locales/en.json",
