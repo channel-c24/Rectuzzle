@@ -83,7 +83,6 @@ function seededStorage(): MemoryStorage {
     [SETTINGS_KEY]: serializeSettings({
       ...DEFAULT_SETTINGS,
       hapticsEnabled: false,
-      soundEnabled: false,
       classicTutorialCompleted: true,
       language: 'tr',
     }),
@@ -126,7 +125,6 @@ describe('resetGameProgress with the real state hooks', () => {
       expect(handle.settings?.settings).toEqual({
         ...DEFAULT_SETTINGS,
         hapticsEnabled: false,
-        soundEnabled: false,
         classicTutorialCompleted: false,
         language: 'tr',
       });
@@ -134,7 +132,6 @@ describe('resetGameProgress with the real state hooks', () => {
       expect(parseSettings(storage.values.get(SETTINGS_KEY) ?? null)).toEqual({
         ...DEFAULT_SETTINGS,
         hapticsEnabled: false,
-        soundEnabled: false,
         classicTutorialCompleted: false,
         language: 'tr',
       });
@@ -162,7 +159,6 @@ describe('resetGameProgress with the real state hooks', () => {
       expect(remountedHandle.settings?.settings).toEqual({
         ...DEFAULT_SETTINGS,
         hapticsEnabled: false,
-        soundEnabled: false,
         classicTutorialCompleted: false,
         language: 'tr',
       });

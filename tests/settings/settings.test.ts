@@ -47,7 +47,6 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
   return {
     version: SETTINGS_VERSION,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
@@ -60,7 +59,6 @@ function rawSettings(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
     version: SETTINGS_VERSION,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     ...overrides,
   });
@@ -88,7 +86,6 @@ describe('settings constants', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       version: 1,
       hapticsEnabled: true,
-      soundEnabled: true,
       classicTutorialCompleted: false,
       language: null,
       theme: 'dark',
@@ -103,14 +100,12 @@ describe('parseSettings', () => {
       parseSettings(
         rawSettings({
           hapticsEnabled: false,
-          soundEnabled: true,
           classicTutorialCompleted: true,
         }),
       ),
     ).toEqual({
       version: 1,
       hapticsEnabled: false,
-      soundEnabled: true,
       classicTutorialCompleted: true,
       language: null,
       theme: 'dark',
@@ -140,7 +135,6 @@ describe('parseSettings', () => {
   it('rejects malformed field types instead of coercing them', () => {
     for (const key of [
       'hapticsEnabled',
-      'soundEnabled',
       'classicTutorialCompleted',
     ] as const) {
       expect(parseSettings(rawSettings({ [key]: 'true' }))).toBeNull();
@@ -155,7 +149,6 @@ describe('parseSettings', () => {
         JSON.stringify({
           version: 1,
           hapticsEnabled: true,
-          soundEnabled: true,
         }),
       ),
     ).toBeNull();
@@ -177,7 +170,6 @@ describe('parseSettings', () => {
         parseSettings(
           rawSettings({
             hapticsEnabled: false,
-            soundEnabled: true,
             classicTutorialCompleted: true,
             language,
           }),
@@ -185,7 +177,6 @@ describe('parseSettings', () => {
       ).toEqual({
         version: 1,
         hapticsEnabled: false,
-        soundEnabled: true,
         classicTutorialCompleted: true,
         language: null,
         theme: 'dark',
@@ -214,21 +205,35 @@ describe('serializeSettings', () => {
       serializeSettings(
         settingsRecord({
           hapticsEnabled: false,
-          soundEnabled: true,
           classicTutorialCompleted: true,
         }),
       ),
     ).toBe(
-      '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
+      '{"version":1,"hapticsEnabled":false,' +
         '"classicTutorialCompleted":true,"language":null,"theme":"dark",' +
         '"seenModeIntros":{"classic":false,"endless":false}}',
+    );
+  });
+
+  it('still reads a record saved by 1.0 builds that stored a sound setting', () => {
+    const legacy =
+      '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
+      '"classicTutorialCompleted":true,"language":"tr","theme":"light",' +
+      '"seenModeIntros":{"classic":true,"endless":false}}';
+    expect(parseSettings(legacy)).toEqual(
+      settingsRecord({
+        hapticsEnabled: false,
+        classicTutorialCompleted: true,
+        language: 'tr',
+        theme: 'light',
+        seenModeIntros: { classic: true, endless: false },
+      }),
     );
   });
 
   it('round-trips through parsing', () => {
     const record = settingsRecord({
       hapticsEnabled: false,
-      soundEnabled: false,
       classicTutorialCompleted: true,
       language: 'tr',
     });
@@ -302,7 +307,6 @@ describe('loadSettings tutorial eligibility', () => {
   it('uses a stored settings record without consulting Classic progress', async () => {
     const stored = settingsRecord({
       hapticsEnabled: false,
-      soundEnabled: false,
       classicTutorialCompleted: false,
     });
     const storage = new MemoryStorage({ [SETTINGS_KEY]: serializeSettings(stored) });
@@ -351,7 +355,6 @@ describe('loadSettings corrupt-record handling', () => {
   it('loads a record with an invalid language without discarding other settings', async () => {
     const raw = rawSettings({
       hapticsEnabled: false,
-      soundEnabled: false,
       classicTutorialCompleted: true,
       language: 'de',
     });
@@ -361,7 +364,6 @@ describe('loadSettings corrupt-record handling', () => {
       status: 'loaded',
       record: settingsRecord({
         hapticsEnabled: false,
-        soundEnabled: false,
         classicTutorialCompleted: true,
         language: null,
       }),
@@ -437,7 +439,7 @@ describe('saveSettings and backupInvalidSettings', () => {
       {
         key: SETTINGS_KEY,
         value:
-          '{"version":1,"hapticsEnabled":false,"soundEnabled":true,' +
+          '{"version":1,"hapticsEnabled":false,' +
           '"classicTutorialCompleted":false,"language":null,"theme":"dark",' +
           '"seenModeIntros":{"classic":false,"endless":false}}',
       },

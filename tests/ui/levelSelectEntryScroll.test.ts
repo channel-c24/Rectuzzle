@@ -65,7 +65,6 @@ function settingsRaw(classicTutorialCompleted = true): string {
   return serializeSettings({
     version: 1,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted,
     language: null,
     theme: 'dark',

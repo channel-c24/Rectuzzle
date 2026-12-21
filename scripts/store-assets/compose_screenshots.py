@@ -14,8 +14,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FONT = os.path.join(ROOT, 'assets', 'fonts', 'Fredoka_700Bold.ttf')
-BG_TOP = (0x2A, 0x20, 0x4E)
-BG = (0x14, 0x10, 0x24)
+BG_TOP = (0x22, 0x30, 0x4A)
+BG = (0x0F, 0x15, 0x1F)
 TEXT = (0xF4, 0xF1, 0xFA)
 ACCENTS = [(0x5B, 0xC0, 0xFF), (0xFF, 0x9E, 0x5E), (0x58, 0xDF, 0xA6), (0xA7, 0x8B, 0xFA),
            (0xF7, 0xA6, 0xD8)]
@@ -28,18 +28,20 @@ SIZES = {
     'ipad-13': ((2064, 2752), 1032),
 }
 
-SHOTS = ['3-play', '4-solved', '2-levels', '5-endless']
+SHOTS = ['3-play', '4-solved', '1-mode', '6-stats', '5-endless']
 CAPTIONS = {
     'tr': [
         ('Her sayı bir', 'dikdörtgenin alanı'),
         ('Bölümü bitir,', 'yıldızları topla'),
-        ('999 bölüm', "5×5'ten 12×12'ye"),
+        ('Günlük hedefi tut,', 'serini büyüt'),
+        ('İlerlemeni', 'takip et'),
         ('Endless:', 'süreye karşı yarış'),
     ],
     'en': [
         ('Every number is', "a rectangle's area"),
         ('Clear levels,', 'earn three stars'),
-        ('999 levels', 'from 5×5 to 12×12'),
+        ('Hit your daily goal,', 'grow your streak'),
+        ('Track your', 'progress'),
         ('Endless:', 'race the clock'),
     ],
 }
@@ -79,7 +81,7 @@ def compose(raw, lines, accent, size):
         fill=(0, 0, 0, 140))
     img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(30)))
     ImageDraw.Draw(img).rounded_rectangle(
-        [x - border, y - border, x + sw + border, y + sh + border], r + border, fill=(0x3A, 0x31, 0x57))
+        [x - border, y - border, x + sw + border, y + sh + border], r + border, fill=(0x2C, 0x38, 0x4F))
     mask = Image.new('L', (sw, sh), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw, sh], r, fill=255)
     img.paste(shot, (x, y), mask)

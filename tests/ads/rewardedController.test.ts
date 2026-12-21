@@ -1,11 +1,12 @@
 import {
+  classifyLoadError,
   createRewardedAdController,
   type RewardedAdEvent,
   type RewardedAdHandle,
 } from '../../src/ads/rewardedController';
 
 class FakeAd implements RewardedAdHandle {
-  readonly listeners = new Map<RewardedAdEvent, Set<() => void>>();
+  readonly listeners = new Map<RewardedAdEvent, Set<(payload?: unknown) => void>>();
   loads = 0;
   shows = 0;
   destroyed = false;
@@ -18,7 +19,7 @@ class FakeAd implements RewardedAdHandle {
     this.shows += 1;
     return this.showResult;
   }
-  on(event: RewardedAdEvent, listener: () => void) {
+  on(event: RewardedAdEvent, listener: (payload?: unknown) => void) {
     const set = this.listeners.get(event) ?? new Set();
     set.add(listener);
     this.listeners.set(event, set);
@@ -27,8 +28,8 @@ class FakeAd implements RewardedAdHandle {
   destroy() {
     this.destroyed = true;
   }
-  emit(event: RewardedAdEvent) {
-    [...(this.listeners.get(event) ?? [])].forEach((listener) => listener());
+  emit(event: RewardedAdEvent, payload?: unknown) {
+    [...(this.listeners.get(event) ?? [])].forEach((listener) => listener(payload));
   }
 }
 
@@ -71,7 +72,7 @@ describe('createRewardedAdController', () => {
     await expect(result).resolves.toBe('dismissed');
   });
 
-  it('reports unavailable when loading fails, then retries with a new ad', async () => {
+  it('reports unavailable when loading fails offline, then retries with a new ad', async () => {
     const ads: FakeAd[] = [];
     const controller = createRewardedAdController(() => {
       const ad = new FakeAd();
@@ -79,7 +80,7 @@ describe('createRewardedAdController', () => {
       return ad;
     });
     const first = controller.show();
-    ads[0]!.emit('error');
+    ads[0]!.emit('error', { reason: 'network-error', phase: 'load' });
     await expect(first).resolves.toBe('unavailable');
 
     const second = controller.show();
@@ -103,14 +104,57 @@ describe('createRewardedAdController', () => {
     }
   });
 
-  it('reports unavailable when show is rejected or no ad can be created', async () => {
+  it('reports unfilled when a loaded ad cannot be shown or no ad can be created', async () => {
     const ad = new FakeAd();
     ad.showResult = Promise.reject(new Error('not ready'));
     const controller = createRewardedAdController(() => ad);
     const result = controller.show();
     ad.emit('loaded');
-    await expect(result).resolves.toBe('unavailable');
+    await expect(result).resolves.toBe('unfilled');
 
-    await expect(createRewardedAdController(() => null).show()).resolves.toBe('unavailable');
+    await expect(createRewardedAdController(() => null).show()).resolves.toBe('unfilled');
+  });
+
+  it('reports unfilled when Google has no ad or the account is not set up', async () => {
+    for (const error of [
+      { reason: 'no-fill', phase: 'load' },
+      { reason: 'mediation-no-fill', phase: 'load' },
+      { reason: 'internal-error', phase: 'load' },
+      { reason: 'invalid-request', phase: 'load' },
+      { reason: 'app-id-missing', phase: 'load' },
+      undefined,
+    ]) {
+      const ad = new FakeAd();
+      const controller = createRewardedAdController(() => ad);
+      const result = controller.show();
+      ad.emit('error', error);
+      await expect(result).resolves.toBe('unfilled');
+    }
+  });
+
+  it('reports unavailable for every kind of connection failure', async () => {
+    for (const error of [
+      { reason: 'network-error', phase: 'load' },
+      { reason: 'timeout', phase: 'load' },
+      { code: 'googleMobileAds/network-error' },
+      { reason: 'unknown', message: 'The Internet connection appears to be offline.' },
+    ]) {
+      const ad = new FakeAd();
+      const controller = createRewardedAdController(() => ad);
+      const result = controller.show();
+      ad.emit('error', error);
+      await expect(result).resolves.toBe('unavailable');
+    }
+  });
+});
+
+describe('classifyLoadError', () => {
+  it('counts only network and timeout failures as offline', () => {
+    expect(classifyLoadError({ reason: 'network-error' })).toBe('offline');
+    expect(classifyLoadError({ reason: 'timeout' })).toBe('offline');
+    expect(classifyLoadError({ reason: 'no-fill' })).toBe('unfilled');
+    expect(classifyLoadError({ reason: 'server-error' })).toBe('unfilled');
+    expect(classifyLoadError(null)).toBe('unfilled');
+    expect(classifyLoadError('weird')).toBe('unfilled');
   });
 });

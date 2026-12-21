@@ -43,7 +43,6 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
   return {
     version: SETTINGS_VERSION,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
@@ -207,7 +206,6 @@ describe('useSettingsState hydration', () => {
   it('hydrates a stored record without a redundant startup write', async () => {
     const stored = record({
       hapticsEnabled: false,
-      soundEnabled: false,
       classicTutorialCompleted: true,
     });
     const storage = new MemoryStorage({
@@ -249,7 +247,6 @@ describe('useSettingsState hydration', () => {
     const raw = JSON.stringify({
       version: 1,
       hapticsEnabled: false,
-      soundEnabled: true,
       classicTutorialCompleted: false,
     });
     const storage = new MemoryStorage({ [SETTINGS_KEY]: raw });
@@ -392,7 +389,7 @@ describe('useSettingsState hydration', () => {
 });
 
 describe('useSettingsState persistence', () => {
-  it('persists haptics and sound independently', async () => {
+  it('persists haptics and theme independently', async () => {
     const storage = new MemoryStorage();
     const probe = createProbe(storage);
     const mounted = await renderTree(React.createElement(probe.Probe));
@@ -403,16 +400,16 @@ describe('useSettingsState persistence', () => {
       probe.api.setHapticsEnabled(false);
       await flush();
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.soundEnabled).toBe(true);
+      expect(probe.api.settings.theme === 'dark').toBe(true);
       expect(lastSavedSettings(storage).hapticsEnabled).toBe(false);
-      expect(lastSavedSettings(storage).soundEnabled).toBe(true);
+      expect(lastSavedSettings(storage).theme === 'dark').toBe(true);
 
-      probe.api.setSoundEnabled(false);
+      probe.api.setTheme('light');
       await flush();
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.soundEnabled).toBe(false);
+      expect(probe.api.settings.theme === 'dark').toBe(false);
       expect(lastSavedSettings(storage)).toEqual(
-        record({ hapticsEnabled: false, soundEnabled: false }),
+        record({ hapticsEnabled: false, theme: 'light' }),
       );
     } finally {
       mounted.unmount();
@@ -427,7 +424,7 @@ describe('useSettingsState persistence', () => {
     try {
       await flush();
       first.api.setHapticsEnabled(false);
-      first.api.setSoundEnabled(false);
+      first.api.setTheme('light');
       await flush();
     } finally {
       firstMount.unmount();
@@ -439,7 +436,7 @@ describe('useSettingsState persistence', () => {
     try {
       await flush();
       expect(second.api.settings.hapticsEnabled).toBe(false);
-      expect(second.api.settings.soundEnabled).toBe(false);
+      expect(second.api.settings.theme === 'dark').toBe(false);
     } finally {
       secondMount.unmount();
     }
@@ -480,7 +477,6 @@ describe('useSettingsState persistence', () => {
     const stored = record({
       classicTutorialCompleted: true,
       hapticsEnabled: false,
-      soundEnabled: false,
     });
     const storage = new MemoryStorage({ [SETTINGS_KEY]: serializeSettings(stored) });
     const probe = createProbe(storage);
@@ -496,11 +492,11 @@ describe('useSettingsState persistence', () => {
       await flush();
 
       expect(probe.api.settings).toEqual(
-        record({ classicTutorialCompleted: false, hapticsEnabled: false, soundEnabled: false }),
+        record({ classicTutorialCompleted: false, hapticsEnabled: false }),
       );
       expect(probe.api.tutorialEligibility).toBe('eligible');
       expect(lastSavedSettings(storage)).toEqual(
-        record({ classicTutorialCompleted: false, hapticsEnabled: false, soundEnabled: false }),
+        record({ classicTutorialCompleted: false, hapticsEnabled: false }),
       );
     } finally {
       mounted.unmount();
@@ -694,13 +690,12 @@ describe('useSettingsState persistence', () => {
       await flush(2);
 
       settingsRead.resolve(
-        serializeSettings(record({ soundEnabled: false, classicTutorialCompleted: false })),
+        serializeSettings(record({ classicTutorialCompleted: false })),
       );
       await flush();
 
       expect(probe.api.loadStatus).toBe('ready');
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.soundEnabled).toBe(false);
       expect(lastSavedSettings(storage).hapticsEnabled).toBe(false);
     } finally {
       mounted.unmount();
@@ -812,9 +807,9 @@ describe('useSettingsState persistence', () => {
 
       await act(async () => {
         probe.api.setHapticsEnabled(false);
-        probe.api.setSoundEnabled(false);
+        probe.api.setTheme('light');
         settingsRead.resolve(
-          serializeSettings(record({ hapticsEnabled: true, soundEnabled: true })),
+          serializeSettings(record({ hapticsEnabled: true })),
         );
         await Promise.resolve();
       });
@@ -822,9 +817,9 @@ describe('useSettingsState persistence', () => {
 
       expectStatus(probe, 'ready');
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.soundEnabled).toBe(false);
+      expect(probe.api.settings.theme === 'dark').toBe(false);
       expect(lastSavedSettings(storage)).toEqual(
-        record({ hapticsEnabled: false, soundEnabled: false }),
+        record({ hapticsEnabled: false, theme: 'light' }),
       );
     } finally {
       mounted.unmount();
@@ -897,12 +892,12 @@ describe('useSettingsState save status', () => {
       expect(probe.api.saveStatus).toBe('error');
 
       failWrites = false;
-      probe.api.setSoundEnabled(false);
+      probe.api.setTheme('light');
       await flush();
 
       expect(probe.api.saveStatus).toBe('idle');
       expect(parseSettings(values.get(SETTINGS_KEY) ?? null)).toEqual(
-        record({ hapticsEnabled: false, soundEnabled: false }),
+        record({ hapticsEnabled: false, theme: 'light' }),
       );
     } finally {
       mounted.unmount();
@@ -938,7 +933,7 @@ describe('useSettingsState save status', () => {
       await flush();
       expect(probe.api.saveStatus).toBe('error');
 
-      probe.api.setSoundEnabled(false);
+      probe.api.setTheme('light');
       await flush();
       expect(pending).toHaveLength(2);
 
@@ -983,11 +978,11 @@ describe('useSettingsState storage failures', () => {
       expect(probe.api.tutorialEligibility).toBe('unresolved');
 
       probe.api.setHapticsEnabled(false);
-      probe.api.setSoundEnabled(false);
+      probe.api.setTheme('light');
       await flush();
 
       expect(probe.api.settings.hapticsEnabled).toBe(false);
-      expect(probe.api.settings.soundEnabled).toBe(false);
+      expect(probe.api.settings.theme === 'dark').toBe(false);
       expect(writes).toHaveLength(0);
     } finally {
       mounted.unmount();
@@ -1165,22 +1160,22 @@ describe('useSettingsState subscription', () => {
 
       // Re-applying the current value is suppressed and must not notify.
       act(() => {
-        probe.api.setSoundEnabled(true);
+        probe.api.setTheme('dark');
       });
       await flush();
       expect(received).toHaveLength(1);
 
       act(() => {
-        probe.api.setSoundEnabled(false);
+        probe.api.setTheme('light');
       });
       await flush();
       expect(received).toHaveLength(2);
-      expect(received[1]!.soundEnabled).toBe(false);
+      expect(received[1]!.theme === 'dark').toBe(false);
 
       unsubscribe();
 
       act(() => {
-        probe.api.setSoundEnabled(true);
+        probe.api.setTheme('dark');
       });
       await flush();
       expect(received).toHaveLength(2);
@@ -1204,25 +1199,25 @@ describe('useSettingsState subscription', () => {
       const notified: boolean[] = [];
       const renderVisibleDuringNotification: boolean[] = [];
       probe.api.subscribeSettings((next) => {
-        notified.push(next.soundEnabled);
-        renderVisibleDuringNotification.push(probe.api.settings.soundEnabled);
+        notified.push(next.theme === 'dark');
+        renderVisibleDuringNotification.push(probe.api.settings.theme === 'dark');
       });
       // Drop the immediate delivery.
       notified.length = 0;
       renderVisibleDuringNotification.length = 0;
 
       act(() => {
-        probe.api.setSoundEnabled(false);
+        probe.api.setTheme('light');
 
         // The listener already observed the authoritative OFF value while the
         // rendered settings value is still the previous one.
-        expect(probe.api.settings.soundEnabled).toBe(true);
+        expect(probe.api.settings.theme === 'dark').toBe(true);
         expect(notified).toEqual([false]);
         expect(renderVisibleDuringNotification).toEqual([true]);
       });
       await flush();
 
-      expect(probe.api.settings.soundEnabled).toBe(false);
+      expect(probe.api.settings.theme === 'dark').toBe(false);
       expect(notified).toEqual([false]);
     } finally {
       mounted.unmount();
@@ -1247,15 +1242,15 @@ describe('useSettingsState subscription', () => {
       survivor.mockClear();
 
       act(() => {
-        probe.api.setSoundEnabled(false);
+        probe.api.setTheme('light');
       });
       await flush();
 
       expect(throwing).toHaveBeenCalledTimes(1);
       expect(survivor).toHaveBeenCalledTimes(1);
-      expect((survivor.mock.calls[0] as [SettingsRecord])[0].soundEnabled).toBe(false);
-      expect(probe.api.settings.soundEnabled).toBe(false);
-      expect(lastSavedSettings(storage).soundEnabled).toBe(false);
+      expect((survivor.mock.calls[0] as [SettingsRecord])[0].theme === 'dark').toBe(false);
+      expect(probe.api.settings.theme === 'dark').toBe(false);
+      expect(lastSavedSettings(storage).theme === 'dark').toBe(false);
     } finally {
       mounted.unmount();
     }
@@ -1263,7 +1258,7 @@ describe('useSettingsState subscription', () => {
 
   it('notifies with the hydrated OFF record through the subscription', async () => {
     const storage = new MemoryStorage({
-      [SETTINGS_KEY]: serializeSettings(record({ soundEnabled: false })),
+      [SETTINGS_KEY]: serializeSettings(record({ theme: 'light' })),
     });
     const probe = createProbe(storage);
     const mounted = await renderTree(React.createElement(probe.Probe));
@@ -1271,13 +1266,13 @@ describe('useSettingsState subscription', () => {
     try {
       const received: boolean[] = [];
       probe.api.subscribeSettings((next) => {
-        received.push(next.soundEnabled);
+        received.push(next.theme === 'dark');
       });
 
       await flush();
 
       expect(probe.api.loadStatus).toBe('ready');
-      expect(probe.api.settings.soundEnabled).toBe(false);
+      expect(probe.api.settings.theme === 'dark').toBe(false);
       expect(received).toContain(false);
       expect(received[received.length - 1]).toBe(false);
     } finally {
