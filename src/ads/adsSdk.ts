@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import mobileAds, {
   AdEventType,
   AdsConsent,
@@ -8,7 +8,10 @@ import mobileAds, {
   RewardedAdEventType,
   TestIds,
 } from 'react-native-google-mobile-ads';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import {
+  getTrackingPermissionsAsync,
+  requestTrackingPermissionsAsync,
+} from 'expo-tracking-transparency';
 
 import {
   PRODUCTION_INTERSTITIAL_AD_UNIT_IDS,
@@ -44,6 +47,32 @@ function interstitialAdUnitId(): string {
 
 let initialization: Promise<boolean> | null = null;
 
+/** Extra pause after the app becomes active, so iOS reliably shows the prompt. */
+export const TRACKING_PROMPT_DELAY_MS = 1_000;
+
+/**
+ * Resolves once the app is in the foreground and active. iOS silently skips
+ * the App Tracking Transparency prompt when it is requested before that,
+ * which App Review reports as "the tracking prompt could not be found".
+ */
+function whenAppIsActive(): Promise<void> {
+  if (AppState.currentState === 'active') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        subscription.remove();
+        resolve();
+      }
+    });
+  });
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
  * Asks for consent and starts the Google Mobile Ads SDK once per app launch.
  *
@@ -53,13 +82,22 @@ let initialization: Promise<boolean> | null = null;
  * still open. Then the UMP consent form runs (shown only where the law
  * requires it, e.g. EU/UK), and only then is the SDK initialized. Resolves
  * to whether ads may be requested. Any failure resolves `false`, so the game itself never breaks.
+ * A `false` result is not kept: the next call tries again (for example after
+ * the player was offline at launch). The tracking prompt itself is asked by
+ * iOS only once, so a retry never shows it twice.
  */
 export function initializeAds(): Promise<boolean> {
   initialization ??= (async () => {
     let canRequestAds = true;
     if (Platform.OS === 'ios') {
       try {
-        await requestTrackingPermissionsAsync();
+        const current = await getTrackingPermissionsAsync();
+        if (current.status === 'undetermined') {
+          await whenAppIsActive();
+          await delay(TRACKING_PROMPT_DELAY_MS);
+          await whenAppIsActive();
+          await requestTrackingPermissionsAsync();
+        }
       } catch {
         // A refused or unavailable prompt simply means no tracking.
       }
@@ -91,7 +129,12 @@ export function initializeAds(): Promise<boolean> {
     } catch {
       return false;
     }
-  })();
+  })().then((ready) => {
+    if (!ready) {
+      initialization = null;
+    }
+    return ready;
+  });
   return initialization;
 }
 
