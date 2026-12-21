@@ -164,7 +164,7 @@ describe('Endless Time’s Up continue button', () => {
       await flush();
       expect(has(mounted, 'endless-result-screen')).toBe(true);
       expect(textOf(findByTestID(mounted.container, 'endless-result-ad-error'))).toContain(
-        'Try again',
+        'try again',
       );
     } finally {
       mounted.unmount();

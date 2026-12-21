@@ -627,6 +627,10 @@ export function GameScreen({
             >
               {t(skipAdStatus === 'dismissed' ? 'game.skipDismissed' : 'game.skipUnavailable')}
             </Text>
+          ) : showSkip || (showHint && !(hintCount !== null && hintCount > 0)) ? (
+            <Text style={styles.adNote} testID="classic-ad-note">
+              {t('ads.videoNote')}
+            </Text>
           ) : null}
           </View>
         </View>
@@ -715,6 +719,11 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   skipError: {
     ...typography.caption,
     color: c.error,
+    textAlign: 'center',
+  },
+  adNote: {
+    ...typography.caption,
+    color: c.textTertiary,
     textAlign: 'center',
   },
 });

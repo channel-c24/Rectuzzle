@@ -133,7 +133,7 @@ describe('Classic Hint button', () => {
       expect(textOf(findByTestID(mounted.container, 'classic-hint-ad-error'))).toBe(
         outcome === 'dismissed'
           ? 'Watch the whole ad to get hints.'
-          : 'Ad isn’t ready right now. Try again.',
+          : 'Couldn’t load the video. Check your internet connection and try again.',
       );
     },
   );
