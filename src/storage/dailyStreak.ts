@@ -36,13 +36,19 @@ export function parseDailyStreak(raw: string | null): DailyStreakState {
       return INITIAL_DAILY_STREAK;
     }
     const currentStreak = isCount(r.currentStreak) ? r.currentStreak : 0;
+    const dayKey = dayOrNull(r.dayKey);
+    const todayStars = isCount(r.todayStars) ? r.todayStars : 0;
     return {
-      dayKey: dayOrNull(r.dayKey),
-      todayStars: isCount(r.todayStars) ? r.todayStars : 0,
+      dayKey,
+      todayStars,
       currentStreak,
       longestStreak: Math.max(currentStreak, isCount(r.longestStreak) ? r.longestStreak : 0),
       lastGoalDay: dayOrNull(r.lastGoalDay),
       lastRescueDay: dayOrNull(r.lastRescueDay),
+      // Added in 1.1: records saved before have no day record yet.
+      bestDayStars: Math.max(todayStars, isCount(r.bestDayStars) ? r.bestDayStars : 0),
+      bestDayKey: dayOrNull(r.bestDayKey) ?? (todayStars > 0 ? dayKey : null),
+      previousBestDayStars: isCount(r.previousBestDayStars) ? r.previousBestDayStars : 0,
     };
   } catch {
     return INITIAL_DAILY_STREAK;

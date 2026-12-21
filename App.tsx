@@ -1,7 +1,7 @@
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { ADS_SUPPORTED, initializeAds, streakRescueRewardedAd } from './src/ads';
 import { PUZZLES } from './src/data';
@@ -34,6 +34,8 @@ import { SettingsScreen } from './src/ui/SettingsScreen';
 import { StatsScreen } from './src/ui/StatsScreen';
 import { enqueueClassicBestTimeRecord } from './src/storage/classicBestTimes';
 import { TutorialScreen, type TutorialMode } from './src/ui/TutorialScreen';
+import { useWidgetSync } from './src/widget/useWidgetSync';
+import { levelNumberFromWidgetUrl } from './src/widget/widgetSnapshot';
 import { Button } from './src/ui/components/Button';
 import { FONT_ASSETS } from './src/ui/fonts';
 import { LEVEL_INTRO_MS, modeIntroTiming } from './src/ui/screenTransitions';
@@ -208,6 +210,56 @@ export function AppNavigator({
 
   const dailyStreak = dailyStreakFor(storage);
   const dailyStreakView = useDailyStreak(dailyStreak);
+
+  useWidgetSync({
+    streakStore: dailyStreak,
+    progress,
+    progressReady: classicLoadStatus === 'ready',
+    puzzles: PUZZLES,
+    theme: settings.theme,
+  });
+
+  // The medium widget opens its level with rectuzzle://level/<number>.
+  const [widgetLevel, setWidgetLevel] = useState<number | null>(null);
+  useEffect(() => {
+    const open = (url: string | null | undefined) => {
+      const number = levelNumberFromWidgetUrl(url);
+      if (number !== null) {
+        setWidgetLevel(number);
+      }
+    };
+    Linking.getInitialURL().then(open, () => {});
+    const subscription = Linking.addEventListener('url', ({ url }) => open(url));
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (widgetLevel === null || loadStatus === 'loading' || classicLoadStatus === 'loading') {
+      return;
+    }
+    setWidgetLevel(null);
+    const index = widgetLevel - 1;
+    // A first-time player still sees the tutorial and the Classic intro first.
+    if (
+      resolveClassicEntry(tutorialEligibility) !== 'levels' ||
+      shouldShowModeIntro('classic') ||
+      !isLevelUnlocked(progress, index) ||
+      index >= PUZZLES.length
+    ) {
+      handleSelectClassic();
+      return;
+    }
+    setSelectedIndex(index);
+    setScreen('game');
+  }, [
+    classicLoadStatus,
+    handleSelectClassic,
+    loadStatus,
+    progress,
+    shouldShowModeIntro,
+    tutorialEligibility,
+    widgetLevel,
+  ]);
   // Read at call time so the daily count always compares with the stars the
   // level had just before this solve.
   const bestStarsRef = useRef(progress.bestStarsByPuzzleId);
