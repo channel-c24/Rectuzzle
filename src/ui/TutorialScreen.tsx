@@ -7,7 +7,6 @@ import { useTranslation } from '../i18n';
 import { createInitialState, gameReducer } from '../state/gameReducer';
 import { TUTORIAL_PUZZLE } from '../tutorial/tutorialPuzzle';
 import { tutorialStage } from '../tutorial/tutorialFlow';
-import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { Board } from './Board';
 import { Button } from './components/Button';
 import { GameStatusRow, type HudTone } from './components/GameStatusRow';
@@ -81,18 +80,8 @@ export function TutorialScreen({
   const [started, setStarted] = useState(false);
   const [state, dispatch] = useReducer(gameReducer, TUTORIAL_PUZZLE, createInitialState);
   const haptics = useHapticFeedback();
-  const sound = useSoundFeedback();
-  const placementFeedback = usePlacementFeedback(state, haptics, {
-    onEvent: (event) => {
-      // The tutorial is not a Classic level completion. It uses only the
-      // ordinary placement feedback and never the Classic completion cue.
-      if (event.kind === 'accepted') {
-        sound.placement();
-      }
-    },
-  });
+  const placementFeedback = usePlacementFeedback(state, haptics);
   useRemovalCountHaptic(state.removalCount, haptics);
-  useRemovalCountSound(state.removalCount, sound);
 
   const { width, height } = useWindowDimensions();
   const boardSize = Math.max(

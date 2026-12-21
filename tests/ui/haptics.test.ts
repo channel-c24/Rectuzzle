@@ -17,7 +17,6 @@ import {
   useHapticFeedback,
   type HapticFeedback,
 } from '../../src/ui/haptics';
-import { AUDIO_FEATURE } from '../../src/ui/audioFeature';
 import { renderTree } from '../support/testRenderer';
 
 jest.mock('expo-haptics', () => ({
@@ -38,7 +37,6 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
   return {
     version: 1,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
@@ -445,15 +443,15 @@ describe('settings integration', () => {
     }
   });
 
-  it('keeps the sound setting independent from haptics', async () => {
-    const { handle, mounted } = await renderProbe({ soundEnabled: false });
+  it('keeps the theme setting independent from haptics', async () => {
+    const { handle, mounted } = await renderProbe({});
 
     try {
       handle.haptics!.removal();
       expect(impactAsync).toHaveBeenCalledTimes(1);
 
       await act(async () => {
-        handle.api!.setSoundEnabled(true);
+        handle.api!.setTheme('dark');
       });
       await flush();
 
@@ -461,7 +459,7 @@ describe('settings integration', () => {
       expect(impactAsync).toHaveBeenCalledTimes(2);
 
       await act(async () => {
-        handle.api!.setSoundEnabled(false);
+        handle.api!.setTheme('light');
       });
       await flush();
 
@@ -472,8 +470,7 @@ describe('settings integration', () => {
     }
   });
 
-  it('keeps haptics working while the release audio switch is disabled', async () => {
-    AUDIO_FEATURE.enabled = false;
+  it('plays the haptic patterns for placement, removal and completion', async () => {
     const { handle, mounted } = await renderProbe();
 
     try {
@@ -484,7 +481,6 @@ describe('settings integration', () => {
       expect(impactAsync).toHaveBeenCalledTimes(2);
       expect(notificationAsync).toHaveBeenCalledTimes(1);
     } finally {
-      AUDIO_FEATURE.enabled = true;
       mounted.unmount();
     }
   });

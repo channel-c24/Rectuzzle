@@ -12,7 +12,7 @@ export const EXTERNAL_LINKS: {
   // Bilingual page (GitHub Pages, docs/privacy). The Settings screen adds
   // `#tr` or `#en` so it opens at the player's language.
   privacyPolicyUrl: 'https://channel-c24.github.io/Rectuzzle/privacy/',
-  feedbackUrl: null,
+  feedbackUrl: 'mailto:rectuzzle@gmail.com',
 };
 
 /**

@@ -59,7 +59,6 @@ export const tr = defineDictionary({
   'mode.endless.a11yLabel':
     'Endless Series. Süre dolmadan olabildiğince çok bulmaca çöz.',
   'mode.endless.a11yHint': 'Süreli bir Endless Series turu başlatır.',
-  'mode.endless.comingSoon': 'Endless Series yakında geliyor.',
 
   'levelSelect.title': 'Bölüm Seç',
   'levelSelect.progress': '{solved} / {total} çözüldü',
@@ -228,8 +227,8 @@ export const tr = defineDictionary({
   'settings.privacy.description': 'Gizlilik politikasını tarayıcıda açar.',
   'settings.privacy.hint': 'Gizlilik politikasını harici tarayıcıda açar.',
   'settings.feedback': 'Geri Bildirim Gönder',
-  'settings.feedback.description': 'Geri bildirim göndermek için destek kanalını açar.',
-  'settings.feedback.hint': 'Geri bildirim için harici destek kanalını açar.',
+  'settings.feedback.description': 'Soru veya hata bildirimi: rectuzzle@gmail.com',
+  'settings.feedback.hint': 'rectuzzle@gmail.com adresine yazmak için e-posta uygulamanı açar.',
   'settings.version': 'Sürüm',
   'settings.version.description': 'Uygulama sürümü',
   'settings.linkError': 'Bağlantı açılamadı.',

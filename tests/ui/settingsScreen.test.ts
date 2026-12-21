@@ -13,7 +13,6 @@ import {
   type SettingsRecord,
 } from '../../src/settings/settings';
 import { SettingsScreen } from '../../src/ui/SettingsScreen';
-import { AUDIO_FEATURE } from '../../src/ui/audioFeature';
 import { EXTERNAL_LINKS } from '../../src/ui/externalLinks';
 import type { KeyValueStorage } from '../../src/storage/keyValue';
 import {
@@ -75,7 +74,6 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
   return {
     version: 1,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
@@ -151,9 +149,6 @@ function savedRecord(storage: MemoryStorage): SettingsRecord {
 }
 
 beforeEach(() => {
-  // The existing suites cover the full settings UI. Release-specific hiding is
-  // asserted in the dedicated suite at the end of this file.
-  AUDIO_FEATURE.enabled = true;
   // Links start hidden; tests that need one set it explicitly.
   EXTERNAL_LINKS.privacyPolicyUrl = null;
   EXTERNAL_LINKS.feedbackUrl = null;
@@ -262,9 +257,9 @@ describe('SettingsScreen Turkish copy', () => {
 });
 
 describe('SettingsScreen switch behavior', () => {
-  it('persists haptics without changing the stored sound value', async () => {
+  it('persists haptics', async () => {
     const storage = new MemoryStorage({
-      [SETTINGS_KEY]: serializeSettings(record({ soundEnabled: false })),
+      [SETTINGS_KEY]: serializeSettings(record({})),
     });
     const { mounted } = await renderSettings(storage);
 
@@ -281,7 +276,7 @@ describe('SettingsScreen switch behavior', () => {
       await flush();
 
       expect(savedRecord(storage)).toEqual(
-        record({ hapticsEnabled: false, soundEnabled: false }),
+        record({ hapticsEnabled: false }),
       );
     } finally {
       mounted.unmount();
@@ -676,9 +671,8 @@ describe('SettingsScreen progress reset', () => {
   });
 });
 
-describe('SettingsScreen release audio switch', () => {
-  it('hides the sound control while audio is disabled', async () => {
-    AUDIO_FEATURE.enabled = false;
+describe('SettingsScreen sound', () => {
+  it('has no sound control, because the game has no sound', async () => {
     const storage = new MemoryStorage();
     const { mounted } = await renderSettings(storage);
 
@@ -692,31 +686,6 @@ describe('SettingsScreen release audio switch', () => {
       ).toBeNull();
       expect(textsIn(mounted.container)).not.toContain('Ses Efektleri');
     } finally {
-      AUDIO_FEATURE.enabled = true;
-      mounted.unmount();
-    }
-  });
-
-  it('preserves the stored sound setting while the control is hidden', async () => {
-    AUDIO_FEATURE.enabled = false;
-    const storage = new MemoryStorage({
-      [SETTINGS_KEY]: serializeSettings(
-        record({ hapticsEnabled: true, soundEnabled: false }),
-      ),
-    });
-    const { mounted } = await renderSettings(storage);
-
-    try {
-      await changeSwitch(
-        findByTestID(mounted.container, 'settings-haptics-switch'),
-        false,
-      );
-
-      expect(savedRecord(storage)).toEqual(
-        record({ hapticsEnabled: false, soundEnabled: false }),
-      );
-    } finally {
-      AUDIO_FEATURE.enabled = true;
       mounted.unmount();
     }
   });

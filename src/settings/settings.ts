@@ -10,7 +10,6 @@ export const SETTINGS_BACKUP_KEY = 'rectpuzzle.settings.v1.corrupt';
 export interface SettingsRecord {
   readonly version: 1;
   readonly hapticsEnabled: boolean;
-  readonly soundEnabled: boolean;
   readonly classicTutorialCompleted: boolean;
   /** `null` follows the device language; otherwise the manual preference. */
   readonly language: AppLanguage | null;
@@ -34,7 +33,6 @@ export const NO_SEEN_MODE_INTROS: SeenModeIntros = { classic: false, endless: fa
 export const DEFAULT_SETTINGS: SettingsRecord = {
   version: SETTINGS_VERSION,
   hapticsEnabled: true,
-  soundEnabled: true,
   classicTutorialCompleted: false,
   language: null,
   // Existing players keep the original dark look until they pick another one.
@@ -50,7 +48,7 @@ export type SettingsLoad =
 
 function hasBoolean(
   record: Record<string, unknown>,
-  key: 'hapticsEnabled' | 'soundEnabled' | 'classicTutorialCompleted',
+  key: 'hapticsEnabled' | 'classicTutorialCompleted',
 ): boolean {
   return typeof record[key] === 'boolean';
 }
@@ -123,7 +121,6 @@ export function parseSettings(raw: string | null): SettingsRecord | null {
 
   if (
     !hasBoolean(record, 'hapticsEnabled') ||
-    !hasBoolean(record, 'soundEnabled') ||
     !hasBoolean(record, 'classicTutorialCompleted')
   ) {
     return null;
@@ -132,7 +129,6 @@ export function parseSettings(raw: string | null): SettingsRecord | null {
   return {
     version: SETTINGS_VERSION,
     hapticsEnabled: record.hapticsEnabled as boolean,
-    soundEnabled: record.soundEnabled as boolean,
     classicTutorialCompleted: record.classicTutorialCompleted as boolean,
     language: parseLanguage(record.language),
     theme: parseTheme(record.theme),
@@ -146,7 +142,6 @@ export function serializeSettings(record: SettingsRecord): string {
   }
   if (
     typeof record.hapticsEnabled !== 'boolean' ||
-    typeof record.soundEnabled !== 'boolean' ||
     typeof record.classicTutorialCompleted !== 'boolean'
   ) {
     throw new TypeError('Settings values must be booleans.');
@@ -167,7 +162,6 @@ export function serializeSettings(record: SettingsRecord): string {
   return JSON.stringify({
     version: SETTINGS_VERSION,
     hapticsEnabled: record.hapticsEnabled,
-    soundEnabled: record.soundEnabled,
     classicTutorialCompleted: record.classicTutorialCompleted,
     language: record.language,
     theme: record.theme,

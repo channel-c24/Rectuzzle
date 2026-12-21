@@ -30,7 +30,6 @@ import { GameStatusRow } from './components/GameStatusRow';
 import { IconButton } from './components/IconButton';
 import { GridIcon, RestartIcon } from './components/Icons';
 import { StarRating as StarRatingView } from './components/StarRating';
-import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { CompletionModal } from './CompletionModal';
 import { shouldReportCompletion } from './completion';
 import { useHapticFeedback, useRemovalCountHaptic } from './haptics';
@@ -129,21 +128,8 @@ export function GameScreen({
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, puzzle, createInitialState);
   const haptics = useHapticFeedback();
-  const sound = useSoundFeedback();
-  const placementFeedback = usePlacementFeedback(state, haptics, {
-    ...CLASSIC_PLACEMENT_OPTIONS,
-    // A winning placement is reported as a completion below, so only ordinary
-    // accepted placements use the placement sound.
-    onEvent: (event, next) => {
-      if (event.kind === 'accepted' && !next.won) {
-        sound.placement();
-      }
-    },
-  });
+  const placementFeedback = usePlacementFeedback(state, haptics, CLASSIC_PLACEMENT_OPTIONS);
   useRemovalCountHaptic(state.removalCount, haptics);
-  // Restart penalties increase `removalCount` but not `audibleRemovalCount`,
-  // so a restart is scored and haptically counted without playing removal audio.
-  useRemovalCountSound(state.audibleRemovalCount, sound);
   const [skipped, setSkipped] = useState(false);
   const [skipAdStatus, setSkipAdStatus] = useState<SkipAdStatus>('idle');
   const skipInFlightRef = useRef(false);
@@ -254,10 +240,6 @@ export function GameScreen({
       return;
     }
     lastReportedRef.current = puzzle.id;
-    // `shouldReportCompletion` has already confirmed this committed state is a
-    // new completion, so this is exactly one accepted completion sound. A
-    // replay resets the guard when the board restarts and sounds again.
-    sound.classicCompletion();
     onSolved(puzzle.id, stars);
     if (!isEndless) {
       onSolveTime?.(puzzle.id, stopwatch.elapsedMs());
@@ -309,7 +291,6 @@ export function GameScreen({
     onSolveTime,
     isEndless,
     stopwatch,
-    sound,
     useInterstitial,
     interstitialAd,
     interstitialPacer,
@@ -415,7 +396,6 @@ export function GameScreen({
           hintWallet?.add(1);
         }
         setSkipped(true);
-        sound.classicCompletion();
         // Progress keeps the best rating, so a level that already has more
         // stars never drops to one.
         onSolved(puzzle.id, SKIPPED_LEVEL_STARS);
@@ -427,7 +407,7 @@ export function GameScreen({
         }
       },
     );
-  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, sound, hintWallet]);
+  }, [rewardedAd, onSolved, puzzle.id, setRemovalEffect, hintWallet]);
 
   const placeHint = useCallback((): boolean => {
     const current = stateRef.current;

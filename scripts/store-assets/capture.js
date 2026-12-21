@@ -17,7 +17,7 @@ const CUR = 264;
   await p.addInitScript(([lang, completed, stars, cur]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded','1');
     localStorage.clear();
-    localStorage.setItem('rectpuzzle.settings.v1', JSON.stringify({version:1,hapticsEnabled:true,soundEnabled:true,classicTutorialCompleted:true,language:lang}));
+    localStorage.setItem('rectpuzzle.settings.v1', JSON.stringify({version:1,hapticsEnabled:true,classicTutorialCompleted:true,language:lang}));
     localStorage.setItem('rectpuzzle.classic.progress.v1', JSON.stringify({version:1,unlockedPuzzleIds:[...completed,cur],completedPuzzleIds:completed,bestStarsByPuzzleId:stars}));
   }, [lang, completed, stars, 'c-' + String(CUR).padStart(3,'0')]);
   const out = (n) => p.screenshot({ path: `${process.env.OUT || 'raw'}/${lang}-${W}-${n}.png` });

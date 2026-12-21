@@ -31,7 +31,6 @@ export interface SettingsApi {
   readonly saveStatus: SettingsSaveStatus;
   readonly tutorialEligibility: ClassicTutorialEligibility;
   readonly setHapticsEnabled: (enabled: boolean) => void;
-  readonly setSoundEnabled: (enabled: boolean) => void;
   /**
    * Persists the manual language preference through the existing settings
    * record. `null` follows the device language.
@@ -59,7 +58,6 @@ export interface SettingsApi {
 
 interface TouchedSettings {
   hapticsEnabled: boolean;
-  soundEnabled: boolean;
   classicTutorialCompleted: boolean;
   language: boolean;
   theme: boolean;
@@ -71,7 +69,6 @@ type SettingsPatch = Partial<Omit<SettingsRecord, 'version'>>;
 function createTouchedSettings(): TouchedSettings {
   return {
     hapticsEnabled: false,
-    soundEnabled: false,
     classicTutorialCompleted: false,
     language: false,
     theme: false,
@@ -87,7 +84,6 @@ function mergeHydratedSettings(
   return {
     version: SETTINGS_VERSION,
     hapticsEnabled: touched.hapticsEnabled ? current.hapticsEnabled : loaded.hapticsEnabled,
-    soundEnabled: touched.soundEnabled ? current.soundEnabled : loaded.soundEnabled,
     classicTutorialCompleted: touched.classicTutorialCompleted
       ? current.classicTutorialCompleted
       : loaded.classicTutorialCompleted,
@@ -100,7 +96,6 @@ function mergeHydratedSettings(
 function sameValues(current: SettingsRecord, next: SettingsRecord): boolean {
   return (
     next.hapticsEnabled === current.hapticsEnabled &&
-    next.soundEnabled === current.soundEnabled &&
     next.classicTutorialCompleted === current.classicTutorialCompleted &&
     next.language === current.language &&
     next.theme === current.theme &&
@@ -172,8 +167,8 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
   const applySettings = useCallback(
     (next: SettingsRecord) => {
       settingsRef.current = next;
-      // Notify before React schedules work so audio can invalidate pending
-      // playback before any render or passive effect.
+      // Notify before React schedules work so listeners see the new value
+      // before any render or passive effect.
       notifySettingsListeners(next);
       setSettings(next);
     },
@@ -326,14 +321,6 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     [updateSettings],
   );
 
-  const setSoundEnabled = useCallback(
-    (enabled: boolean) => {
-      touchedRef.current.soundEnabled = true;
-      updateSettings({ soundEnabled: enabled });
-    },
-    [updateSettings],
-  );
-
   const setLanguage = useCallback(
     (language: AppLanguage | null) => {
       touchedRef.current.language = true;
@@ -426,7 +413,6 @@ export function useSettingsState(storage: KeyValueStorage): SettingsApi {
     saveStatus,
     tutorialEligibility,
     setHapticsEnabled,
-    setSoundEnabled,
     setLanguage,
     setTheme,
     completeClassicTutorial,

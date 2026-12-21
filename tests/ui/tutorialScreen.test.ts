@@ -1,4 +1,3 @@
-import * as ExpoAudio from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import * as React from 'react';
 import { act } from 'react';
@@ -13,7 +12,6 @@ import {
 } from '../../src/settings/settings';
 import type { KeyValueStorage } from '../../src/storage/keyValue';
 import { REMOVAL_FEEDBACK_MS } from '../../src/ui/endlessRemoval';
-import { AUDIO_FEATURE } from '../../src/ui/audioFeature';
 import { Board } from '../../src/ui/Board';
 import { Button } from '../../src/ui/components/Button';
 import { TutorialScreen } from '../../src/ui/TutorialScreen';
@@ -38,14 +36,6 @@ jest.mock('expo-haptics', () => ({
 }));
 
 const impactAsync = Haptics.impactAsync as unknown as jest.Mock;
-const audioMock = (
-  ExpoAudio as unknown as {
-    __audioMock: {
-      players: { play: jest.Mock }[];
-      reset: () => void;
-    };
-  }
-).__audioMock;
 
 const SOLUTION = TUTORIAL_PUZZLE.solution;
 const RECT_0 = SOLUTION[0]!;
@@ -80,7 +70,6 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
   return {
     version: 1,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',
@@ -248,8 +237,6 @@ function stepText(mounted: MountedTree): string {
 }
 
 beforeEach(() => {
-  AUDIO_FEATURE.enabled = false;
-  audioMock.reset();
   impactAsync.mockReset();
   impactAsync.mockImplementation(() => Promise.resolve());
   const reduceMotion = AccessibilityInfo.isReduceMotionEnabled as unknown as jest.Mock;
@@ -506,7 +493,7 @@ describe('Tutorial completion guard', () => {
 });
 
 describe('Tutorial accessibility and feedback', () => {
-  it('keeps haptics active while audio remains globally disabled', async () => {
+  it('gives a light haptic on an accepted placement', async () => {
     const { mounted } = await renderTutorial();
 
     try {
@@ -516,10 +503,6 @@ describe('Tutorial accessibility and feedback', () => {
       await flush();
 
       expect(impactAsync).toHaveBeenCalledWith('light');
-      for (const player of audioMock.players) {
-        expect(player.play).not.toHaveBeenCalled();
-      }
-      expect(AUDIO_FEATURE.enabled).toBe(false);
     } finally {
       mounted.unmount();
     }

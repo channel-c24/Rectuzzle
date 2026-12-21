@@ -55,7 +55,6 @@ export const en = {
   'mode.endless.a11yLabel':
     'Endless Series. Solve as many puzzles as you can before time runs out.',
   'mode.endless.a11yHint': 'Starts a timed Endless run.',
-  'mode.endless.comingSoon': 'Endless Series is coming soon.',
 
   'levelSelect.title': 'Select a Level',
   'levelSelect.progress': '{solved} / {total} solved',
@@ -223,8 +222,8 @@ export const en = {
   'settings.privacy.description': 'Opens the privacy policy in your browser.',
   'settings.privacy.hint': 'Opens the privacy policy in an external browser.',
   'settings.feedback': 'Send Feedback',
-  'settings.feedback.description': 'Opens the support channel for feedback.',
-  'settings.feedback.hint': 'Opens the external support channel for feedback.',
+  'settings.feedback.description': 'Questions or bug reports: rectuzzle@gmail.com',
+  'settings.feedback.hint': 'Opens your mail app to write to rectuzzle@gmail.com.',
   'settings.version': 'Version',
   'settings.version.description': 'App version',
   'settings.linkError': 'Could not open the link.',
