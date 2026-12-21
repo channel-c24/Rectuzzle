@@ -20,6 +20,12 @@ import { ThemeSelector } from './components/ThemeSelector';
 import { SettingRow } from './components/SettingRow';
 import { EXTERNAL_LINKS, localizedPrivacyPolicyUrl } from './externalLinks';
 import { spacing, typography, type ThemeColors } from './theme';
+import {
+  LIST_SECTION_FADE_MS,
+  LIST_SECTION_MAX_DELAY_MS,
+  LIST_SECTION_STAGGER_MS,
+} from './screenTransitions';
+import { StaggerGroup } from './StaggerGroup';
 import { useTheme, useThemeColors, useThemedStyles } from './ThemeProvider';
 import { useReducedMotion } from './useReducedMotion';
 import { scaled } from './tabletScale';
@@ -165,210 +171,217 @@ export function SettingsScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {loadStatus === 'unavailable' ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={styles.storageWarning}
-            testID="settings-storage-warning"
-          >
-            {t('settings.storageUnavailable')}
-          </Text>
-        ) : saveStatus === 'error' ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={styles.storageWarning}
-            testID="settings-save-warning"
-          >
-            {t('settings.saveError')}
-          </Text>
-        ) : null}
+        <StaggerGroup
+          style={styles.sections}
+          staggerMs={LIST_SECTION_STAGGER_MS}
+          durationMs={LIST_SECTION_FADE_MS}
+          maxDelayMs={LIST_SECTION_MAX_DELAY_MS}
+        >
+          {loadStatus === 'unavailable' ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.storageWarning}
+              testID="settings-storage-warning"
+            >
+              {t('settings.storageUnavailable')}
+            </Text>
+          ) : saveStatus === 'error' ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.storageWarning}
+              testID="settings-save-warning"
+            >
+              {t('settings.saveError')}
+            </Text>
+          ) : null}
 
-        <SettingsSection title={t('settings.section.gameplay')}>
-          <SettingRow
-            label={t('settings.haptics.label')}
-            description={t('settings.haptics.description')}
-            testID="settings-haptics-row"
-            control={
-              <Switch
-                accessibilityLabel={t('settings.haptics.label')}
-                disabled={isResetting}
-                hitSlop={8}
-                onValueChange={setHapticsEnabled}
-                testID="settings-haptics-switch"
-                trackColor={{
-                  false: colors.borderStrong,
-                  true: colors.primary,
-                }}
-                thumbColor={themeName === 'light' ? colors.surface : colors.text}
-                ios_backgroundColor={colors.borderStrong}
-                value={settings.hapticsEnabled}
-              />
-            }
-          />
-          <SettingRow
-            label={t('settings.reducedMotion.label')}
-            description={t('settings.reducedMotion.description')}
-            testID="settings-reduced-motion-row"
-            control={
+          <SettingsSection title={t('settings.section.gameplay')}>
+            <SettingRow
+              label={t('settings.haptics.label')}
+              description={t('settings.haptics.description')}
+              testID="settings-haptics-row"
+              control={
+                <Switch
+                  accessibilityLabel={t('settings.haptics.label')}
+                  disabled={isResetting}
+                  hitSlop={8}
+                  onValueChange={setHapticsEnabled}
+                  testID="settings-haptics-switch"
+                  trackColor={{
+                    false: colors.borderStrong,
+                    true: colors.primary,
+                  }}
+                  thumbColor={themeName === 'light' ? colors.surface : colors.text}
+                  ios_backgroundColor={colors.borderStrong}
+                  value={settings.hapticsEnabled}
+                />
+              }
+            />
+            <SettingRow
+              label={t('settings.reducedMotion.label')}
+              description={t('settings.reducedMotion.description')}
+              testID="settings-reduced-motion-row"
+              control={
+                <Text
+                  accessibilityLabel={t('settings.reducedMotion.a11y', {
+                    value: reducedMotionLabel,
+                  })}
+                  style={styles.valueText}
+                  testID="settings-reduced-motion-value"
+                >
+                  {reducedMotionLabel}
+                </Text>
+              }
+            />
+          </SettingsSection>
+
+          <SettingsSection title={t('settings.section.language')}>
+            <SettingRow
+              label={t('settings.language.label')}
+              description={t('settings.language.description')}
+              testID="settings-language-row"
+              control={
+                <LanguageSelector
+                  value={settings.language}
+                  onChange={setLanguage}
+                  disabled={isResetting}
+                />
+              }
+            />
+          </SettingsSection>
+
+          <SettingsSection title={t('settings.section.appearance')}>
+            <SettingRow
+              label={t('settings.theme.label')}
+              description={t('settings.theme.description')}
+              testID="settings-theme-row"
+              control={
+                <ThemeSelector
+                  value={settings.theme}
+                  onChange={setTheme}
+                  disabled={isResetting}
+                />
+              }
+            />
+          </SettingsSection>
+
+          <SettingsSection title={t('settings.section.tutorial')}>
+            <Button
+              label={t('settings.replayTutorial')}
+              onPress={handleReplayTutorial}
+              disabled={isResetting}
+              variant="secondary"
+              style={styles.tutorialButton}
+              testID="settings-replay-tutorial-button"
+            />
+            {showTutorialConfirmation ? (
               <Text
-                accessibilityLabel={t('settings.reducedMotion.a11y', {
-                  value: reducedMotionLabel,
-                })}
-                style={styles.valueText}
-                testID="settings-reduced-motion-value"
+                accessibilityLiveRegion="polite"
+                style={styles.confirmation}
+                testID="settings-tutorial-confirmation"
               >
-                {reducedMotionLabel}
+                {t('settings.tutorialConfirmation')}
               </Text>
-            }
-          />
-        </SettingsSection>
+            ) : null}
+          </SettingsSection>
 
-        <SettingsSection title={t('settings.section.language')}>
-          <SettingRow
-            label={t('settings.language.label')}
-            description={t('settings.language.description')}
-            testID="settings-language-row"
-            control={
-              <LanguageSelector
-                value={settings.language}
-                onChange={setLanguage}
-                disabled={isResetting}
+          <SettingsSection title={t('settings.section.app')}>
+            {showAdPrivacyRow ? (
+              <SettingRow
+                label={t('settings.adPrivacy')}
+                description={t('settings.adPrivacy.description')}
+                testID="settings-ad-privacy-row"
+                onPress={() => {
+                  void showAdPrivacyOptions().catch(() => {});
+                }}
+                control={<Text style={styles.linkChevron}>›</Text>}
               />
-            }
-          />
-        </SettingsSection>
-
-        <SettingsSection title={t('settings.section.appearance')}>
-          <SettingRow
-            label={t('settings.theme.label')}
-            description={t('settings.theme.description')}
-            testID="settings-theme-row"
-            control={
-              <ThemeSelector
-                value={settings.theme}
-                onChange={setTheme}
-                disabled={isResetting}
+            ) : null}
+            {privacyPolicyUrl === null ? null : (
+              <SettingRow
+                label={t('settings.privacy')}
+                description={t('settings.privacy.description')}
+                testID="settings-privacy-row"
+                onPress={() => {
+                  void openExternalLink(privacyPolicyUrl);
+                }}
+                accessibilityHint={t('settings.privacy.hint')}
+                control={<Text style={styles.linkChevron}>›</Text>}
               />
-            }
-          />
-        </SettingsSection>
-
-        <SettingsSection title={t('settings.section.tutorial')}>
-          <Button
-            label={t('settings.replayTutorial')}
-            onPress={handleReplayTutorial}
-            disabled={isResetting}
-            variant="secondary"
-            style={styles.tutorialButton}
-            testID="settings-replay-tutorial-button"
-          />
-          {showTutorialConfirmation ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={styles.confirmation}
-              testID="settings-tutorial-confirmation"
-            >
-              {t('settings.tutorialConfirmation')}
-            </Text>
-          ) : null}
-        </SettingsSection>
-
-        <SettingsSection title={t('settings.section.app')}>
-          {showAdPrivacyRow ? (
+            )}
+            {feedbackUrl === null ? null : (
+              <SettingRow
+                label={t('settings.feedback')}
+                description={t('settings.feedback.description')}
+                testID="settings-feedback-row"
+                onPress={() => {
+                  void openExternalLink(feedbackUrl);
+                }}
+                accessibilityHint={t('settings.feedback.hint')}
+                control={<Text style={styles.linkChevron}>›</Text>}
+              />
+            )}
             <SettingRow
-              label={t('settings.adPrivacy')}
-              description={t('settings.adPrivacy.description')}
-              testID="settings-ad-privacy-row"
-              onPress={() => {
-                void showAdPrivacyOptions().catch(() => {});
-              }}
-              control={<Text style={styles.linkChevron}>›</Text>}
+              label={t('settings.version')}
+              description={t('settings.version.description')}
+              testID="settings-version-row"
+              control={
+                <Text style={styles.valueText} testID="settings-version-value">
+                  {APP_VERSION}
+                </Text>
+              }
             />
-          ) : null}
-          {privacyPolicyUrl === null ? null : (
-            <SettingRow
-              label={t('settings.privacy')}
-              description={t('settings.privacy.description')}
-              testID="settings-privacy-row"
-              onPress={() => {
-                void openExternalLink(privacyPolicyUrl);
-              }}
-              accessibilityHint={t('settings.privacy.hint')}
-              control={<Text style={styles.linkChevron}>›</Text>}
-            />
-          )}
-          {feedbackUrl === null ? null : (
-            <SettingRow
-              label={t('settings.feedback')}
-              description={t('settings.feedback.description')}
-              testID="settings-feedback-row"
-              onPress={() => {
-                void openExternalLink(feedbackUrl);
-              }}
-              accessibilityHint={t('settings.feedback.hint')}
-              control={<Text style={styles.linkChevron}>›</Text>}
-            />
-          )}
-          <SettingRow
-            label={t('settings.version')}
-            description={t('settings.version.description')}
-            testID="settings-version-row"
-            control={
-              <Text style={styles.valueText} testID="settings-version-value">
-                {APP_VERSION}
+            {hasLinkError ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.statusError}
+                testID="settings-link-error"
+              >
+                {t('settings.linkError')}
               </Text>
-            }
-          />
-          {hasLinkError ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={styles.statusError}
-              testID="settings-link-error"
-            >
-              {t('settings.linkError')}
-            </Text>
-          ) : null}
-        </SettingsSection>
+            ) : null}
+          </SettingsSection>
 
-        <SettingsSection title={t('settings.section.data')}>
-          <Button
-            label={t('settings.reset.button')}
-            onPress={handleOpenResetDialog}
-            disabled={!resetReady || isResetting}
-            variant="destructive"
-            style={styles.resetButton}
-            accessibilityHint={t('settings.reset.hint')}
-            testID="settings-reset-button"
-          />
-          <Text style={styles.resetDescription}>{t('settings.reset.description')}</Text>
-          {!resetReady ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={styles.resetUnavailable}
-              testID="settings-reset-unavailable"
-            >
-              {t('settings.reset.unavailable')}
-            </Text>
-          ) : null}
-          {resetStatus === 'success' ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={styles.statusSuccess}
-              testID="settings-reset-success"
-            >
-              {t('settings.reset.success')}
-            </Text>
-          ) : null}
-          {resetStatus === 'error' ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={styles.statusError}
-              testID="settings-reset-error"
-            >
-              {t('settings.reset.error')}
-            </Text>
-          ) : null}
-        </SettingsSection>
+          <SettingsSection title={t('settings.section.data')}>
+            <Button
+              label={t('settings.reset.button')}
+              onPress={handleOpenResetDialog}
+              disabled={!resetReady || isResetting}
+              variant="destructive"
+              style={styles.resetButton}
+              accessibilityHint={t('settings.reset.hint')}
+              testID="settings-reset-button"
+            />
+            <Text style={styles.resetDescription}>{t('settings.reset.description')}</Text>
+            {!resetReady ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.resetUnavailable}
+                testID="settings-reset-unavailable"
+              >
+                {t('settings.reset.unavailable')}
+              </Text>
+            ) : null}
+            {resetStatus === 'success' ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.statusSuccess}
+                testID="settings-reset-success"
+              >
+                {t('settings.reset.success')}
+              </Text>
+            ) : null}
+            {resetStatus === 'error' ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.statusError}
+                testID="settings-reset-error"
+              >
+                {t('settings.reset.error')}
+              </Text>
+            ) : null}
+          </SettingsSection>
+        </StaggerGroup>
       </ScrollView>
 
       <Button
@@ -426,7 +439,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     maxWidth: scaled(460),
   },
   content: {
-    gap: spacing.xl,
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
   },
@@ -434,6 +446,9 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     ...typography.caption,
     color: c.error,
     textAlign: 'center',
+  },
+  sections: {
+    gap: spacing.xl,
   },
   section: {
     gap: spacing.sm,
