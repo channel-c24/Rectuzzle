@@ -11,7 +11,6 @@ import { SettingsProvider, useSettings } from './src/settings/SettingsProvider';
 import { isLevelUnlocked } from './src/state/progress';
 import { resetGameProgress } from './src/state/resetGameProgress';
 import type { StarRating } from './src/state/starRating';
-import { UNLOCK_ALL_LEVELS } from './src/devFlags';
 import { useClassicProgress, type ClassicProgressApi } from './src/state/useClassicProgress';
 import type { KeyValueStorage } from './src/storage/keyValue';
 import { asyncStorageAdapter } from './src/storage/asyncStorageAdapter';
@@ -451,7 +450,6 @@ function AppShell({ storage }: AppShellProps) {
   return <ClassicApp storage={storage} />;
 }
 
-const CLASSIC_PROGRESS_OPTIONS = { unlockAll: UNLOCK_ALL_LEVELS };
 
 interface ClassicAppProps {
   readonly storage: KeyValueStorage;
@@ -461,7 +459,6 @@ function ClassicApp({ storage }: ClassicAppProps) {
   const { progress, completePuzzle, loadStatus, resetProgress } = useClassicProgress(
     PUZZLES,
     storage,
-    CLASSIC_PROGRESS_OPTIONS,
   );
   const { resetTutorialCompletion } = useSettings();
 
