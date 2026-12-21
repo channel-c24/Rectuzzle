@@ -336,14 +336,14 @@ struct LockInlineView: View {
     var body: some View {
         let day = entry.day
         let stars = day.goalMet ? "✓ \(day.starsText)" : day.starsText
-        if entry.atRisk {
-            Label("\(day.streak) · \(stars) · \(entry.snapshot.labels.atRisk)", systemImage: "exclamationmark.triangle.fill")
-        } else {
-            Label("\(day.streak) · \(stars)", systemImage: "flame.fill")
-        }
+        // One short line: the warning is the icon, not extra words.
+        Label("\(day.streak) · \(stars)",
+              systemImage: entry.atRisk ? "exclamationmark.triangle.fill" : "flame.fill")
     }
 }
 
+/// The Lock Screen box beside the clock (about 160×72 pt): every line stays
+/// short and shrinks a little rather than being cut off.
 struct LockRectangularView: View {
     let entry: StreakEntry
 
@@ -352,18 +352,22 @@ struct LockRectangularView: View {
         let labels = entry.snapshot.labels
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: "flame.fill")
+                Image(systemName: entry.atRisk ? "exclamationmark.triangle.fill" : "flame.fill")
                 Text(day.streak > 0 ? labels.dayCount(day.streak) : labels.startStreak)
-                    .font(.headline)
-                    .widgetAccentable()
             }
+            .font(.system(size: 15, weight: .bold, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .widgetAccentable()
             Text(entry.atRisk ? labels.atRisk
-                 : day.goalMet ? "\(labels.goalDone) · \(day.starsText)"
+                 : day.goalMet ? "✓ \(day.starsText)"
                  : "\(labels.today) \(day.starsText)")
-                .font(.subheadline)
+                .font(.system(size: 13, weight: .medium, design: .rounded))
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
             ProgressView(value: day.fraction)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
