@@ -77,10 +77,8 @@ describe('Classic Skip Level with a rewarded ad', () => {
     const button = findByTestID(mounted.container, 'classic-skip-button');
     expect(textsIn(button)).toContain('Skip Level');
     expect(findByTestID(mounted.container, 'classic-skip-ad-badge')).toBeTruthy();
-    // The ▶ emblem is explained in plain words under the buttons.
-    expect(textOf(findByTestID(mounted.container, 'classic-ad-note'))).toBe(
-      '\u25B6 plays a short sponsored video',
-    );
+    // No caption under the buttons: the ▶ emblem on the button is enough.
+    expect(textsIn(mounted.container).join(' ')).not.toContain('sponsored video');
     expect(ad.preloads).toBeGreaterThan(0);
     expect(modalVisible(mounted.container)).toBe(false);
   });
