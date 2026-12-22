@@ -25,7 +25,6 @@ export const en = {
   'game.skipHint': 'Watch a short ad to complete this level with one star.',
   'game.skipLoading': 'Loading ad…',
   'game.skipUnavailable': 'Couldn\u2019t load the video. Check your internet connection and try again.',
-  'ads.videoNote': '\u25B6 plays a short sponsored video',
   'game.skipDismissed': 'Watch the whole ad to skip this level.',
   'game.hint': 'Hint',
   'game.hintCount': 'Hint ({count})',

@@ -29,7 +29,6 @@ export const tr = defineDictionary({
   'game.skipHint': 'Kısa bir reklam izle, bölüm 1 yıldızla tamamlansın.',
   'game.skipLoading': 'Reklam yükleniyor…',
   'game.skipUnavailable': 'Video yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.',
-  'ads.videoNote': '\u25B6 kısa bir sponsorlu video açar',
   'game.skipDismissed': 'Bölümü geçmek için reklamı sonuna kadar izle.',
   'game.hint': 'İpucu',
   'game.hintCount': 'İpucu ({count})',
