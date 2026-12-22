@@ -13,7 +13,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-FONT = os.path.join(ROOT, 'assets', 'fonts', 'Fredoka_700Bold.ttf')
+# Nunito has every Turkish letter (Fredoka lacks ş, ğ and İ).
+FONT = os.path.join(ROOT, 'assets', 'fonts', 'Nunito_800ExtraBold.ttf')
 BG_TOP = (0x22, 0x30, 0x4A)
 BG = (0x0F, 0x15, 0x1F)
 TEXT = (0xF4, 0xF1, 0xFA)
