@@ -161,9 +161,6 @@ export function EndlessResultScreen({
             <Text style={styles.continueNote} testID="endless-result-continues-left">
               {t('endless.result.continuesLeft', { count: continueOffer.remaining })}
             </Text>
-            <Text style={styles.continueNote} testID="endless-result-ad-note">
-              {t('ads.videoNote')}
-            </Text>
             {continueOffer.status === 'unavailable' || continueOffer.status === 'dismissed' ? (
               <Text
                 style={[styles.status, styles.errorStatus]}
