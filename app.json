@@ -64,6 +64,14 @@
           "userTrackingPermission": "This identifier will be used to deliver personalized ads to you."
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#FFB26B",
+          "enableRemoteNotifications": false
+        }
+      ],
       "@bacons/apple-targets"
     ],
     "locales": {
