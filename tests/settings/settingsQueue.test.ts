@@ -56,10 +56,9 @@ function record(overrides: Partial<SettingsRecord> = {}): SettingsRecord {
   return {
     version: SETTINGS_VERSION,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
-    theme: 'dark',
+    theme: null,
     seenModeIntros: { classic: false, endless: false },
     ...overrides,
   };
@@ -117,7 +116,7 @@ describe('settings queue ordering', () => {
     const firstLoad = enqueueSettingsLoad(storage);
     const save = enqueueSettingsSave(
       storage,
-      record({ hapticsEnabled: false, soundEnabled: false }),
+      record({ hapticsEnabled: false }),
     );
     const secondLoad = enqueueSettingsLoad(storage);
 
@@ -128,7 +127,7 @@ describe('settings queue ordering', () => {
     await expect(save.promise).resolves.toBeUndefined();
     await expect(secondLoad.promise).resolves.toEqual({
       status: 'loaded',
-      record: record({ hapticsEnabled: false, soundEnabled: false }),
+      record: record({ hapticsEnabled: false }),
     });
   });
 
@@ -174,7 +173,7 @@ describe('settings queue ordering', () => {
     };
 
     const first = enqueueSettingsSave(storage, record());
-    const second = enqueueSettingsSave(storage, record({ soundEnabled: false }));
+    const second = enqueueSettingsSave(storage, record({}));
 
     await Promise.resolve();
     expect(events).toEqual([
@@ -187,7 +186,7 @@ describe('settings queue ordering', () => {
     expect(events).toEqual([
       `start:1:${SETTINGS_KEY}:${JSON.stringify(record())}`,
       'end:1',
-      `start:2:${SETTINGS_KEY}:${JSON.stringify(record({ soundEnabled: false }))}`,
+      `start:2:${SETTINGS_KEY}:${JSON.stringify(record({}))}`,
       'end:2',
     ]);
   });

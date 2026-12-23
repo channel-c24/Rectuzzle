@@ -12,6 +12,12 @@ import { enqueuePersonalBestLoad } from '../storage/personalBestQueue';
 import { Button } from './components/Button';
 import { Surface } from './components/Surface';
 import { radii, spacing, typography, type ThemeColors } from './theme';
+import {
+  LIST_SECTION_FADE_MS,
+  LIST_SECTION_MAX_DELAY_MS,
+  LIST_SECTION_STAGGER_MS,
+} from './screenTransitions';
+import { StaggerGroup } from './StaggerGroup';
 import { useThemedStyles } from './ThemeProvider';
 import { scaled } from './tabletScale';
 
@@ -40,14 +46,13 @@ function Section({ title, children }: { readonly title: string; readonly childre
 
 interface StatTileProps {
   readonly value: string;
-  readonly total?: string;
   readonly label: string;
   readonly accessibilityLabel: string;
   readonly gold?: boolean;
   readonly testID: string;
 }
 
-function StatTile({ value, total, label, accessibilityLabel, gold = false, testID }: StatTileProps) {
+function StatTile({ value, label, accessibilityLabel, gold = false, testID }: StatTileProps) {
   const styles = useThemedStyles(createStyles);
   return (
     <Surface style={styles.tile} padding={spacing.md} testID={testID}>
@@ -58,7 +63,6 @@ function StatTile({ value, total, label, accessibilityLabel, gold = false, testI
             {value}
           </Text>
         </View>
-        {total === undefined ? null : <Text style={styles.tileTotal}>/ {total}</Text>}
         <Text style={styles.tileLabel}>{label}</Text>
       </View>
     </Surface>
@@ -117,123 +121,127 @@ export function StatsScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Section title={t('mode.classic.title')}>
-          <View style={styles.tileRow}>
-            <StatTile
-              value={String(stats.solvedCount)}
-              total={String(stats.levelCount)}
-              label={t('stats.solved')}
-              accessibilityLabel={t('stats.solved.a11y', {
-                count: stats.solvedCount,
-                total: stats.levelCount,
-              })}
-              testID="stats-solved"
-            />
-            <StatTile
-              value={String(stats.totalStars)}
-              total={String(stats.maxStars)}
-              label={t('stats.stars')}
-              accessibilityLabel={t('stats.stars.a11y', {
-                count: stats.totalStars,
-                total: stats.maxStars,
-              })}
-              gold
-              testID="stats-stars"
-            />
-            <StatTile
-              value={String(stats.threeStarCount)}
-              total={String(stats.levelCount)}
-              label={t('stats.threeStars')}
-              accessibilityLabel={t('stats.threeStars.a11y', { count: stats.threeStarCount })}
-              testID="stats-three-stars"
-            />
-          </View>
-        </Section>
+        <StaggerGroup
+          style={styles.sections}
+          staggerMs={LIST_SECTION_STAGGER_MS}
+          durationMs={LIST_SECTION_FADE_MS}
+          maxDelayMs={LIST_SECTION_MAX_DELAY_MS}
+        >
+          <Section title={t('mode.classic.title')}>
+            <View style={styles.tileRow}>
+              <StatTile
+                value={String(stats.solvedCount)}
+                label={t('stats.solved')}
+                accessibilityLabel={t('stats.solved.a11y', {
+                  count: stats.solvedCount,
+                  total: stats.levelCount,
+                })}
+                testID="stats-solved"
+              />
+              <StatTile
+                value={String(stats.totalStars)}
+                label={t('stats.stars')}
+                accessibilityLabel={t('stats.stars.a11y', {
+                  count: stats.totalStars,
+                  total: stats.maxStars,
+                })}
+                gold
+                testID="stats-stars"
+              />
+              <StatTile
+                value={String(stats.threeStarCount)}
+                label={t('stats.threeStars')}
+                accessibilityLabel={t('stats.threeStars.a11y', { count: stats.threeStarCount })}
+                testID="stats-three-stars"
+              />
+            </View>
+          </Section>
 
-        <Section title={t('stats.streak')}>
-          <View style={styles.tileRow}>
-            <StatTile
-              value={`🔥 ${dailyStreak?.streak ?? 0}`}
-              label={t('stats.streak.current')}
-              accessibilityLabel={t('stats.streak.a11y', {
-                label: t('stats.streak.current'),
-                count: dailyStreak?.streak ?? 0,
-              })}
-              testID="stats-streak-current"
-            />
-            <StatTile
-              value={String(dailyStreak?.longestStreak ?? 0)}
-              label={t('stats.streak.longest')}
-              accessibilityLabel={t('stats.streak.a11y', {
-                label: t('stats.streak.longest'),
-                count: dailyStreak?.longestStreak ?? 0,
-              })}
-              testID="stats-streak-longest"
-            />
-            <StatTile
-              value={String(dailyStreak?.bestDayStars ?? 0)}
-              label={t('stats.streak.bestDay')}
-              accessibilityLabel={t('stats.streak.bestDay.a11y', {
-                count: dailyStreak?.bestDayStars ?? 0,
-              })}
-              gold
-              testID="stats-streak-best-day"
-            />
-          </View>
-          <Text style={styles.note} testID="stats-streak-note">
-            {t('stats.streak.note')}
-          </Text>
-        </Section>
-
-        <Section title={t('mode.endless.title')}>
-          <Surface padding={spacing.lg} style={styles.scoreRow} testID="stats-endless-best">
-            <Text style={styles.scoreLabel}>{t('stats.endlessBest')}</Text>
-            <Text style={styles.scoreValue} testID="stats-endless-best-value">
-              {bestScore === null || bestScore === 0 ? EMPTY_VALUE : String(bestScore)}
+          <Section title={t('stats.streak')}>
+            <View style={styles.tileRow}>
+              <StatTile
+                value={`🔥 ${dailyStreak?.streak ?? 0}`}
+                label={t('stats.streak.current')}
+                accessibilityLabel={t('stats.streak.a11y', {
+                  label: t('stats.streak.current'),
+                  count: dailyStreak?.streak ?? 0,
+                })}
+                testID="stats-streak-current"
+              />
+              <StatTile
+                value={String(dailyStreak?.longestStreak ?? 0)}
+                label={t('stats.streak.longest')}
+                accessibilityLabel={t('stats.streak.a11y', {
+                  label: t('stats.streak.longest'),
+                  count: dailyStreak?.longestStreak ?? 0,
+                })}
+                testID="stats-streak-longest"
+              />
+              <StatTile
+                value={String(dailyStreak?.bestDayStars ?? 0)}
+                label={t('stats.streak.bestDay')}
+                accessibilityLabel={t('stats.streak.bestDay.a11y', {
+                  count: dailyStreak?.bestDayStars ?? 0,
+                })}
+                gold
+                testID="stats-streak-best-day"
+              />
+            </View>
+            <Text style={styles.note} testID="stats-streak-note">
+              {t('stats.streak.note')}
             </Text>
-          </Surface>
-        </Section>
+          </Section>
 
-        <Section title={t('stats.bestTimes')}>
-          <Surface padding={0} style={styles.timesCard} testID="stats-best-times">
-            {stats.bestTimesBySize.map((row, index) => {
-              const size = t('stats.boardSize', { width: row.width, height: row.height });
-              const time = row.bestMs === null ? EMPTY_VALUE : formatSolveTime(row.bestMs);
-              return (
-                <View
-                  key={`${row.width}x${row.height}`}
-                  accessible
-                  accessibilityRole="text"
-                  accessibilityLabel={
-                    row.bestMs === null || row.levelNumber === null
-                      ? t('stats.bestTime.noneA11y', { size })
-                      : t('stats.bestTime.a11y', { size, time, level: row.levelNumber })
-                  }
-                  style={[styles.timeRow, index > 0 ? styles.timeRowDivider : null]}
-                  testID={`stats-time-${row.width}x${row.height}`}
-                >
-                  <Text style={styles.timeSize}>{size}</Text>
-                  <Text style={styles.timeLevel}>
-                    {row.levelNumber === null
-                      ? ''
-                      : t('game.levelTitle', { number: row.levelNumber })}
-                  </Text>
-                  <Text
-                    style={[styles.timeValue, row.bestMs === null ? styles.timeValueEmpty : null]}
+          <Section title={t('mode.endless.title')}>
+            <Surface padding={spacing.lg} style={styles.scoreRow} testID="stats-endless-best">
+              <Text style={styles.scoreLabel}>{t('stats.endlessBest')}</Text>
+              <Text style={styles.scoreValue} testID="stats-endless-best-value">
+                {bestScore === null || bestScore === 0 ? EMPTY_VALUE : String(bestScore)}
+              </Text>
+            </Surface>
+          </Section>
+
+          <Section title={t('stats.bestTimes')}>
+            <Surface padding={0} style={styles.timesCard} testID="stats-best-times">
+              {stats.bestTimesBySize.map((row, index) => {
+                const size = t('stats.boardSize', { width: row.width, height: row.height });
+                const time = row.bestMs === null ? EMPTY_VALUE : formatSolveTime(row.bestMs);
+                return (
+                  <View
+                    key={`${row.width}x${row.height}`}
+                    accessible
+                    accessibilityRole="text"
+                    accessibilityLabel={
+                      row.bestMs === null || row.levelNumber === null
+                        ? t('stats.bestTime.noneA11y', { size })
+                        : t('stats.bestTime.a11y', { size, time, level: row.levelNumber })
+                    }
+                    style={[styles.timeRow, index > 0 ? styles.timeRowDivider : null]}
+                    testID={`stats-time-${row.width}x${row.height}`}
                   >
-                    {time}
-                  </Text>
-                </View>
-              );
-            })}
-          </Surface>
-          {hasAnyTime ? null : (
-            <Text style={styles.note} testID="stats-best-times-empty">
-              {t('stats.bestTimes.empty')}
-            </Text>
-          )}
-        </Section>
+                    <Text style={styles.timeSize}>{size}</Text>
+                    <Text style={styles.timeLevel}>
+                      {row.levelNumber === null
+                        ? ''
+                        : t('game.levelTitle', { number: row.levelNumber })}
+                    </Text>
+                    <Text
+                      style={[styles.timeValue, row.bestMs === null ? styles.timeValueEmpty : null]}
+                    >
+                      {time}
+                    </Text>
+                  </View>
+                );
+              })}
+            </Surface>
+            {hasAnyTime ? null : (
+              <Text style={styles.note} testID="stats-best-times-empty">
+                {t('stats.bestTimes.empty')}
+              </Text>
+            )}
+          </Section>
 
+        </StaggerGroup>
       </ScrollView>
 
       <Button
@@ -268,9 +276,11 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     maxWidth: scaled(460),
   },
   content: {
-    gap: spacing.xl,
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
+  },
+  sections: {
+    gap: spacing.xl,
   },
   section: {
     gap: spacing.sm,
@@ -307,10 +317,6 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   tileValue: {
     ...typography.stat,
     color: c.text,
-  },
-  tileTotal: {
-    ...typography.caption,
-    color: c.textTertiary,
   },
   tileLabel: {
     ...typography.caption,

@@ -7,7 +7,6 @@ import {
   gameReducer,
   type GameState,
 } from '../state/gameReducer';
-import { useRemovalCountSound, useSoundFeedback } from './audio';
 import { Board } from './Board';
 import {
   REMOVAL_FALLBACK_GRACE_MS,
@@ -105,18 +104,8 @@ function EndlessPuzzleSession({
   // Default placement options keep Light on a successful Endless puzzle
   // completion; Endless run completion has no haptic of its own.
   const haptics = useHapticFeedback();
-  const sound = useSoundFeedback();
-  const placementFeedback = usePlacementFeedback(state, haptics, {
-    // The winning attempt is consumed by flushPending; its completion sound is
-    // gated on the accepted result below instead of the transient won state.
-    onEvent: (event, next) => {
-      if (event.kind === 'accepted' && !next.won) {
-        sound.placement();
-      }
-    },
-  });
+  const placementFeedback = usePlacementFeedback(state, haptics);
   useRemovalCountHaptic(state.removalCount, haptics);
-  useRemovalCountSound(state.removalCount, sound);
   const reportedRef = useRef(false);
 
   // Removal state is deliberately scoped to this mounted puzzle session. A new
@@ -213,9 +202,6 @@ function EndlessPuzzleSession({
       removalSessionRef.current.removalCount,
     );
     if (accepted) {
-      // One distinct completion sound per genuinely accepted puzzle solve. A
-      // rejected solve is rolled back below and stays silent.
-      sound.endlessCompletion();
       return;
     }
 

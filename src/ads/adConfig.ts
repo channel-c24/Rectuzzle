@@ -8,9 +8,9 @@
  * out, so the developer can tap ads on their own phones without breaking
  * AdMob's rule against clicking your own ads:
  *   - development builds (`__DEV__`),
- *   - Release builds made locally on the developer's Mac (no EAS env),
- *   - any build with the unlock-all switch (`EXPO_PUBLIC_UNLOCK_ALL_LEVELS=1`).
+ *   - Release builds made locally on the developer's Mac (no EAS env).
  * A platform whose real ID is still null (Android for now) also uses test ads.
+ * Only the ad unit changes; every game feature is the same in every build.
  * The real AdMob app IDs live in app.json (`react-native-google-mobile-ads`).
  */
 export const USE_PRODUCTION_ADS = process.env.EXPO_PUBLIC_ADS_MODE === 'production';
@@ -38,7 +38,6 @@ export const PRODUCTION_INTERSTITIAL_AD_UNIT_IDS: {
 export interface AdBuildFlags {
   readonly isDev: boolean;
   readonly useProductionAds: boolean;
-  readonly unlockAllLevels: boolean;
 }
 
 /** Picks the real ad unit only for a store build that has one; else the test unit. */
@@ -47,7 +46,7 @@ export function resolveAdUnitId(
   testId: string,
   flags: AdBuildFlags,
 ): string {
-  if (production === null || flags.isDev || !flags.useProductionAds || flags.unlockAllLevels) {
+  if (production === null || flags.isDev || !flags.useProductionAds) {
     return testId;
   }
   return production;

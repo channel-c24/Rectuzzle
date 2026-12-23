@@ -80,7 +80,6 @@ function settingsRecord(overrides: Partial<SettingsRecord> = {}): SettingsRecord
   return {
     version: 1,
     hapticsEnabled: true,
-    soundEnabled: true,
     classicTutorialCompleted: false,
     language: null,
     theme: 'dark',

@@ -59,7 +59,6 @@ export function BottomSheet({ children, style, backdropTestID, testID }: BottomS
           style={[styles.sheet, shadows.modal, { shadowColor: colors.shadow }, style]}
           testID={testID}
         >
-          <View style={styles.grabber} />
           {children}
         </Surface>
       </Animated.View>
@@ -86,14 +85,5 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderBottomRightRadius: 0,
     // The app has no safe-area library; leave room for the home indicator.
     paddingBottom: spacing.xxxl + spacing.lg,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: scaled(40),
-    height: 5,
-    borderRadius: 3,
-    marginTop: -spacing.sm,
-    marginBottom: spacing.xs,
-    backgroundColor: c.borderStrong,
   },
 });

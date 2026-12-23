@@ -77,6 +77,8 @@ describe('Classic Skip Level with a rewarded ad', () => {
     const button = findByTestID(mounted.container, 'classic-skip-button');
     expect(textsIn(button)).toContain('Skip Level');
     expect(findByTestID(mounted.container, 'classic-skip-ad-badge')).toBeTruthy();
+    // No caption under the buttons: the ▶ emblem on the button is enough.
+    expect(textsIn(mounted.container).join(' ')).not.toContain('sponsored video');
     expect(ad.preloads).toBeGreaterThan(0);
     expect(modalVisible(mounted.container)).toBe(false);
   });
@@ -120,7 +122,7 @@ describe('Classic Skip Level with a rewarded ad', () => {
       expect(error).toBe(
         outcome === 'dismissed'
           ? 'Watch the whole ad to skip this level.'
-          : 'Ad isn’t ready right now. Try again.',
+          : 'Couldn’t load the video. Check your internet connection and try again.',
       );
       // The player can try again.
       expect(skipButton(mounted.container)).not.toBeNull();
