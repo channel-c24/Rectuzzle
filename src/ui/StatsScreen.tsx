@@ -177,6 +177,15 @@ export function StatsScreen({
                 })}
                 testID="stats-streak-longest"
               />
+              <StatTile
+                value={String(dailyStreak?.bestDayStars ?? 0)}
+                label={t('stats.streak.bestDay')}
+                accessibilityLabel={t('stats.streak.bestDay.a11y', {
+                  count: dailyStreak?.bestDayStars ?? 0,
+                })}
+                gold
+                testID="stats-streak-best-day"
+              />
             </View>
             <Text style={styles.note} testID="stats-streak-note">
               {t('stats.streak.note')}
